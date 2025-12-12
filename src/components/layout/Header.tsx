@@ -35,24 +35,29 @@ export function Header() {
     <motion.header
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
         isTransparent
           ? 'bg-transparent'
-          : 'bg-background/90 backdrop-blur-xl border-b border-border/50 shadow-sm'
+          : 'bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-black/5'
       )}
     >
       <div className="container-custom">
-        <div className="flex items-center justify-between h-16 md:h-20">
+        <motion.div 
+          className="flex items-center justify-between"
+          animate={{ height: isScrolled ? 64 : 80 }}
+          transition={{ duration: 0.3 }}
+        >
           {/* Logo */}
           <Link to="/" className="relative z-10">
             <motion.span
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
+              whileHover={{ scale: 1.05 }}
               className={cn(
-                'text-xl md:text-2xl font-bold tracking-tight transition-colors duration-300',
+                'text-xl md:text-2xl font-bold tracking-tight transition-colors duration-300 block',
                 isTransparent ? 'text-white' : 'text-foreground'
               )}
             >
@@ -73,18 +78,33 @@ export function Header() {
                 <Link
                   to={link.path}
                   className={cn(
-                    'relative px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-lg',
+                    'relative px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-lg group',
                     isTransparent
-                      ? 'text-white/90 hover:text-white hover:bg-white/10'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+                      ? 'text-white/90 hover:text-white'
+                      : 'text-muted-foreground hover:text-foreground',
                     location.pathname === link.path && (
                       isTransparent 
-                        ? 'text-white bg-white/10' 
-                        : 'text-foreground bg-muted'
+                        ? 'text-white' 
+                        : 'text-foreground'
                     )
                   )}
                 >
                   {link.name}
+                  {/* Animated underline */}
+                  <motion.span
+                    className={cn(
+                      'absolute bottom-0 left-1/2 h-0.5 bg-primary rounded-full',
+                      location.pathname === link.path ? 'w-1/2' : 'w-0'
+                    )}
+                    initial={false}
+                    animate={{
+                      width: location.pathname === link.path ? '50%' : '0%',
+                      x: '-50%',
+                    }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                  {/* Hover underline */}
+                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary/50 rounded-full group-hover:w-1/2 transition-all duration-300" />
                 </Link>
               </motion.div>
             ))}
@@ -106,15 +126,37 @@ export function Header() {
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={cn(
-                'size-10',
+                'size-10 relative',
                 isTransparent && 'text-white hover:bg-white/10'
               )}
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+              <AnimatePresence mode="wait">
+                {mobileMenuOpen ? (
+                  <motion.div
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <X className="size-5" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="menu"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Menu className="size-5" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </Button>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       {/* Mobile Menu */}
@@ -124,24 +166,31 @@ export function Header() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="md:hidden bg-background border-b border-border"
+            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border overflow-hidden"
           >
             <nav className="container-custom py-4 flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
+              {navLinks.map((link, index) => (
+                <motion.div
                   key={link.path}
-                  to={link.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    'px-4 py-3 text-base font-medium rounded-lg transition-colors',
-                    location.pathname === link.path
-                      ? 'bg-muted text-foreground'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                  )}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
                 >
-                  {link.name}
-                </Link>
+                  <Link
+                    to={link.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 block',
+                      location.pathname === link.path
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                </motion.div>
               ))}
             </nav>
           </motion.div>
