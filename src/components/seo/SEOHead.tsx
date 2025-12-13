@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { personalInfo } from '@/data/portfolio';
+import { photographerInfo } from '@/data/photographer';
 
 interface SEOHeadProps {
   title?: string;
@@ -16,16 +16,17 @@ interface SEOHeadProps {
 export function SEOHead({ 
   title, 
   description, 
+  // Photo by Oyemike Princewill on Unsplash
   image = 'https://images.unsplash.com/photo-1662333085102-f6ae3be21c91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3MDA2OTF8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NjI3Njk1NjB8&ixlib=rb-4.1.0&q=80&w=1080',
   type = 'website'
 }: SEOHeadProps) {
   const location = useLocation();
   
   const fullTitle = title 
-    ? `${title} | ${personalInfo.name}` 
-    : `${personalInfo.name} - ${personalInfo.tagline}`;
+    ? `${title} | ${photographerInfo.name}` 
+    : `${photographerInfo.name} - ${photographerInfo.tagline}`;
   
-  const defaultDescription = personalInfo.heroIntroduction;
+  const defaultDescription = photographerInfo.heroIntroduction;
   const fullDescription = description || defaultDescription;
   
   const baseUrl = window.location.origin;
@@ -58,7 +59,7 @@ export function SEOHead({
     updateMetaTag('og:type', type, true);
     updateMetaTag('og:url', fullUrl, true);
     updateMetaTag('og:image', image, true);
-    updateMetaTag('og:site_name', personalInfo.name, true);
+    updateMetaTag('og:site_name', photographerInfo.name, true);
     
     // Twitter Card tags
     updateMetaTag('twitter:card', 'summary_large_image');
@@ -67,8 +68,8 @@ export function SEOHead({
     updateMetaTag('twitter:image', image);
 
     // Additional SEO tags
-    updateMetaTag('author', personalInfo.name);
-    updateMetaTag('keywords', `office executive, admin, operations coordinator, web developer, ${personalInfo.name}`);
+    updateMetaTag('author', photographerInfo.name);
+    updateMetaTag('keywords', `photography, ${photographerInfo.name}, professional photographer, ${photographerInfo.tagline}`);
   }, [fullTitle, fullDescription, fullUrl, image, type]);
 
   return null;
