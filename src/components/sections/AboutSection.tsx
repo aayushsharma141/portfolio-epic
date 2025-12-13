@@ -1,9 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { ArrowRight, CheckCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { CheckCircle } from 'lucide-react';
 import { personalInfo } from '@/data/portfolio';
 
 const highlights = [
@@ -76,13 +74,6 @@ export function AboutSection() {
                 </motion.div>
               ))}
             </div>
-
-            <Button asChild className="mt-4">
-              <Link to="/about">
-                Learn More About Me
-                <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
           </motion.div>
         </div>
       </div>

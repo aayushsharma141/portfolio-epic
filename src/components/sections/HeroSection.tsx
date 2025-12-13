@@ -2,7 +2,6 @@ import { motion, useInView } from 'framer-motion';
 import { ArrowDown, Github, Linkedin, Instagram, Twitter, Youtube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
-import { Link } from 'react-router-dom';
 import { useRef, useEffect, useState } from 'react';
 import { ParticleBackground } from '@/components/ui/ParticleBackground';
 import { GradientWave } from '@/components/ui/GradientWave';
@@ -134,29 +133,34 @@ export function HeroSection() {
             className="flex flex-col sm:flex-row gap-4 justify-center pt-4"
           >
             <MagneticButton strength={0.2}>
-              <Button asChild size="lg" className="text-base group relative overflow-hidden">
-                <Link to="/contact">
-                  <span className="relative z-10">Hire Me</span>
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-primary to-accent"
-                    initial={{ x: '-100%' }}
-                    whileHover={{ x: 0 }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </Link>
+              <Button 
+                size="lg" 
+                className="text-base group relative overflow-hidden"
+                onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                <span className="relative z-10">Hire Me</span>
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-r from-primary to-accent"
+                  initial={{ x: '-100%' }}
+                  whileHover={{ x: 0 }}
+                  transition={{ duration: 0.3 }}
+                />
               </Button>
             </MagneticButton>
             <MagneticButton strength={0.2}>
-              <Button asChild variant="outline" size="lg" className="text-base relative overflow-hidden group">
-                <Link to="/portfolio">
-                  <span className="relative z-10 group-hover:text-primary-foreground transition-colors">View My Work</span>
-                  <motion.div
-                    className="absolute inset-0 bg-primary -z-0"
-                    initial={{ scale: 0, opacity: 0 }}
-                    whileHover={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                  />
-                </Link>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="text-base relative overflow-hidden group"
+                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+              >
+                <span className="relative z-10 group-hover:text-primary-foreground transition-colors">View My Work</span>
+                <motion.div
+                  className="absolute inset-0 bg-primary -z-0"
+                  initial={{ scale: 0, opacity: 0 }}
+                  whileHover={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                />
               </Button>
             </MagneticButton>
           </motion.div>

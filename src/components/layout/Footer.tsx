@@ -1,27 +1,53 @@
-import { Instagram, Linkedin } from 'lucide-react';
-import { photographerInfo } from '@/data/photographer';
-import { Separator } from '@/components/ui/separator';
+import { Instagram, Linkedin, Github } from 'lucide-react';
+import { personalInfo } from '@/data/portfolio';
 
-/**
- * Minimal footer component with social links and copyright
- */
+const navLinks = [
+  { name: 'Home', href: '#hero' },
+  { name: 'About', href: '#about' },
+  { name: 'Experience', href: '#resume' },
+  { name: 'Projects', href: '#projects' },
+  { name: 'Skills', href: '#skills' },
+  { name: 'Contact', href: '#contact' },
+];
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
+
+  const scrollToSection = (href: string) => {
+    const id = href.replace('#', '');
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <footer className="border-t border-border">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
+        {/* Quick Links */}
+        <div className="flex flex-wrap justify-center gap-6 mb-8">
+          {navLinks.map((link) => (
+            <button
+              key={link.href}
+              onClick={() => scrollToSection(link.href)}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {link.name}
+            </button>
+          ))}
+        </div>
+
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Copyright */}
           <p className="text-sm text-muted-foreground font-light tracking-wide">
-            © {currentYear} {photographerInfo.name}. All rights reserved.
+            © {currentYear} {personalInfo.name}. All rights reserved.
           </p>
 
           {/* Social Links */}
           <div className="flex items-center gap-6">
-            {photographerInfo.socialLinks.instagram && (
+            {personalInfo.socialLinks.instagram && (
               <a
-                href={photographerInfo.socialLinks.instagram}
+                href={personalInfo.socialLinks.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -30,9 +56,9 @@ export function Footer() {
                 <Instagram className="size-5" />
               </a>
             )}
-            {photographerInfo.socialLinks.linkedin && (
+            {personalInfo.socialLinks.linkedin && (
               <a
-                href={photographerInfo.socialLinks.linkedin}
+                href={personalInfo.socialLinks.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground transition-colors"
@@ -41,28 +67,15 @@ export function Footer() {
                 <Linkedin className="size-5" />
               </a>
             )}
-            {photographerInfo.socialLinks.behance && (
+            {personalInfo.socialLinks.github && (
               <a
-                href={photographerInfo.socialLinks.behance}
+                href={personalInfo.socialLinks.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Behance"
+                aria-label="GitHub"
               >
-                <svg
-                  className="size-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h6a3 3 0 0 1 0 6H3V8z" />
-                  <path d="M3 14h7a3 3 0 0 1 0 6H3v-6z" />
-                  <path d="M14 7h7" />
-                  <path d="M17 8a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
-                </svg>
+                <Github className="size-5" />
               </a>
             )}
           </div>
