@@ -1,71 +1,105 @@
-import { Instagram, Linkedin } from 'lucide-react';
-import { photographerInfo } from '@/data/photographer';
-import { Separator } from '@/components/ui/separator';
+import { Instagram, Linkedin, Github, Twitter, Heart } from 'lucide-react';
+import { personalInfo } from '@/data/portfolio';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+
+const socialIcons = {
+  github: Github,
+  linkedin: Linkedin,
+  instagram: Instagram,
+  twitter: Twitter,
+};
+
+const navLinks = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about' },
+  { name: 'Portfolio', path: '/portfolio' },
+  { name: 'Resume', path: '/resume' },
+  { name: 'Contact', path: '/contact' },
+];
 
 /**
- * Minimal footer component with social links and copyright
+ * Premium footer with navigation, social links, and copyright
  */
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
-          {/* Copyright */}
-          <p className="text-sm text-muted-foreground font-light tracking-wide">
-            © {currentYear} {photographerInfo.name}. All rights reserved.
-          </p>
-
-          {/* Social Links */}
-          <div className="flex items-center gap-6">
-            {photographerInfo.socialLinks.instagram && (
-              <a
-                href={photographerInfo.socialLinks.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Instagram"
-              >
-                <Instagram className="size-5" />
-              </a>
-            )}
-            {photographerInfo.socialLinks.linkedin && (
-              <a
-                href={photographerInfo.socialLinks.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="size-5" />
-              </a>
-            )}
-            {photographerInfo.socialLinks.behance && (
-              <a
-                href={photographerInfo.socialLinks.behance}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Behance"
-              >
-                <svg
-                  className="size-5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M3 8h6a3 3 0 0 1 0 6H3V8z" />
-                  <path d="M3 14h7a3 3 0 0 1 0 6H3v-6z" />
-                  <path d="M14 7h7" />
-                  <path d="M17 8a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />
-                </svg>
-              </a>
-            )}
+    <footer className="border-t border-border/50 bg-card/30 backdrop-blur-sm">
+      <div className="container-custom py-16">
+        {/* Main footer content */}
+        <div className="grid md:grid-cols-3 gap-12 mb-12">
+          {/* Brand */}
+          <div className="space-y-4">
+            <Link to="/" className="inline-block">
+              <span className="text-2xl font-bold tracking-tight">
+                {personalInfo.name.split(' ')[0]}
+                <span className="gradient-text">.</span>
+              </span>
+            </Link>
+            <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
+              {personalInfo.tagline}. Building digital experiences with purpose and creativity.
+            </p>
           </div>
+
+          {/* Navigation */}
+          <div className="space-y-4">
+            <h4 className="font-semibold text-foreground">Navigation</h4>
+            <nav className="flex flex-col gap-2">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className="text-muted-foreground hover:text-primary transition-colors text-sm w-fit"
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {/* Contact */}
+          <div className="space-y-4">
+            <h4 className="font-semibold text-foreground">Get in Touch</h4>
+            <div className="space-y-2 text-sm text-muted-foreground">
+              <p>{personalInfo.email}</p>
+              <p>{personalInfo.phone}</p>
+              <p>{personalInfo.location}</p>
+            </div>
+            
+            {/* Social Links */}
+            <div className="flex gap-3 pt-2">
+              {Object.entries(personalInfo.socialLinks).map(([platform, url]) => {
+                if (!url) return null;
+                const Icon = socialIcons[platform as keyof typeof socialIcons];
+                if (!Icon) return null;
+                return (
+                  <motion.a
+                    key={platform}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ scale: 1.1, y: -2 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="p-2.5 rounded-lg bg-secondary/50 hover:bg-primary/10 hover:text-primary transition-colors"
+                    aria-label={platform}
+                  >
+                    <Icon className="size-4" />
+                  </motion.a>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="pt-8 border-t border-border/50 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-muted-foreground">
+            © {currentYear} {personalInfo.name}. All rights reserved.
+          </p>
+          <p className="text-sm text-muted-foreground flex items-center gap-1">
+            Built with <Heart className="size-3.5 text-red-500 fill-red-500" /> and purpose
+          </p>
         </div>
       </div>
     </footer>
