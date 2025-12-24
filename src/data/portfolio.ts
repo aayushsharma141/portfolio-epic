@@ -12,20 +12,24 @@ import type {
 
 export const personalInfo: PersonalInfo = {
   name: 'Aayush Sharma',
-  tagline: 'Office Executive & Admin | Operations Coordinator | Web Developer',
-  roles: ['Office Administration', 'Operations Management', 'Web Developer', 'Digital Coordinator'],
-  heroIntroduction: 'A dependable Admin & Operations professional with hands-on experience managing full office workflows, vendor coordination, payroll support, accounts handling, documentation systems, and web development. I build beautiful websites and ensure smooth business operations.',
-  biography: `I'm Aayush Sharma, a versatile professional combining strong administrative capabilities with creative web development skills. With hands-on experience managing complete office workflows, vendor coordination, payroll support, and accounts handling, I serve as the central coordination point between management, vendors, and staff.
+  tagline: 'Exploring every path, building something new',
+  roles: ['Office Executive', 'Digital Strategist', 'Web Creator', 'Growth Ally'],
+  heroIntroduction: 'I evolve through what I build. From operations to digital creation, every project is a chapter in my journey of learning, resilience, and purposeful growth.',
+  biography: `I'm Aayush Sharma — a multidisciplinary professional whose journey has woven through operations, administration, digital coordination, web development, and creative self-evolution.
 
-Beyond operations, I have a passion for creating beautiful, functional websites. I've designed and developed professional websites for businesses, including the Crossangle Interior website, showcasing my ability to blend technical skills with aesthetic design.
+My path began in market research and data analysis at Loksatta, where I learned the art of understanding people and patterns. From there, I stepped into the world of payroll and accounts at SY Pharma, mastering systems that reduced processing time by 90% — a testament to my belief that discipline and innovation walk together.
 
-I'm known for maintaining structured processes, ensuring smooth operations, implementing efficient systems, and delivering quality work across all my responsibilities. My goal is to help businesses operate efficiently while building their digital presence.`,
+Today, as an Office Executive and Web Developer at Cross Angle Interior, I bridge the gap between structured operations and creative digital presence. I build websites that tell stories, coordinate workflows that run like clockwork, and nurture brands that resonate.
+
+I believe in examining my own path — questioning, learning, and growing with every challenge. My philosophy is simple: every skill mastered is a tool for service, every project completed is a lesson learned, and every connection made is a step toward something greater.
+
+When I'm not streamlining operations or crafting digital experiences, you'll find me exploring new creative tools, diving into philosophical readings, or planning the next chapter of my professional evolution.`,
   location: 'Jamshedpur, India',
   email: '147aayushsharma@gmail.com',
   phone: '+91 7410179061',
-  availability: 'Available Immediately',
+  availability: 'Available for Growth Partnerships',
   socialLinks: {
-    instagram: 'https://instagram.com/aayushsharma',
+    instagram: 'https://instagram.com/prammorealty',
     linkedin: 'https://linkedin.com/in/aayushsharma',
     twitter: 'https://twitter.com/aayushsharma',
     github: 'https://github.com/aayushsharma',

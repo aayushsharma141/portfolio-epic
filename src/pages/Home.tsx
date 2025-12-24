@@ -1,7 +1,3 @@
-import { motion } from 'framer-motion';
-import { ArrowDown, ArrowRight, ExternalLink, Download, Mail, MapPin, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { AboutSection } from '@/components/sections/AboutSection';
@@ -10,14 +6,15 @@ import { SocialMediaSection } from '@/components/sections/SocialMediaSection';
 import { WebsitesSection } from '@/components/sections/WebsitesSection';
 import { TemplatesSection } from '@/components/sections/TemplatesSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
+import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 
 export default function Home() {
   return (
     <>
       <SEOHead 
-        title="Aayush Sharma | Digital Marketing Expert & Web Developer"
-        description="Transforming brands through strategic digital marketing and cutting-edge web solutions. Social Media Manager, Web Developer, and Brand Strategist."
+        title="Aayush Sharma | Office Executive • Digital Strategist • Web Creator"
+        description="Exploring every path, building something new. I evolve through what I build — from operations to digital creation, every project is a chapter in my journey of growth."
       />
       
       <div className="min-h-screen">
@@ -28,6 +25,7 @@ export default function Home() {
         <WebsitesSection />
         <TemplatesSection />
         <SkillsSection />
+        <TestimonialsSection />
         <ContactSection />
       </div>
     </>
