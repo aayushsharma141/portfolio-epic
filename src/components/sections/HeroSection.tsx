@@ -1,4 +1,4 @@
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, Github, Linkedin, Instagram, Twitter, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
@@ -21,6 +21,16 @@ export function HeroSection() {
   const isInView = useInView(ref, { once: true });
   const [roleIndex, setRoleIndex] = useState(0);
 
+  // Parallax scroll effects
+  const { scrollY } = useScroll();
+  const y1 = useTransform(scrollY, [0, 500], [0, 80]);
+  const y2 = useTransform(scrollY, [0, 500], [0, 120]);
+  const y3 = useTransform(scrollY, [0, 500], [0, 160]);
+  const y4 = useTransform(scrollY, [0, 500], [0, 200]);
+  const bgY = useTransform(scrollY, [0, 500], [0, 50]);
+  const opacity = useTransform(scrollY, [0, 400], [1, 0]);
+  const scale = useTransform(scrollY, [0, 400], [1, 0.95]);
+
   useEffect(() => {
     const interval = setInterval(() => {
       setRoleIndex((prev) => (prev + 1) % personalInfo.roles.length);
@@ -32,67 +42,85 @@ export function HeroSection() {
     document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const firstName = personalInfo.name.split(' ')[0];
-  const lastName = personalInfo.name.split(' ')[1];
-
   return (
     <section id="home" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden noise-overlay">
-      {/* Background layers */}
-      <div className="absolute inset-0 bg-background" />
-      <MeshGradient />
-      <ParticleBackground />
+      {/* Background layers with parallax */}
+      <motion.div style={{ y: bgY }} className="absolute inset-0 bg-background" />
+      <motion.div style={{ y: bgY, opacity }}>
+        <MeshGradient />
+      </motion.div>
+      <motion.div style={{ y: bgY, opacity }}>
+        <ParticleBackground />
+      </motion.div>
 
-      {/* Grid pattern overlay */}
-      <div 
+      {/* Grid pattern overlay with parallax */}
+      <motion.div 
+        style={{ y: y1, opacity }}
         className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px)`,
-          backgroundSize: '80px 80px',
-          transform: 'perspective(500px) rotateX(60deg)',
-          transformOrigin: 'center top',
-          maskImage: 'linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%)',
-        }}
-      />
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `linear-gradient(var(--foreground) 1px, transparent 1px), linear-gradient(90deg, var(--foreground) 1px, transparent 1px)`,
+            backgroundSize: '80px 80px',
+            transform: 'perspective(500px) rotateX(60deg)',
+            transformOrigin: 'center top',
+            maskImage: 'linear-gradient(to bottom, transparent 0%, black 30%, black 70%, transparent 100%)',
+          }}
+        />
+      </motion.div>
 
-      {/* Floating geometric shapes */}
+      {/* Floating geometric shapes with parallax */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
+          style={{ y: y1 }}
           animate={{ 
-            y: [-20, 20, -20],
             rotate: [0, 180, 360],
           }}
           transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
           className="absolute top-1/4 left-[10%] w-20 h-20 border border-primary/20 rounded-lg"
-          style={{ transform: 'rotate(45deg)' }}
         />
         <motion.div
+          style={{ y: y2 }}
           animate={{ 
-            y: [20, -20, 20],
             rotate: [0, -180, -360],
           }}
           transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
           className="absolute top-1/3 right-[15%] w-16 h-16 border border-accent/20 rounded-full"
         />
         <motion.div
+          style={{ y: y3 }}
           animate={{ 
-            y: [-15, 25, -15],
             x: [-10, 10, -10],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-1/3 left-[20%] w-12 h-12 bg-primary/5 rounded-lg backdrop-blur-sm"
         />
         <motion.div
+          style={{ y: y4 }}
           animate={{ 
-            y: [15, -25, 15],
             rotate: [0, 90, 0],
           }}
           transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
           className="absolute bottom-1/4 right-[10%] w-24 h-24 border border-primary/10 rounded-2xl"
         />
+        
+        {/* Additional parallax elements */}
+        <motion.div
+          style={{ y: y2 }}
+          className="absolute top-[15%] right-[30%] w-8 h-8 bg-accent/10 rounded-full blur-sm"
+        />
+        <motion.div
+          style={{ y: y3 }}
+          className="absolute bottom-[20%] left-[35%] w-6 h-6 border border-primary/15 rounded"
+        />
       </div>
 
-      {/* Content */}
-      <div className="relative container-custom text-center px-4 z-10">
+      {/* Content with parallax */}
+      <motion.div 
+        style={{ y: bgY, opacity, scale }}
+        className="relative container-custom text-center px-4 z-10"
+      >
         <motion.div
           initial={{ opacity: 0 }}
           animate={isInView ? { opacity: 1 } : {}}
@@ -240,7 +268,7 @@ export function HeroSection() {
             <ArrowDown className="size-5" />
           </motion.div>
         </motion.button>
-      </div>
+      </motion.div>
     </section>
   );
 }
