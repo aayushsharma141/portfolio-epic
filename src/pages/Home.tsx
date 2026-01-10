@@ -3,6 +3,7 @@ import { HeroSection } from '@/components/sections/HeroSection';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
+import { ClientMarquee } from '@/components/sections/ClientMarquee';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation';
@@ -18,11 +19,12 @@ export default function Home() {
         description="I evolve through what I build. From operations to digital creation, every project is a chapter in my journey of learning, resilience, and purposeful growth."
       />
       
-      <div className="min-h-screen">
+      <div className="min-h-screen bg-brand-dark">
         <HeroSection />
         <AboutSection />
         <ProjectsSection />
         <SkillsSection />
+        <ClientMarquee />
         <TestimonialsSection />
         <ContactSection />
       </div>
