@@ -10,8 +10,9 @@ import { LoadingFallback } from "@/components/ui/LoadingFallback";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { CustomCursor } from "@/components/ui/CustomCursor";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 
 // Code-split route components for better performance
 const Index = lazy(() => import("./pages/Index"));
@@ -91,13 +92,26 @@ function AnimatedRoutes() {
   );
 }
 
-const App = () => (
-  <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
+function AppContent() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Display loading screen for a minimum time for the full animation
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 2800);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <>
+      <AnimatePresence mode="wait">
+        {isLoading && <LoadingScreen />}
+      </AnimatePresence>
+      
+      {!isLoading && (
+        <>
           <CustomCursor />
           <BrowserRouter>
             <SkipToContent />
@@ -107,6 +121,20 @@ const App = () => (
               </Suspense>
             </Layout>
           </BrowserRouter>
+        </>
+      )}
+    </>
+  );
+}
+
+const App = () => (
+  <ErrorBoundary>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AppContent />
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>
