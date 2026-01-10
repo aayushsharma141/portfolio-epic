@@ -1,95 +1,104 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Aayush Sharma Portfolio - Premium Dark Theme Design System */
+/* Aayush Sharma Portfolio - Antimatter + Aura Inspired Premium Theme */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&display=swap');
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Brand Colors - Sky Blue Theme inspired by Aura Financial */
+  --brand-sky: 199 89% 48%;
+  --brand-accent: 199 89% 42%;
+  --brand-dark: 0 0% 1%;
+  --brand-panel: 0 0% 4%;
+
   /* Light Mode - Clean, professional */
   --background: hsl(220 20% 97%);
-  --foreground: hsl(222 47% 11%);
+  --foreground: hsl(0 0% 5%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222 47% 11%);
+  --card-foreground: hsl(0 0% 5%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(222 47% 11%);
-  --primary: hsl(258 90% 60%);
+  --popover-foreground: hsl(0 0% 5%);
+  --primary: hsl(199 89% 48%);
   --primary-foreground: hsl(0 0% 100%);
   --secondary: hsl(220 14% 96%);
-  --secondary-foreground: hsl(222 47% 11%);
+  --secondary-foreground: hsl(0 0% 5%);
   --muted: hsl(220 14% 96%);
   --muted-foreground: hsl(215 16% 47%);
-  --accent: hsl(280 80% 60%);
+  --accent: hsl(199 89% 42%);
   --accent-foreground: hsl(0 0% 100%);
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 100%);
   --border: hsl(220 13% 91%);
   --input: hsl(220 13% 91%);
-  --ring: hsl(258 90% 60%);
+  --ring: hsl(199 89% 48%);
   --radius: 0.75rem;
-  
-  /* Premium accent colors */
-  --gradient-start: hsl(258 90% 60%);
-  --gradient-mid: hsl(280 80% 60%);
-  --gradient-end: hsl(320 80% 60%);
-  --glow-color: hsl(258 90% 60% / 0.35);
-  --glow-accent: hsl(280 80% 60% / 0.25);
-  
+
+  /* Premium accent colors - Sky Blue gradient */
+  --gradient-start: hsl(199 89% 48%);
+  --gradient-mid: hsl(199 89% 42%);
+  --gradient-end: hsl(200 80% 35%);
+  --glow-color: hsl(199 89% 48% / 0.35);
+  --glow-accent: hsl(199 89% 42% / 0.25);
+
   /* Sidebar */
   --sidebar-background: hsl(0 0% 98%);
   --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(258 90% 60%);
+  --sidebar-primary: hsl(199 89% 48%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
   --sidebar-accent: hsl(220 14% 96%);
-  --sidebar-accent-foreground: hsl(222 47% 11%);
+  --sidebar-accent-foreground: hsl(0 0% 5%);
   --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(258 90% 60%);
+  --sidebar-ring: hsl(199 89% 48%);
 }
 
 .dark {
-  /* Dark Mode - Premium, bold, immersive */
-  --background: hsl(222 47% 4%);
-  --foreground: hsl(210 40% 98%);
-  --card: hsl(222 47% 7%);
-  --card-foreground: hsl(210 40% 98%);
-  --popover: hsl(222 47% 7%);
-  --popover-foreground: hsl(210 40% 98%);
-  --primary: hsl(258 90% 66%);
+  /* Dark Mode - Antimatter AI inspired deep black with sky blue accents */
+  --background: hsl(0 0% 1.2%);
+  --foreground: hsl(0 0% 98%);
+  --card: hsl(0 0% 4%);
+  --card-foreground: hsl(0 0% 98%);
+  --popover: hsl(0 0% 4%);
+  --popover-foreground: hsl(0 0% 98%);
+  --primary: hsl(199 89% 48%);
   --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(222 47% 11%);
-  --secondary-foreground: hsl(210 40% 98%);
-  --muted: hsl(222 47% 11%);
-  --muted-foreground: hsl(215 20% 55%);
-  --accent: hsl(280 80% 65%);
+  --secondary: hsl(0 0% 8%);
+  --secondary-foreground: hsl(0 0% 98%);
+  --muted: hsl(0 0% 8%);
+  --muted-foreground: hsl(0 0% 55%);
+  --accent: hsl(199 89% 55%);
   --accent-foreground: hsl(0 0% 100%);
   --destructive: hsl(0 62% 50%);
   --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(222 47% 14%);
-  --input: hsl(222 47% 14%);
-  --ring: hsl(258 90% 66%);
-  
-  /* Premium accent colors */
-  --gradient-start: hsl(258 90% 66%);
-  --gradient-mid: hsl(280 80% 65%);
-  --gradient-end: hsl(320 80% 60%);
-  --glow-color: hsl(258 90% 66% / 0.45);
-  --glow-accent: hsl(280 80% 65% / 0.3);
-  
+  --border: hsl(0 0% 12%);
+  --input: hsl(0 0% 12%);
+  --ring: hsl(199 89% 48%);
+
+  /* Premium accent colors - Sky Blue gradient */
+  --gradient-start: hsl(199 89% 55%);
+  --gradient-mid: hsl(199 89% 48%);
+  --gradient-end: hsl(200 80% 40%);
+  --glow-color: hsl(199 89% 48% / 0.45);
+  --glow-accent: hsl(199 89% 55% / 0.3);
+
   /* Sidebar */
-  --sidebar-background: hsl(222 47% 6%);
-  --sidebar-foreground: hsl(210 40% 98%);
-  --sidebar-primary: hsl(258 90% 66%);
+  --sidebar-background: hsl(0 0% 3%);
+  --sidebar-foreground: hsl(0 0% 98%);
+  --sidebar-primary: hsl(199 89% 48%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(222 47% 11%);
-  --sidebar-accent-foreground: hsl(210 40% 98%);
-  --sidebar-border: hsl(222 47% 14%);
-  --sidebar-ring: hsl(258 90% 66%);
+  --sidebar-accent: hsl(0 0% 8%);
+  --sidebar-accent-foreground: hsl(0 0% 98%);
+  --sidebar-border: hsl(0 0% 12%);
+  --sidebar-ring: hsl(199 89% 48%);
 }
 
 @theme {
   --font-heading: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Inter', system-ui, sans-serif;
-  
+  --font-serif: 'Newsreader', Georgia, serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -118,6 +127,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Brand colors */
+  --color-brand-sky: hsl(var(--brand-sky));
+  --color-brand-accent: hsl(var(--brand-accent));
+  --color-brand-dark: hsl(var(--brand-dark));
+  --color-brand-panel: hsl(var(--brand-panel));
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -132,6 +147,7 @@
   --animate-shimmer: shimmer 3s linear infinite;
   --animate-gradient-shift: gradient-shift 8s ease infinite;
   --animate-mesh-move: mesh-move 20s ease-in-out infinite;
+  --animate-rotate-border: rotate-border 4s linear infinite;
 }
 
 @keyframes accordion-down {
@@ -237,6 +253,21 @@
   }
 }
 
+@keyframes rotate-border {
+  from {
+    --angle: 0deg;
+  }
+  to {
+    --angle: 360deg;
+  }
+}
+
+@property --angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -334,7 +365,7 @@
   .noise-overlay {
     position: relative;
   }
-  
+
   .noise-overlay::before {
     content: '';
     position: absolute;
@@ -399,4 +430,46 @@
 ::selection {
   background: hsl(258 90% 66% / 0.3);
   color: var(--foreground);
+}
+
+@theme inline {
+  --animate-shine: shine var(--duration) infinite linear;
+  @keyframes shine {
+  0% {
+    background-position: 0% 0%;
+    }
+  50% {
+    background-position: 100% 100%;
+    }
+  to {
+    background-position: 0% 0%;
+    }
+  }
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite
+;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }
