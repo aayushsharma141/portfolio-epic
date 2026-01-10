@@ -1,25 +1,37 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ThemeToggle } from './ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
 
-const navLinks = [
-  { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
+// Homepage sections for scroll navigation
+const homeSections = [
+  { name: 'Home', id: 'home' },
+  { name: 'About', id: 'about' },
+  { name: 'Work', id: 'projects' },
+  { name: 'Skills', id: 'skills' },
+  { name: 'Contact', id: 'contact' },
+];
+
+// Page links for non-homepage navigation
+const pageLinks = [
   { name: 'Portfolio', path: '/portfolio' },
   { name: 'Resume', path: '/resume' },
-  { name: 'Contact', path: '/contact' },
 ];
 
 export function Header() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+  const [activeSection, setActiveSection] = useState('home');
+
+  const isHomepage = location.pathname === '/';
+
+  // Handle scroll state
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
@@ -28,7 +40,51 @@ export function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const isHomepage = location.pathname === '/';
+  // Track active section on homepage
+  useEffect(() => {
+    if (!isHomepage) return;
+
+    const observers: IntersectionObserver[] = [];
+
+    homeSections.forEach(({ id }) => {
+      const element = document.getElementById(id);
+      if (!element) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.3) {
+              setActiveSection(id);
+            }
+          });
+        },
+        { threshold: 0.3, rootMargin: '-80px 0px 0px 0px' }
+      );
+
+      observer.observe(element);
+      observers.push(observer);
+    });
+
+    return () => {
+      observers.forEach((observer) => observer.disconnect());
+    };
+  }, [isHomepage]);
+
+  // Scroll to section handler
+  const scrollToSection = useCallback((sectionId: string) => {
+    if (!isHomepage) {
+      navigate(`/#${sectionId}`);
+      return;
+    }
+    
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveSection(sectionId);
+    }
+    setMobileMenuOpen(false);
+  }, [isHomepage, navigate]);
+
   const isTransparent = isHomepage && !isScrolled && !mobileMenuOpen;
 
   return (
@@ -40,17 +96,17 @@ export function Header() {
         'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
         isTransparent
           ? 'bg-transparent'
-          : 'bg-background/80 backdrop-blur-xl border-b border-border/50 shadow-lg shadow-black/5'
+          : 'bg-background/60 backdrop-blur-xl border-b border-border/30'
       )}
     >
       <div className="container-custom">
         <motion.div 
-          className="flex items-center justify-between"
+          className="flex items-center justify-between gap-4"
           animate={{ height: isScrolled ? 64 : 80 }}
           transition={{ duration: 0.3 }}
         >
           {/* Logo */}
-          <Link to="/" className="relative z-10">
+          <Link to="/" className="relative z-10 flex-shrink-0">
             <motion.span
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -66,95 +122,133 @@ export function Header() {
             </motion.span>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navLinks.map((link, index) => (
-              <motion.div
-                key={link.path}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.1 * index }}
-              >
+          {/* Capsule Navigation - Desktop */}
+          <nav className="hidden lg:flex items-center justify-center flex-1">
+            <motion.div
+              initial={{ opacity: 0, y: -20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className={cn(
+                'relative flex items-center gap-1 px-2 py-1.5 rounded-full border transition-all duration-300',
+                isTransparent
+                  ? 'bg-white/10 border-white/20 backdrop-blur-xl'
+                  : 'bg-card/70 border-border/50 backdrop-blur-xl shadow-lg shadow-black/5'
+              )}
+            >
+              {/* Animated active indicator */}
+              {isHomepage && (
+                <motion.div
+                  className="absolute inset-y-1.5 rounded-full bg-primary/20"
+                  layoutId="activeSection"
+                  transition={{
+                    type: 'spring',
+                    stiffness: 400,
+                    damping: 30,
+                  }}
+                  style={{
+                    left: `${homeSections.findIndex(s => s.id === activeSection) * (100 / homeSections.length)}%`,
+                    width: `${100 / homeSections.length}%`,
+                  }}
+                />
+              )}
+
+              {homeSections.map((section, index) => (
+                <motion.button
+                  key={section.id}
+                  onClick={() => scrollToSection(section.id)}
+                  className={cn(
+                    'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300',
+                    isTransparent
+                      ? activeSection === section.id
+                        ? 'text-white'
+                        : 'text-white/70 hover:text-white'
+                      : activeSection === section.id
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                  )}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.1 * index }}
+                >
+                  {section.name}
+                </motion.button>
+              ))}
+
+              {/* Separator */}
+              <div className={cn(
+                'w-px h-5 mx-1',
+                isTransparent ? 'bg-white/20' : 'bg-border'
+              )} />
+
+              {/* Page links */}
+              {pageLinks.map((link) => (
                 <Link
+                  key={link.path}
                   to={link.path}
                   className={cn(
-                    'relative px-4 py-2 text-sm font-medium transition-colors duration-300 rounded-lg group',
+                    'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300',
                     isTransparent
-                      ? 'text-white/90 hover:text-white'
-                      : 'text-muted-foreground hover:text-foreground',
-                    location.pathname === link.path && (
-                      isTransparent 
-                        ? 'text-white' 
-                        : 'text-foreground'
-                    )
+                      ? location.pathname === link.path
+                        ? 'text-white'
+                        : 'text-white/70 hover:text-white'
+                      : location.pathname === link.path
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
                   {link.name}
-                  {/* Animated underline */}
-                  <motion.span
-                    className={cn(
-                      'absolute bottom-0 left-1/2 h-0.5 bg-primary rounded-full',
-                      location.pathname === link.path ? 'w-1/2' : 'w-0'
-                    )}
-                    initial={false}
-                    animate={{
-                      width: location.pathname === link.path ? '50%' : '0%',
-                      x: '-50%',
-                    }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  />
-                  {/* Hover underline */}
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-primary/50 rounded-full group-hover:w-1/2 transition-all duration-300" />
                 </Link>
-              </motion.div>
-            ))}
+              ))}
+            </motion.div>
+          </nav>
+
+          {/* Right side - Theme toggle and mobile menu */}
+          <div className="flex items-center gap-2">
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.4, delay: 0.5 }}
-              className="ml-2"
             >
               <ThemeToggle />
             </motion.div>
-          </nav>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center gap-2">
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={cn(
-                'size-10 relative',
-                isTransparent && 'text-white hover:bg-white/10'
-              )}
-              aria-label="Toggle menu"
-            >
-              <AnimatePresence mode="wait">
-                {mobileMenuOpen ? (
-                  <motion.div
-                    key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <X className="size-5" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="menu"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Menu className="size-5" />
-                  </motion.div>
+            {/* Mobile Menu Button */}
+            <div className="lg:hidden">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className={cn(
+                  'size-10 relative',
+                  isTransparent && 'text-white hover:bg-white/10'
                 )}
-              </AnimatePresence>
-            </Button>
+                aria-label="Toggle menu"
+              >
+                <AnimatePresence mode="wait">
+                  {mobileMenuOpen ? (
+                    <motion.div
+                      key="close"
+                      initial={{ rotate: -90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: 90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <X className="size-5" />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="menu"
+                      initial={{ rotate: 90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: -90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Menu className="size-5" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </Button>
+            </div>
           </div>
         </motion.div>
       </div>
@@ -167,31 +261,65 @@ export function Header() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border overflow-hidden"
+            className="lg:hidden bg-background/95 backdrop-blur-xl border-b border-border overflow-hidden"
           >
             <nav className="container-custom py-4 flex flex-col gap-2">
-              {navLinks.map((link, index) => (
-                <motion.div
-                  key={link.path}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                >
-                  <Link
-                    to={link.path}
-                    onClick={() => setMobileMenuOpen(false)}
+              {/* Section links for homepage */}
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-4 py-2">
+                  Sections
+                </span>
+                {homeSections.map((section, index) => (
+                  <motion.button
+                    key={section.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                    onClick={() => scrollToSection(section.id)}
                     className={cn(
-                      'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 block',
-                      location.pathname === link.path
+                      'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 text-left',
+                      isHomepage && activeSection === section.id
                         ? 'bg-primary/10 text-primary'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                     )}
                   >
-                    {link.name}
-                  </Link>
-                </motion.div>
-              ))}
+                    {section.name}
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* Separator */}
+              <div className="h-px bg-border my-2" />
+
+              {/* Page links */}
+              <div className="flex flex-col gap-1">
+                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-4 py-2">
+                  Pages
+                </span>
+                {pageLinks.map((link, index) => (
+                  <motion.div
+                    key={link.path}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3, delay: (homeSections.length + index) * 0.05 }}
+                  >
+                    <Link
+                      to={link.path}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 block',
+                        location.pathname === link.path
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                      )}
+                    >
+                      {link.name}
+                    </Link>
+                  </motion.div>
+                ))}
+              </div>
             </nav>
           </motion.div>
         )}
