@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { Briefcase, GraduationCap, Award, Download } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { SEOHead } from '@/components/seo/SEOHead';
-import { workExperience, education, certifications, skillCategories, tools, personalInfo } from '@/data/portfolio';
+import { ScrollRevealButton } from '@/components/ui/scroll-reveal-button';
+import { workExperience, education, certifications, tools, personalInfo } from '@/data/portfolio';
 
 export default function Resume() {
   return (
@@ -15,7 +15,11 @@ export default function Resume() {
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-12">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">My <span className="gradient-text">Resume</span></h1>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">{personalInfo.tagline}</p>
-            <Button><Download className="mr-2 size-4" />Download CV</Button>
+            <ScrollRevealButton 
+              text="Download CV" 
+              icon={<Download className="size-5 text-primary-foreground" />}
+              href="#"
+            />
           </motion.div>
 
           <div className="grid lg:grid-cols-3 gap-8">

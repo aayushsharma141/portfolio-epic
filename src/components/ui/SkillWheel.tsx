@@ -12,18 +12,28 @@ export function SkillWheel({ categories }: SkillWheelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const startAngle = useRef(0);
+  const lastRotation = useRef(0);
 
   const segmentAngle = 360 / categories.length;
 
   // Handle wheel rotation
   const handleRotation = (newIndex: number) => {
-    const targetRotation = -newIndex * segmentAngle;
-    animate(rotation, targetRotation, {
+    const normalizedIndex = ((newIndex % categories.length) + categories.length) % categories.length;
+    const targetRotation = -normalizedIndex * segmentAngle;
+    
+    // Find shortest path to target
+    const currentRot = rotation.get();
+    const diff = targetRotation - currentRot;
+    const normalizedDiff = ((diff + 180) % 360) - 180;
+    const finalRotation = currentRot + normalizedDiff;
+    
+    animate(rotation, finalRotation, {
       type: 'spring',
-      stiffness: 100,
-      damping: 20,
+      stiffness: 120,
+      damping: 25,
     });
-    setActiveIndex(newIndex);
+    setActiveIndex(normalizedIndex);
+    lastRotation.current = finalRotation;
   };
 
   // Mouse/Touch drag handling
@@ -36,6 +46,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    e.preventDefault();
     isDragging.current = true;
     startAngle.current = getAngle(e.clientX, e.clientY) - rotation.get();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -43,34 +54,44 @@ export function SkillWheel({ categories }: SkillWheelProps) {
 
   const handlePointerMove = (e: React.PointerEvent) => {
     if (!isDragging.current) return;
+    e.preventDefault();
     const currentAngle = getAngle(e.clientX, e.clientY);
     const newRotation = currentAngle - startAngle.current;
     rotation.set(newRotation);
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDragging.current) return;
     isDragging.current = false;
+    (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+    
     // Snap to nearest segment
     const currentRotation = rotation.get();
-    const nearestIndex = Math.round(-currentRotation / segmentAngle) % categories.length;
-    const normalizedIndex = nearestIndex < 0 ? nearestIndex + categories.length : nearestIndex;
-    handleRotation(normalizedIndex);
+    const normalizedRotation = ((currentRotation % 360) + 360) % 360;
+    const nearestIndex = Math.round(normalizedRotation / segmentAngle);
+    const finalIndex = (categories.length - nearestIndex) % categories.length;
+    handleRotation(finalIndex);
   };
 
   // Keyboard navigation
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowLeft') {
+        e.preventDefault();
         const newIndex = (activeIndex - 1 + categories.length) % categories.length;
         handleRotation(newIndex);
       } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
         const newIndex = (activeIndex + 1) % categories.length;
         handleRotation(newIndex);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    container.addEventListener('keydown', handleKeyDown);
+    return () => container.removeEventListener('keydown', handleKeyDown);
   }, [activeIndex, categories.length]);
 
   const activeCategory = categories[activeIndex];
@@ -80,17 +101,26 @@ export function SkillWheel({ categories }: SkillWheelProps) {
       {/* Wheel Container */}
       <div
         ref={containerRef}
-        className="relative w-72 h-72 md:w-80 md:h-80 cursor-grab active:cursor-grabbing"
+        tabIndex={0}
+        role="slider"
+        aria-label="Skill wheel - use arrow keys or drag to navigate"
+        aria-valuemin={0}
+        aria-valuemax={categories.length - 1}
+        aria-valuenow={activeIndex}
+        aria-valuetext={activeCategory?.category}
+        className="relative w-72 h-72 md:w-80 md:h-80 cursor-grab active:cursor-grabbing outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-background rounded-full"
+        style={{ touchAction: 'none' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
+        onPointerCancel={handlePointerUp}
       >
-        {/* Background circle */}
-        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/10 to-accent/10 blur-xl" />
+        {/* Background glow */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 blur-2xl animate-pulse" />
         
         {/* Outer ring */}
-        <div className="absolute inset-2 rounded-full border-2 border-border" />
+        <div className="absolute inset-2 rounded-full border-2 border-primary/30 shadow-lg shadow-primary/10" />
+        <div className="absolute inset-4 rounded-full border border-border/50" />
         
         {/* Rotating wheel */}
         <motion.div
@@ -104,8 +134,11 @@ export function SkillWheel({ categories }: SkillWheelProps) {
             return (
               <motion.button
                 key={category.category}
-                onClick={() => handleRotation(index)}
-                className="absolute"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRotation(index);
+                }}
+                className="absolute focus:outline-none"
                 style={{
                   left: '50%',
                   top: '50%',
@@ -117,14 +150,17 @@ export function SkillWheel({ categories }: SkillWheelProps) {
               >
                 <motion.div
                   animate={{
-                    scale: isActive ? 1.2 : 1,
-                    backgroundColor: isActive ? 'hsl(var(--primary))' : 'hsl(var(--secondary))',
+                    scale: isActive ? 1.25 : 1,
+                    backgroundColor: isActive ? 'hsl(var(--primary))' : 'hsl(var(--card))',
+                    boxShadow: isActive 
+                      ? '0 0 30px hsl(var(--primary) / 0.5), 0 0 60px hsl(var(--primary) / 0.3)' 
+                      : '0 4px 20px hsl(var(--background) / 0.5)',
                   }}
-                  transition={{ type: 'spring', stiffness: 300 }}
-                  className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center shadow-lg -translate-x-1/2 -translate-y-1/2"
+                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                  className="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center -translate-x-1/2 -translate-y-1/2 border-2 border-border/50"
                 >
-                  <span className={`text-xs md:text-sm font-medium text-center px-2 leading-tight ${
-                    isActive ? 'text-primary-foreground' : 'text-secondary-foreground'
+                  <span className={`text-xs md:text-sm font-semibold text-center px-2 leading-tight transition-colors duration-300 ${
+                    isActive ? 'text-primary-foreground' : 'text-foreground'
                   }`}>
                     {category.category.split(' ')[0]}
                   </span>
@@ -135,7 +171,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
         </motion.div>
 
         {/* Center indicator */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-xl">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/30">
           <span className="text-primary-foreground text-xs font-bold text-center">SKILLS</span>
         </div>
 
@@ -144,7 +180,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
           <motion.div
             animate={{ y: [0, -5, 0] }}
             transition={{ duration: 1.5, repeat: Infinity }}
-            className="w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-b-[12px] border-b-primary"
+            className="w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-b-[14px] border-b-primary drop-shadow-lg"
           />
         </div>
       </div>
@@ -171,10 +207,10 @@ export function SkillWheel({ categories }: SkillWheelProps) {
               className="space-y-2"
             >
               <div className="flex justify-between text-sm">
-                <span className="font-medium">{skill.name}</span>
-                <span className="text-muted-foreground">{skill.level}%</span>
+                <span className="font-medium text-foreground">{skill.name}</span>
+                <span className="text-primary font-semibold">{skill.level}%</span>
               </div>
-              <div className="h-2 bg-secondary rounded-full overflow-hidden">
+              <div className="h-2.5 bg-card rounded-full overflow-hidden border border-border/50">
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${skill.level}%` }}
@@ -185,7 +221,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
                     initial={{ x: '-100%' }}
                     animate={{ x: '200%' }}
                     transition={{ duration: 1, delay: 0.8 + index * 0.1 }}
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
                   />
                 </motion.div>
               </div>
@@ -199,10 +235,11 @@ export function SkillWheel({ categories }: SkillWheelProps) {
             <button
               key={index}
               onClick={() => handleRotation(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
+              aria-label={`Go to ${categories[index].category}`}
+              className={`h-2.5 rounded-full transition-all duration-300 ${
                 index === activeIndex
-                  ? 'w-8 bg-primary'
-                  : 'bg-secondary hover:bg-primary/50'
+                  ? 'w-8 bg-primary shadow-lg shadow-primary/30'
+                  : 'w-2.5 bg-card border border-border hover:bg-primary/30'
               }`}
             />
           ))}
