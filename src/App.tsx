@@ -9,7 +9,7 @@ import { SkipToContent } from "@/components/ui/SkipToContent";
 import { LoadingFallback } from "@/components/ui/LoadingFallback";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { CustomCursor } from "@/components/ui/CustomCursor";
+
 import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense, useState, useEffect } from "react";
@@ -111,17 +111,14 @@ function AppContent() {
       </AnimatePresence>
       
       {!isLoading && (
-        <>
-          <CustomCursor />
-          <BrowserRouter>
-            <SkipToContent />
-            <Layout>
-              <Suspense fallback={<LoadingFallback />}>
-                <AnimatedRoutes />
-              </Suspense>
-            </Layout>
-          </BrowserRouter>
-        </>
+        <BrowserRouter>
+          <SkipToContent />
+          <Layout>
+            <Suspense fallback={<LoadingFallback />}>
+              <AnimatedRoutes />
+            </Suspense>
+          </Layout>
+        </BrowserRouter>
       )}
     </>
   );

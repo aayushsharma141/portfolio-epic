@@ -7,6 +7,7 @@ import { useRef, useEffect, useState } from 'react';
 import { ParticleBackground } from '@/components/ui/ParticleBackground';
 import { MeshGradient } from '@/components/ui/MeshGradient';
 import { MagneticButton } from '@/components/ui/MagneticButton';
+import { ParticleTextEffect } from '@/components/ui/particle-text-effect';
 
 const socialIcons = {
   github: Github,
@@ -114,31 +115,18 @@ export function HeroSection() {
             </span>
           </motion.div>
 
-          {/* Name - Split reveal */}
-          <div className="overflow-hidden py-2">
-            <motion.h1
-              className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold tracking-tighter leading-none"
-            >
-              {/* First name */}
-              <motion.span
-                initial={{ y: 120, opacity: 0 }}
-                animate={isInView ? { y: 0, opacity: 1 } : {}}
-                transition={{ delay: 0.3, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="block text-foreground"
-              >
-                {firstName}
-              </motion.span>
-              {/* Last name with gradient */}
-              <motion.span
-                initial={{ y: 120, opacity: 0 }}
-                animate={isInView ? { y: 0, opacity: 1 } : {}}
-                transition={{ delay: 0.45, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                className="block gradient-text text-shadow-glow"
-              >
-                {lastName}
-              </motion.span>
-            </motion.h1>
-          </div>
+          {/* Particle Text Effect - Name Display */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={isInView ? { opacity: 1, scale: 1 } : {}}
+            transition={{ delay: 0.3, duration: 0.8 }}
+            className="py-4"
+          >
+            <ParticleTextEffect 
+              words={["AAYUSH", "SHARMA", "CREATOR", "STRATEGIST"]} 
+              className="h-[150px] md:h-[200px]"
+            />
+          </motion.div>
 
           {/* Tagline */}
           <motion.p
