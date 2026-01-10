@@ -49,52 +49,62 @@ export function ContactSection() {
   };
 
   const inputClasses = (fieldName: string) => `
-    w-full px-4 py-3 rounded-xl bg-card border border-border outline-none 
-    transition-all duration-300 text-foreground
-    ${focusedField === fieldName ? 'border-primary ring-2 ring-primary/20 shadow-lg shadow-primary/5' : ''}
+    w-full px-4 py-3.5 rounded-xl bg-card/50 backdrop-blur-sm border border-border/50 outline-none 
+    transition-all duration-300 text-foreground placeholder:text-muted-foreground/50
+    ${focusedField === fieldName 
+      ? 'border-brand-sky ring-2 ring-brand-sky/20 shadow-lg shadow-brand-sky/10' 
+      : 'hover:border-brand-sky/30'}
   `;
 
   return (
-    <section id="contact" className="section-padding bg-secondary/30 relative overflow-hidden" ref={ref}>
-      {/* Background decorations */}
-      <div className="absolute inset-0 pointer-events-none">
+    <section id="contact" className="section-padding relative overflow-hidden" ref={ref}>
+      {/* Sky blue gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-brand-dark via-brand-dark to-brand-dark" />
+      
+      {/* Animated orbs */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <motion.div
+          animate={{
+            scale: [1, 1.3, 1],
+            opacity: [0.15, 0.25, 0.15],
+            x: [0, 30, 0],
+          }}
+          transition={{ duration: 10, repeat: Infinity }}
+          className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-brand-sky/20 rounded-full blur-[120px]"
+        />
         <motion.div
           animate={{
             scale: [1, 1.2, 1],
-            opacity: [0.1, 0.15, 0.1],
-          }}
-          transition={{ duration: 8, repeat: Infinity }}
-          className="absolute -top-40 -right-40 w-80 h-80 bg-primary/20 rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
             opacity: [0.1, 0.2, 0.1],
+            x: [0, -20, 0],
           }}
-          transition={{ duration: 10, repeat: Infinity, delay: 2 }}
-          className="absolute -bottom-40 -left-40 w-80 h-80 bg-accent/20 rounded-full blur-3xl"
+          transition={{ duration: 12, repeat: Infinity, delay: 2 }}
+          className="absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-brand-sky/15 rounded-full blur-[100px]"
         />
       </div>
 
+      {/* Noise overlay */}
+      <div className="absolute inset-0 noise-overlay opacity-30 pointer-events-none" />
+
       <div className="container-custom relative">
-        {/* Header */}
+        {/* Header - CTA Banner Style */}
         <ScrollReveal className="text-center mb-16">
-          <p className="text-primary font-medium mb-2">Get In Touch</p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-            Let's Work <span className="gradient-text">Together</span>
+          <p className="text-brand-sky font-medium mb-3 uppercase tracking-wider text-sm">Get In Touch</p>
+          <h2 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold max-w-3xl mx-auto leading-tight">
+            Let's Build Something <span className="font-serif italic text-brand-sky">Amazing</span> Together
           </h2>
-          <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
-            Have a project in mind? Let's discuss how I can help you achieve your goals.
+          <p className="mt-6 text-muted-foreground max-w-xl mx-auto text-lg">
+            Have a project in mind? I'm always open to discussing new opportunities and creative collaborations.
           </p>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Contact Info */}
           <ScrollReveal direction="left" delay={0.2} className="space-y-8">
             <div>
-              <h3 className="text-2xl font-semibold mb-6">Contact Information</h3>
+              <h3 className="text-2xl font-semibold mb-4">Contact Information</h3>
               <p className="text-muted-foreground">
-                Feel free to reach out through any of the channels below. I'm always open to discussing new projects and opportunities.
+                Feel free to reach out through any of the channels below.
               </p>
             </div>
 
@@ -114,10 +124,10 @@ export function ContactSection() {
                   {item.href ? (
                     <a
                       href={item.href}
-                      className="flex items-center gap-4 p-4 bg-card rounded-xl border border-border hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 group"
+                      className="flex items-center gap-4 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border/50 hover:border-brand-sky/40 hover:shadow-lg hover:shadow-brand-sky/10 transition-all duration-300 group"
                     >
-                      <div className="p-3 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                        <item.icon className="size-5 text-primary" />
+                      <div className="p-3 rounded-xl bg-brand-sky/10 group-hover:bg-brand-sky/20 transition-colors">
+                        <item.icon className="size-5 text-brand-sky" />
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">{item.label}</p>
@@ -125,9 +135,9 @@ export function ContactSection() {
                       </div>
                     </a>
                   ) : (
-                    <div className="flex items-center gap-4 p-4 bg-card rounded-xl border border-border">
-                      <div className="p-3 rounded-lg bg-primary/10">
-                        <item.icon className="size-5 text-primary" />
+                    <div className="flex items-center gap-4 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border/50">
+                      <div className="p-3 rounded-xl bg-brand-sky/10">
+                        <item.icon className="size-5 text-brand-sky" />
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">{item.label}</p>
@@ -162,7 +172,7 @@ export function ContactSection() {
                       transition={{ delay: 0.9 + index * 0.1, type: 'spring' }}
                       whileHover={{ scale: 1.15, y: -3 }}
                       whileTap={{ scale: 0.95 }}
-                      className="p-3 rounded-lg bg-card border border-border hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all duration-300"
+                      className="p-3 rounded-xl bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-brand-sky hover:text-brand-dark hover:border-brand-sky transition-all duration-300 shadow-lg shadow-transparent hover:shadow-brand-sky/20"
                       aria-label={platform}
                     >
                       <Icon className="size-5" />
@@ -175,18 +185,18 @@ export function ContactSection() {
 
           {/* Contact Form */}
           <ScrollReveal direction="right" delay={0.3}>
-            <form onSubmit={handleSubmit} className="space-y-6 bg-card p-8 rounded-2xl border border-border relative overflow-hidden">
+            <form onSubmit={handleSubmit} className="space-y-5 bg-card/30 backdrop-blur-sm p-8 rounded-2xl border border-border/50 relative overflow-hidden">
               {/* Form glow effect */}
               <motion.div
                 animate={{
                   opacity: focusedField ? 0.5 : 0,
                 }}
-                className="absolute inset-0 bg-gradient-to-br from-primary/5 to-accent/5 pointer-events-none"
+                className="absolute inset-0 bg-gradient-to-br from-brand-sky/5 to-transparent pointer-events-none"
               />
 
               <div className="grid sm:grid-cols-2 gap-4 relative">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium mb-2">
+                  <label htmlFor="name" className="block text-sm font-medium mb-2 text-foreground/80">
                     Your Name
                   </label>
                   <input
@@ -202,7 +212,7 @@ export function ContactSection() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium mb-2">
+                  <label htmlFor="email" className="block text-sm font-medium mb-2 text-foreground/80">
                     Email Address
                   </label>
                   <input
@@ -221,7 +231,7 @@ export function ContactSection() {
               </div>
 
               <div className="relative">
-                <label htmlFor="subject" className="block text-sm font-medium mb-2">
+                <label htmlFor="subject" className="block text-sm font-medium mb-2 text-foreground/80">
                   Subject
                 </label>
                 <input
@@ -238,7 +248,7 @@ export function ContactSection() {
               </div>
 
               <div className="relative">
-                <label htmlFor="message" className="block text-sm font-medium mb-2">
+                <label htmlFor="message" className="block text-sm font-medium mb-2 text-foreground/80">
                   Message
                 </label>
                 <textarea
@@ -258,7 +268,7 @@ export function ContactSection() {
               <MagneticButton strength={0.15} className="w-full">
                 <Button 
                   type="submit" 
-                  className="w-full group relative overflow-hidden" 
+                  className="w-full group relative overflow-hidden bg-brand-sky hover:bg-brand-sky/90 text-brand-dark font-semibold rounded-xl h-12" 
                   size="lg" 
                   disabled={isSubmitting}
                 >
@@ -268,7 +278,7 @@ export function ContactSection() {
                         <motion.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-                          className="w-5 h-5 border-2 border-primary-foreground border-t-transparent rounded-full mr-2"
+                          className="w-5 h-5 border-2 border-brand-dark border-t-transparent rounded-full mr-2"
                         />
                         Sending...
                       </>
@@ -284,13 +294,6 @@ export function ContactSection() {
                       </>
                     )}
                   </span>
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-primary via-accent to-primary bg-[length:200%_100%]"
-                    animate={{
-                      backgroundPosition: isSubmitting ? ['0% 0%', '200% 0%'] : '0% 0%',
-                    }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-                  />
                 </Button>
               </MagneticButton>
             </form>
