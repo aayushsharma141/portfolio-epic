@@ -35,7 +35,7 @@ export function HeroSection() {
   const lastName = personalInfo.name.split(' ')[1];
 
   return (
-    <section ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden noise-overlay">
+    <section id="home" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden noise-overlay">
       {/* Background layers */}
       <div className="absolute inset-0 bg-background" />
       <MeshGradient />
