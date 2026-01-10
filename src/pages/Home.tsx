@@ -5,8 +5,12 @@ import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
 import { ContactSection } from '@/components/sections/ContactSection';
+import { useKeyboardNavigation } from '@/hooks/useKeyboardNavigation';
+import { KeyboardHint } from '@/components/ui/KeyboardHint';
 
 export default function Home() {
+  const { showHint, dismissHint, isHomepage } = useKeyboardNavigation();
+
   return (
     <>
       <SEOHead 
@@ -22,6 +26,9 @@ export default function Home() {
         <TestimonialsSection />
         <ContactSection />
       </div>
+
+      {/* Keyboard navigation hint */}
+      {isHomepage && <KeyboardHint show={showHint} onDismiss={dismissHint} />}
     </>
   );
 }

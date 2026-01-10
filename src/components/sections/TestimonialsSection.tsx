@@ -78,6 +78,7 @@ export function TestimonialsSection() {
 
   return (
     <section 
+      id="testimonials"
       ref={ref} 
       className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden"
     >

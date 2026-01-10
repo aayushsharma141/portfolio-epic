@@ -255,6 +255,11 @@
     font-family: var(--font-heading);
     @apply font-bold tracking-tight;
   }
+
+  /* Scroll margin for fixed header offset */
+  section[id] {
+    scroll-margin-top: 100px;
+  }
 }
 
 @layer utilities {

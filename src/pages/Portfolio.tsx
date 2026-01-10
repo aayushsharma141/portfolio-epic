@@ -2,10 +2,11 @@ import { SEOHead } from '@/components/seo/SEOHead';
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { ExternalLink, Instagram, Globe, Palette, FileText } from 'lucide-react';
+import { Instagram, Globe, Palette, FileText } from 'lucide-react';
 import { websiteProjects, socialMediaProjects, templates } from '@/data/portfolio';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { Button } from '@/components/ui/button';
+import { GradientCard } from '@/components/ui/gradient-card';
 import { cn } from '@/lib/utils';
 
 type FilterType = 'all' | 'websites' | 'social' | 'templates';
@@ -86,7 +87,7 @@ export default function Portfolio() {
           </div>
         </section>
 
-        {/* Websites Section */}
+        {/* Websites Section - Using GradientCard */}
         {showWebsites && websiteProjects.length > 0 && (
           <section className="section-padding">
             <div className="container-custom">
@@ -104,59 +105,16 @@ export default function Portfolio() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 0.6, delay: index * 0.15 }}
-                    className="group relative rounded-3xl overflow-hidden bg-card border border-border/50 hover:border-primary/30 transition-all duration-500"
                   >
-                    <div className="relative aspect-video overflow-hidden">
-                      <img
-                        src={project.coverImage}
-                        alt={project.title}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                      
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="absolute top-4 right-4 p-3 rounded-full bg-card/80 backdrop-blur-sm border border-border/50 opacity-0 group-hover:opacity-100 transition-all hover:bg-primary hover:text-primary-foreground hover:scale-110"
-                        >
-                          <ExternalLink className="size-5" />
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="p-8">
-                      <p className="text-primary text-sm font-medium mb-2">{project.clientName}</p>
-                      <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-muted-foreground mb-6">
-                        {project.description}
-                      </p>
-
-                      {/* Features */}
-                      <div className="space-y-2 mb-6">
-                        {project.features.slice(0, 4).map((feature, i) => (
-                          <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                            {feature}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Technologies */}
-                      <div className="flex flex-wrap gap-2">
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-3 py-1 text-xs rounded-full bg-secondary text-muted-foreground"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <GradientCard
+                      title={project.title}
+                      description={project.description}
+                      coverImage={project.coverImage}
+                      category={project.clientName}
+                      technologies={project.technologies}
+                      link={project.liveUrl}
+                      linkText="Visit Website"
+                    />
                   </motion.div>
                 ))}
               </div>
@@ -164,7 +122,7 @@ export default function Portfolio() {
           </section>
         )}
 
-        {/* Social Media Section */}
+        {/* Social Media Section - Using GradientCard */}
         {showSocial && socialMediaProjects.length > 0 && (
           <section className={cn("section-padding", showWebsites && "pt-0")}>
             <div className="container-custom">
@@ -182,52 +140,15 @@ export default function Portfolio() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 0.6, delay: index * 0.15 }}
-                    className="group relative rounded-3xl overflow-hidden bg-card border border-border/50 hover:border-primary/30 transition-all duration-500"
                   >
-                    <div className="relative aspect-video overflow-hidden">
-                      <img
-                        src={project.coverImage}
-                        alt={project.brandName}
-                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                    </div>
-
-                    <div className="p-8">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="px-2 py-0.5 text-xs rounded-full bg-primary/10 text-primary">
-                          {project.industry}
-                        </span>
-                      </div>
-                      <h3 className="text-2xl font-bold mb-3 group-hover:text-primary transition-colors">
-                        {project.brandName}
-                      </h3>
-                      <p className="text-muted-foreground mb-6">
-                        {project.description}
-                      </p>
-
-                      {/* Results */}
-                      <div className="grid grid-cols-2 gap-4 mb-6">
-                        {project.results.map((result, i) => (
-                          <div key={i} className="text-center p-3 rounded-xl bg-secondary/50">
-                            <p className="font-bold text-primary">{result.value}</p>
-                            <p className="text-xs text-muted-foreground">{result.metric}</p>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Platforms */}
-                      <div className="flex flex-wrap gap-2">
-                        {project.platforms.map((platform) => (
-                          <span
-                            key={platform}
-                            className="px-3 py-1 text-xs rounded-full bg-secondary text-muted-foreground"
-                          >
-                            {platform}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <GradientCard
+                      title={project.brandName}
+                      description={project.description}
+                      coverImage={project.coverImage}
+                      category={project.industry}
+                      metrics={project.results.map(r => ({ label: r.metric, value: r.value }))}
+                      technologies={project.platforms}
+                    />
                   </motion.div>
                 ))}
               </div>
@@ -235,7 +156,7 @@ export default function Portfolio() {
           </section>
         )}
 
-        {/* Templates Section */}
+        {/* Templates Section - Using GradientCard */}
         {showTemplates && templates.length > 0 && (
           <section className={cn("section-padding bg-secondary/30", (showWebsites || showSocial) && "pt-0")}>
             <div className="container-custom">
@@ -253,29 +174,15 @@ export default function Portfolio() {
                     initial={{ opacity: 0, y: 30 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="group relative rounded-2xl overflow-hidden bg-card border border-border/50 hover:border-primary/30 transition-all duration-500"
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden">
-                      <img
-                        src={template.coverImage}
-                        alt={template.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
-                      
-                      <span className="absolute top-3 left-3 px-2 py-1 text-xs font-medium rounded-full bg-card/80 backdrop-blur-sm capitalize">
-                        {template.category}
-                      </span>
-                    </div>
-
-                    <div className="p-5">
-                      <h3 className="font-bold mb-2 group-hover:text-primary transition-colors">
-                        {template.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        {template.description}
-                      </p>
-                    </div>
+                    <GradientCard
+                      title={template.title}
+                      description={template.description}
+                      coverImage={template.coverImage}
+                      category={template.category}
+                      link={template.previewUrl !== '#' ? template.previewUrl : undefined}
+                      linkText="Preview"
+                    />
                   </motion.div>
                 ))}
               </div>
