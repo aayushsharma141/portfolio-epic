@@ -17,7 +17,6 @@ export default function Resume() {
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">{personalInfo.tagline}</p>
             <ScrollRevealButton 
               text="Download CV" 
-              icon={<Download className="size-5 text-primary-foreground" />}
               href="#"
             />
           </motion.div>
