@@ -19,6 +19,7 @@ const homeSections = [
 const pageLinks = [
   { name: 'Portfolio', path: '/portfolio' },
   { name: 'Resume', path: '/resume' },
+  { name: 'Experience Lab', path: '/experience-lab' },
 ];
 
 export function Header() {

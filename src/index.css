@@ -3,7 +3,7 @@
 
 /* Aayush Sharma Portfolio - Antimatter + Aura Inspired Premium Theme */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -52,6 +52,17 @@
   --sidebar-accent-foreground: hsl(0 0% 5%);
   --sidebar-border: hsl(220 13% 91%);
   --sidebar-ring: hsl(199 89% 48%);
+  /* Experience Lab - Cyber-Luxury Theme */
+  --exp-void: 0 0% 2%;
+  --exp-purple-dark: 263 73% 23%;
+  --exp-purple-electric: 262 83% 58%;
+  --exp-purple-lavender: 270 76% 75%;
+  --exp-cyan: 189 94% 43%;
+  --exp-lime: 79 89% 80%;
+  --exp-text-primary: 0 0% 90%;
+  --exp-text-secondary: 0 0% 64%;
+  --exp-glass: 0 0% 100% / 0.05;
+  --exp-glass-border: 0 0% 100% / 0.1;
 }
 
 .dark {
@@ -405,6 +416,34 @@
     background-size: 400% 400%;
     animation: gradient-shift 15s ease infinite;
   }
+
+  /* Experience Lab utilities */
+  .bg-exp-void { background-color: hsl(var(--exp-void)); }
+  .bg-exp-glass { background-color: hsl(var(--exp-glass)); }
+  .text-exp-text-primary { color: hsl(var(--exp-text-primary)); }
+  .text-exp-text-secondary { color: hsl(var(--exp-text-secondary)); }
+  .text-exp-cyan { color: hsl(var(--exp-cyan)); }
+  .text-exp-lime { color: hsl(var(--exp-lime)); }
+  .text-exp-purple-lavender { color: hsl(var(--exp-purple-lavender)); }
+  .from-exp-purple-dark { --tw-gradient-from: hsl(var(--exp-purple-dark)); }
+  .to-exp-purple-electric { --tw-gradient-to: hsl(var(--exp-purple-electric)); }
+  .from-exp-cyan { --tw-gradient-from: hsl(var(--exp-cyan)); }
+  .to-exp-lime { --tw-gradient-to: hsl(var(--exp-lime)); }
+  .border-exp-cyan { border-color: hsl(var(--exp-cyan)); }
+  .shadow-exp-cyan\/30 { --tw-shadow-color: hsl(var(--exp-cyan) / 0.3); }
+  .shadow-exp-cyan\/50 { --tw-shadow-color: hsl(var(--exp-cyan) / 0.5); }
+
+  .exp-glass-card {
+    background: hsl(var(--exp-glass));
+    backdrop-filter: blur(20px);
+    border: 1px solid hsl(var(--exp-glass-border));
+    border-radius: 1rem;
+  }
+
+  .perspective-1000 { perspective: 1000px; }
+  .backface-hidden { backface-visibility: hidden; }
+  .rotate-y-180 { transform: rotateY(180deg); }
+  .grayscale-50 { filter: grayscale(50%); }
 }
 
 /* Custom scrollbar for webkit browsers */
