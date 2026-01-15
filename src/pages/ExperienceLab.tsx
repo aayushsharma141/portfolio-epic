@@ -35,6 +35,18 @@ const flipCardData = [
     term: 'Economics of Exclusion',
     definition: 'The strategic principle that refusing low-value work signals quality and increases brand equity',
   },
+  {
+    term: 'Blue Ocean',
+    definition: 'A market space of high complexity and reward where competition is irrelevant through value innovation',
+  },
+  {
+    term: 'Concierge Protocol',
+    definition: 'Service layer removing friction and managing client anxiety, transforming delivery into experience',
+  },
+  {
+    term: 'Strategic Moat',
+    definition: 'Sustainable competitive advantage preventing market entry and ensuring long-term positioning',
+  },
 ];
 
 export default function ExperienceLab() {
