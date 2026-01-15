@@ -13,6 +13,8 @@ import { AIToolsGrid } from '@/components/experience-lab/AIToolsGrid';
 import { VocabularyTerminal } from '@/components/experience-lab/VocabularyTerminal';
 import { ROICalculator } from '@/components/experience-lab/ROICalculator';
 import { PremiumCTA } from '@/components/experience-lab/PremiumCTA';
+import { EcosystemGraph } from '@/components/experience-lab/EcosystemGraph';
+import { ClientProfiles } from '@/components/experience-lab/ClientProfiles';
 
 const flipCardData = [
   {
@@ -115,7 +117,11 @@ export default function ExperienceLab() {
                 <BusinessModelSlider />
                 <AIToolsGrid />
 
-                {/* Row 4: Ticker + ROI Calculator */}
+                {/* Row 4: Ecosystem Graph + Client Profiles */}
+                <EcosystemGraph />
+                <ClientProfiles />
+
+                {/* Row 5: Ticker + ROI Calculator */}
                 <StrategyTicker />
                 <ROICalculator />
               </BentoGrid>
