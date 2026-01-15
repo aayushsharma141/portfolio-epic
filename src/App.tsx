@@ -21,6 +21,7 @@ const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Resume = lazy(() => import("./pages/Resume"));
+const ExperienceLab = lazy(() => import("./pages/ExperienceLab"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -76,6 +77,14 @@ function AnimatedRoutes() {
           element={
             <PageTransition>
               <Resume />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/experience-lab"
+          element={
+            <PageTransition>
+              <ExperienceLab />
             </PageTransition>
           }
         />
