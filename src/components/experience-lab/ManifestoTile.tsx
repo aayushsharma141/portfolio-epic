@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { MaturityLabel } from './MaturityLabel';
 
 export function ManifestoTile() {
   const ref = useRef(null);
@@ -16,6 +17,9 @@ export function ManifestoTile() {
                  exp-glass-card p-6 sm:p-8 md:p-12 lg:p-16 
                  flex flex-col justify-center relative overflow-hidden group"
     >
+      {/* Maturity indicator */}
+      <MaturityLabel stage="evergreen" className="absolute top-4 right-4 z-20" />
+
       {/* Subtle glow on hover */}
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
         <div className="absolute inset-0 bg-gradient-to-br from-exp-purple-electric/10 to-transparent" />

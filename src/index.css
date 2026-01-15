@@ -531,6 +531,7 @@
     outline: 2px solid hsl(var(--exp-cyan));
     outline-offset: 2px;
   }
+}
 
 /* Custom scrollbar for webkit browsers */
 ::-webkit-scrollbar {

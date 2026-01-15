@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import { MaturityLabel } from './MaturityLabel';
 
 export function ROICalculator() {
   const [adSpend, setAdSpend] = useState(50000);
@@ -31,9 +32,12 @@ export function ROICalculator() {
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
                  exp-glass-card p-4 md:p-6 lg:p-8"
     >
-      <h3 className="text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary mb-4 md:mb-6">
-        ROI Calculator
-      </h3>
+      <div className="flex items-center justify-between mb-4 md:mb-6">
+        <h3 className="text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary">
+          ROI Calculator
+        </h3>
+        <MaturityLabel stage="evergreen" />
+      </div>
 
       {/* Slider */}
       <div className="mb-6 md:mb-8">

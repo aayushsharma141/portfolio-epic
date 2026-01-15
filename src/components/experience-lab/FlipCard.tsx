@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { MaturityLabel } from './MaturityLabel';
+
+type MaturityStage = 'seedling' | 'budding' | 'evergreen';
 
 interface FlipCardProps {
   term: string;
   definition: string;
   index: number;
+  maturity?: MaturityStage;
 }
 
-export function FlipCard({ term, definition, index }: FlipCardProps) {
+export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
@@ -47,10 +51,13 @@ export function FlipCard({ term, definition, index }: FlipCardProps) {
         {/* Front */}
         <div
           className={cn(
-            'absolute inset-0 exp-glass-card flex items-center justify-center p-4 md:p-6 text-center',
+            'absolute inset-0 exp-glass-card flex flex-col items-center justify-center p-4 md:p-6 text-center',
             'backface-hidden'
           )}
         >
+          {maturity && (
+            <MaturityLabel stage={maturity} className="absolute top-2 right-2" />
+          )}
           <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary">
             {term}
           </h3>
