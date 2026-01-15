@@ -135,40 +135,49 @@ export function Header() {
                   : 'bg-card/70 border-border/50 backdrop-blur-xl shadow-lg shadow-black/5'
               )}
             >
-              {/* Animated active indicator */}
-              {isHomepage && (
-                <motion.div
-                  className="absolute inset-y-1.5 rounded-full bg-primary/20"
-                  layoutId="activeSection"
-                  transition={{
-                    type: 'spring',
-                    stiffness: 400,
-                    damping: 30,
-                  }}
-                  style={{
-                    left: `${homeSections.findIndex(s => s.id === activeSection) * (100 / homeSections.length)}%`,
-                    width: `${100 / homeSections.length}%`,
-                  }}
-                />
-              )}
+              {/* Animated active pill indicator */}
+              {isHomepage && homeSections.map((section) => (
+                section.id === activeSection && (
+                  <motion.div
+                    key="active-pill"
+                    layoutId="activeNavPill"
+                    className="absolute inset-y-1.5 rounded-full"
+                    style={{
+                      background: isTransparent 
+                        ? 'rgba(255, 255, 255, 0.15)' 
+                        : 'linear-gradient(135deg, hsl(var(--brand-sky) / 0.2), hsl(var(--exp-purple-electric) / 0.15))',
+                      boxShadow: isTransparent 
+                        ? '0 0 10px rgba(255, 255, 255, 0.1)' 
+                        : '0 0 15px hsl(var(--brand-sky) / 0.2)',
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 350,
+                      damping: 30,
+                    }}
+                  />
+                )
+              ))}
 
               {homeSections.map((section, index) => (
                 <motion.button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
                   className={cn(
-                    'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300',
+                    'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-all duration-300',
                     isTransparent
                       ? activeSection === section.id
-                        ? 'text-white'
+                        ? 'text-white font-semibold'
                         : 'text-white/70 hover:text-white'
                       : activeSection === section.id
-                        ? 'text-foreground'
+                        ? 'text-foreground font-semibold'
                         : 'text-muted-foreground hover:text-foreground'
                   )}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.1 * index }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                 >
                   {section.name}
                 </motion.button>

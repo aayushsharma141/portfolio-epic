@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { ArrowRight, Download, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +18,7 @@ interface ScrollRevealButtonProps {
 
 /**
  * Premium scroll reveal button with animated text reveal and confirmation states
- * Inspired by Framer's Scroll Reveal Button component
+ * Enhanced with magnetic attraction, multi-layer glow, and shimmer effects
  */
 export function ScrollRevealButton({ 
   text, 
@@ -32,6 +32,41 @@ export function ScrollRevealButton({
 }: ScrollRevealButtonProps) {
   const [buttonState, setButtonState] = useState<ButtonState>('default');
   const [isHovered, setIsHovered] = useState(false);
+  const buttonRef = useRef<HTMLDivElement>(null);
+  
+  // Magnetic effect motion values
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const springConfig = { stiffness: 150, damping: 15 };
+  const x = useSpring(mouseX, springConfig);
+  const y = useSpring(mouseY, springConfig);
+
+  // Magnetic cursor attraction effect
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!buttonRef.current) return;
+      
+      const rect = buttonRef.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const distance = Math.sqrt(
+        Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2)
+      );
+      
+      // Only apply magnetic effect within 100px radius
+      if (distance < 100) {
+        const pullStrength = 0.15;
+        mouseX.set((e.clientX - centerX) * pullStrength);
+        mouseY.set((e.clientY - centerY) * pullStrength);
+      } else {
+        mouseX.set(0);
+        mouseY.set(0);
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [mouseX, mouseY]);
 
   const handleClick = (e: React.MouseEvent) => {
     if (variant === 'download') {
@@ -59,11 +94,13 @@ export function ScrollRevealButton({
 
   const ButtonContent = () => (
     <motion.div
+      ref={buttonRef}
       className={cn(
         "relative overflow-hidden rounded-xl cursor-pointer inline-flex",
         isConfirmation ? "bg-emerald-600" : "bg-muted",
         className
       )}
+      style={{ x, y }}
       onHoverStart={() => setIsHovered(true)}
       onHoverEnd={() => setIsHovered(false)}
       whileHover={buttonState === 'default' ? { scale: 1.02 } : undefined}
@@ -74,6 +111,43 @@ export function ScrollRevealButton({
         duration: 0.4
       }}
     >
+      {/* Multi-layer glow effect */}
+      <motion.div
+        className="absolute inset-0 rounded-xl pointer-events-none"
+        animate={{
+          boxShadow: isHovered && !isConfirmation
+            ? [
+                '0 0 10px hsl(var(--exp-purple-electric) / 0.4), 0 0 25px hsl(var(--exp-purple-lavender) / 0.3)',
+                '0 0 15px hsl(var(--exp-purple-electric) / 0.5), 0 0 35px hsl(var(--exp-purple-lavender) / 0.4)',
+                '0 0 10px hsl(var(--exp-purple-electric) / 0.4), 0 0 25px hsl(var(--exp-purple-lavender) / 0.3)',
+              ]
+            : isConfirmation
+            ? '0 0 20px hsl(142 76% 36% / 0.5), 0 0 40px hsl(142 76% 36% / 0.3)'
+            : '0 0 0px transparent',
+        }}
+        transition={{
+          duration: isHovered ? 1.5 : 0.4,
+          repeat: isHovered && !isConfirmation ? Infinity : 0,
+          ease: "easeInOut",
+        }}
+      />
+
+      {/* Shimmer sweep effect */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%)',
+          backgroundSize: '200% 100%',
+        }}
+        animate={{
+          backgroundPosition: isHovered && !isConfirmation ? ['200% 0', '-200% 0'] : '200% 0',
+        }}
+        transition={{
+          duration: 0.8,
+          ease: "easeInOut",
+        }}
+      />
+
       {/* Main scroll container */}
       <div className="relative h-[54px] overflow-hidden">
         {/* Default View - slides up on click */}
@@ -123,7 +197,8 @@ export function ScrollRevealButton({
           className="absolute top-0 left-0 flex items-center gap-2 px-5 h-[54px]"
           initial={{ y: 54 }}
           animate={{
-            y: isConfirmation ? 0 : 54
+            y: isConfirmation ? 0 : 54,
+            scale: buttonState === 'confirmation-icon' ? [1, 1.1, 1] : 1,
           }}
           transition={{
             type: "spring",

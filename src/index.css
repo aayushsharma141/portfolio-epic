@@ -444,6 +444,22 @@
   .backface-hidden { backface-visibility: hidden; }
   .rotate-y-180 { transform: rotateY(180deg); }
   .grayscale-50 { filter: grayscale(50%); }
+
+  /* Premium glassmorphism hover state */
+  .glass-card-premium {
+    @apply transition-all duration-400;
+  }
+  
+  .glass-card-premium:hover {
+    border-color: rgba(124, 58, 237, 0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 48px rgba(124, 58, 237, 0.2);
+  }
+
+  /* Magnetic interaction utility */
+  .magnetic-hover {
+    transition: transform 0.15s ease-out;
+  }
 }
 
 /* Custom scrollbar for webkit browsers */
@@ -510,5 +526,11 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  
+  /* Enhanced focus rings for accessibility */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2;
+    outline-color: hsl(var(--brand-sky));
   }
 }
