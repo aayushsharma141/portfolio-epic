@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { GradientMeshBackground } from '@/components/experience-lab/GradientMeshBackground';
 import { FluidCursor } from '@/components/experience-lab/FluidCursor';
 import { ExperienceLabIntro } from '@/components/experience-lab/ExperienceLabIntro';
-import { BentoGrid } from '@/components/experience-lab/BentoGrid';
+import { BentoGrid, BentoSection } from '@/components/experience-lab/BentoGrid';
 import { ManifestoTile } from '@/components/experience-lab/ManifestoTile';
 import { FlipCard } from '@/components/experience-lab/FlipCard';
 import { BusinessModelSlider } from '@/components/experience-lab/BusinessModelSlider';
@@ -15,67 +15,78 @@ import { ROICalculator } from '@/components/experience-lab/ROICalculator';
 import { PremiumCTA } from '@/components/experience-lab/PremiumCTA';
 import { EcosystemGraph } from '@/components/experience-lab/EcosystemGraph';
 import { ClientProfiles } from '@/components/experience-lab/ClientProfiles';
+import { SectionDots } from '@/components/experience-lab/SectionDots';
 import { ExpandableCard, ManifestoExpandedContent, ROIExpandedContent } from '@/components/experience-lab/ExpandableCard';
 
 type MaturityStage = 'seedling' | 'budding' | 'evergreen';
 
 const flipCardData: { term: string; definition: string; maturity: MaturityStage }[] = [
-  {
-    term: 'Hyperlocal Focus',
-    definition: 'Targeting a 2-5km radius to ensure high-intent lead flow in Tier-3 markets',
-    maturity: 'evergreen',
-  },
-  {
-    term: 'Multi-Touch Attribution',
-    definition: 'Building trust through synchronized touchpoints across Google, Instagram, and WhatsApp',
-    maturity: 'evergreen',
-  },
-  {
-    term: 'LTV',
-    definition: 'The cumulative revenue of a member justified against acquisition costs',
-    maturity: 'evergreen',
-  },
-  {
-    term: 'Dark Social',
-    definition: 'Elite, invisible networking within private enclaves vs. public advertising',
-    maturity: 'budding',
-  },
-  {
-    term: 'Economics of Exclusion',
-    definition: 'The strategic principle that refusing low-value work signals quality and increases brand equity',
-    maturity: 'budding',
-  },
-  {
-    term: 'Blue Ocean',
-    definition: 'A market space of high complexity and reward where competition is irrelevant through value innovation',
-    maturity: 'evergreen',
-  },
-  {
-    term: 'Concierge Protocol',
-    definition: 'Service layer removing friction and managing client anxiety, transforming delivery into experience',
-    maturity: 'seedling',
-  },
-  {
-    term: 'Strategic Moat',
-    definition: 'Sustainable competitive advantage preventing market entry and ensuring long-term positioning',
-    maturity: 'budding',
-  },
+  { term: 'Hyperlocal Focus', definition: 'Targeting a 2-5km radius to ensure high-intent lead flow in Tier-3 markets', maturity: 'evergreen' },
+  { term: 'Multi-Touch Attribution', definition: 'Building trust through synchronized touchpoints across Google, Instagram, and WhatsApp', maturity: 'evergreen' },
+  { term: 'LTV', definition: 'The cumulative revenue of a member justified against acquisition costs', maturity: 'evergreen' },
+  { term: 'Dark Social', definition: 'Elite, invisible networking within private enclaves vs. public advertising', maturity: 'budding' },
+  { term: 'Economics of Exclusion', definition: 'The strategic principle that refusing low-value work signals quality and increases brand equity', maturity: 'budding' },
+  { term: 'Blue Ocean', definition: 'A market space of high complexity and reward where competition is irrelevant through value innovation', maturity: 'evergreen' },
+  { term: 'Concierge Protocol', definition: 'Service layer removing friction and managing client anxiety, transforming delivery into experience', maturity: 'seedling' },
+  { term: 'Strategic Moat', definition: 'Sustainable competitive advantage preventing market entry and ensuring long-term positioning', maturity: 'budding' },
 ];
+
+function CinematicCTA() {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-100px' });
+
+  return (
+    <section ref={ref} className="relative py-24 md:py-32 px-4 overflow-hidden">
+      {/* Localized gradient mesh */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] blur-[120px] opacity-20"
+          style={{ background: 'radial-gradient(circle, hsl(262 83% 58% / 0.6), hsl(189 94% 43% / 0.2), transparent)' }}
+        />
+      </div>
+
+      <div className="relative z-10 max-w-3xl mx-auto text-center">
+        <motion.h2
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          className="font-serif italic text-3xl sm:text-4xl md:text-5xl text-exp-text-primary leading-tight"
+        >
+          Ready to Architect Your Digital Empire?
+        </motion.h2>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+          className="mt-6 text-lg text-exp-text-secondary"
+        >
+          From strategy to execution — let's build something extraordinary.
+        </motion.p>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-6"
+        >
+          <PremiumCTA href="/resume" variant="primary">
+            Download CV
+          </PremiumCTA>
+          <PremiumCTA href="/contact" variant="secondary">
+            Work With Me
+          </PremiumCTA>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
 
 export default function ExperienceLab() {
   const [showContent, setShowContent] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
 
   useEffect(() => {
-    // Show intro, then content after intro animation
-    const introTimer = setTimeout(() => {
-      setIntroComplete(true);
-    }, 5000);
-
-    const contentTimer = setTimeout(() => {
-      setShowContent(true);
-    }, 6000);
-
+    const introTimer = setTimeout(() => setIntroComplete(true), 5000);
+    const contentTimer = setTimeout(() => setShowContent(true), 6000);
     return () => {
       clearTimeout(introTimer);
       clearTimeout(contentTimer);
@@ -89,19 +100,14 @@ export default function ExperienceLab() {
         description="Visualizing the architecture of digital empires through strategic restructuring, hyper-local ecosystems, and AI-native execution."
       />
 
-      {/* Fixed Background */}
       <GradientMeshBackground />
-      
-      {/* Fluid Cursor - Desktop Only */}
       <FluidCursor />
 
       <main id="main-content" className="relative min-h-screen">
-        {/* Entry Sequence */}
         <AnimatePresence>
           {!introComplete && <ExperienceLabIntro />}
         </AnimatePresence>
 
-        {/* Main Content */}
         <AnimatePresence>
           {showContent && (
             <motion.div
@@ -109,59 +115,60 @@ export default function ExperienceLab() {
               animate={{ opacity: 1 }}
               transition={{ duration: 1, delay: 0.5 }}
             >
+              {/* Section Navigation Dots */}
+              <SectionDots />
+
               <BentoGrid>
-                {/* Row 1: Manifesto + Terminal */}
-                <ExpandableCard
-                  title="Strategic Manifesto"
-                  expandedContent={<ManifestoExpandedContent />}
-                >
-                  <ManifestoTile />
-                </ExpandableCard>
-                <VocabularyTerminal />
+                {/* Section 1: Strategic Framework */}
+                <BentoSection label="STRATEGIC FRAMEWORK" index={0} id="section-framework">
+                  <ExpandableCard
+                    title="Strategic Manifesto"
+                    expandedContent={<ManifestoExpandedContent />}
+                  >
+                    <ManifestoTile />
+                  </ExpandableCard>
+                  <VocabularyTerminal />
+                </BentoSection>
 
-                {/* Row 2: Flip Cards (8 cards) */}
-                {flipCardData.map((card, index) => (
-                  <FlipCard
-                    key={card.term}
-                    term={card.term}
-                    definition={card.definition}
-                    index={index}
-                    maturity={card.maturity}
-                  />
-                ))}
+                {/* Section 2: Vocabulary */}
+                <BentoSection label="VOCABULARY" index={1} id="section-vocabulary">
+                  {flipCardData.map((card, index) => (
+                    <FlipCard
+                      key={card.term}
+                      term={card.term}
+                      definition={card.definition}
+                      index={index}
+                      maturity={card.maturity}
+                    />
+                  ))}
+                </BentoSection>
 
-                {/* Row 3: Business Model + AI Tools */}
-                <BusinessModelSlider />
-                <AIToolsGrid />
+                {/* Section 3: Execution Model */}
+                <BentoSection label="EXECUTION MODEL" index={2} id="section-execution">
+                  <BusinessModelSlider />
+                  <AIToolsGrid />
+                </BentoSection>
 
-                {/* Row 4: Ecosystem Graph + Client Profiles */}
-                <EcosystemGraph />
-                <ClientProfiles />
+                {/* Section 4: Ecosystem */}
+                <BentoSection label="ECOSYSTEM" index={3} id="section-ecosystem">
+                  <EcosystemGraph />
+                  <ClientProfiles />
+                </BentoSection>
 
-                {/* Row 5: Ticker + ROI Calculator */}
-                <StrategyTicker />
-                <ExpandableCard
-                  title="ROI Methodology"
-                  expandedContent={<ROIExpandedContent />}
-                >
-                  <ROICalculator />
-                </ExpandableCard>
+                {/* Section 5: Performance */}
+                <BentoSection label="PERFORMANCE" index={4} id="section-performance">
+                  <StrategyTicker />
+                  <ExpandableCard
+                    title="ROI Methodology"
+                    expandedContent={<ROIExpandedContent />}
+                  >
+                    <ROICalculator />
+                  </ExpandableCard>
+                </BentoSection>
               </BentoGrid>
 
-              {/* CTA Section */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 1.5 }}
-                className="flex flex-col sm:flex-row items-center justify-center gap-6 py-20 px-4"
-              >
-                <PremiumCTA href="/resume" variant="primary">
-                  Download CV
-                </PremiumCTA>
-                <PremiumCTA href="/contact" variant="secondary">
-                  Work With Me
-                </PremiumCTA>
-              </motion.div>
+              {/* Cinematic CTA */}
+              <CinematicCTA />
             </motion.div>
           )}
         </AnimatePresence>
