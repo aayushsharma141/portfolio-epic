@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { BackToTop } from '@/components/ui/BackToTop';
@@ -10,12 +11,6 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-/**
- * Main layout wrapper component
- * Provides consistent header and footer across all pages
- * Homepage removes top padding to allow header overlay on hero
- * Experience Lab has its own background system
- */
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const isHomepage = location.pathname === '/';
@@ -23,19 +18,25 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Scroll Progress Indicator */}
       <ScrollProgress />
-      
-      {/* Global Background - Skip for Experience Lab which has its own */}
       {!isExperienceLab && <GlobalBackground />}
-      
       <Header />
       <main 
         id="main-content" 
         className={`flex-1 ${isHomepage ? '' : 'pt-16'}`}
         tabIndex={-1}
       >
-        {children}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </main>
       <Footer />
       <BackToTop />
