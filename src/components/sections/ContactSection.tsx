@@ -32,35 +32,29 @@ export function ContactSection() {
       // Info cards stagger from left
       if (infoRef.current) {
         const cards = infoRef.current.querySelectorAll('.contact-item');
-        gsap.fromTo(cards,
-          { opacity: 0, x: -40 },
-          {
-            opacity: 1, x: 0,
-            duration: 0.6, ease: 'power3.out',
-            stagger: 0.12,
-            scrollTrigger: {
-              trigger: infoRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
+        gsap.set(cards, { opacity: 0, x: -40 });
+        gsap.to(cards, {
+          opacity: 1, x: 0,
+          duration: 0.6, ease: 'power3.out',
+          stagger: 0.12,
+          scrollTrigger: {
+            trigger: infoRef.current,
+            start: 'top 85%',
+          },
+        });
       }
 
       // Form reveal from right
       if (formRef.current) {
-        gsap.fromTo(formRef.current,
-          { opacity: 0, x: 60, rotateY: 5 },
-          {
-            opacity: 1, x: 0, rotateY: 0,
-            duration: 0.9, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: formRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
+        gsap.set(formRef.current, { opacity: 0, x: 60, rotateY: 5 });
+        gsap.to(formRef.current, {
+          opacity: 1, x: 0, rotateY: 0,
+          duration: 0.9, ease: 'power3.out',
+          scrollTrigger: {
+            trigger: formRef.current,
+            start: 'top 85%',
+          },
+        });
       }
     }, sectionRef);
     return () => ctx.revert();
@@ -129,7 +123,7 @@ export function ContactSection() {
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Contact Info */}
           <div ref={infoRef} className="space-y-8">
-            <div className="contact-item" style={{ opacity: 0 }}>
+            <div className="contact-item">
               <h3 className="text-2xl font-semibold mb-4">Contact Information</h3>
               <p className="text-muted-foreground">Feel free to reach out through any of the channels below.</p>
             </div>
@@ -140,7 +134,7 @@ export function ContactSection() {
                 { icon: Phone, label: 'Phone', value: personalInfo.phone, href: `tel:${personalInfo.phone}` },
                 { icon: MapPin, label: 'Location', value: personalInfo.location, href: null },
               ].map((item) => (
-                <div key={item.label} className="contact-item" style={{ opacity: 0 }}>
+                <div key={item.label} className="contact-item">
                   {item.href ? (
                     <a href={item.href} className="flex items-center gap-4 p-4 bg-card/50 backdrop-blur-sm rounded-xl border border-border/50 hover:border-brand-sky/40 hover:shadow-lg hover:shadow-brand-sky/10 transition-all duration-300 group">
                       <div className="p-3 rounded-xl bg-brand-sky/10 group-hover:bg-brand-sky/20 transition-colors">
@@ -167,7 +161,7 @@ export function ContactSection() {
             </div>
 
             {/* Social Links */}
-            <div className="contact-item" style={{ opacity: 0 }}>
+            <div className="contact-item">
               <p className="text-sm text-muted-foreground mb-4">Follow me on social media</p>
               <div className="flex gap-3">
                 {Object.entries(personalInfo.socialLinks).map(([platform, url]) => {
@@ -194,7 +188,7 @@ export function ContactSection() {
           </div>
 
           {/* Contact Form */}
-          <div ref={formRef} style={{ opacity: 0 }}>
+          <div ref={formRef}>
             <form onSubmit={handleSubmit} className="space-y-5 bg-card/30 backdrop-blur-sm p-8 rounded-2xl border border-border/50 relative overflow-hidden">
               <motion.div
                 animate={{ opacity: focusedField ? 0.5 : 0 }}
