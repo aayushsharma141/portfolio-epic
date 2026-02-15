@@ -6,6 +6,7 @@ import { Footer } from './Footer';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
 import { GlobalBackground } from '@/components/ui/GlobalBackground';
+import { useLenis } from '@/hooks/useLenis';
 
 interface LayoutProps {
   children: ReactNode;
@@ -15,6 +16,9 @@ export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const isHomepage = location.pathname === '/';
   const isExperienceLab = location.pathname === '/experience-lab';
+
+  // Initialize Lenis smooth scroll + GSAP ScrollTrigger sync
+  useLenis();
 
   return (
     <div className="min-h-screen flex flex-col">
