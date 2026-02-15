@@ -1,5 +1,6 @@
 import { SEOHead } from '@/components/seo/SEOHead';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { ScrollMarquee } from '@/components/sections/ScrollMarquee';
 import { AboutSection } from '@/components/sections/AboutSection';
 import { ProjectsSection } from '@/components/sections/ProjectsSection';
 import { SkillsSection } from '@/components/sections/SkillsSection';
@@ -21,6 +22,7 @@ export default function Home() {
       
       <div className="min-h-screen bg-brand-dark">
         <HeroSection />
+        <ScrollMarquee />
         <AboutSection />
         <ProjectsSection />
         <SkillsSection />
