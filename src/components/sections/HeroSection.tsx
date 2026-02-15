@@ -8,6 +8,8 @@ import { GridBackground } from '@/components/ui/grid-background';
 import { SonarVisual } from '@/components/ui/sonar-visual';
 import { ShinyButton } from '@/components/ui/shiny-button';
 import { NumberTicker } from '@/components/ui/number-ticker';
+import { KineticText } from '@/components/ui/KineticText';
+import { ParallaxField } from '@/components/ui/ParallaxField';
 
 const socialIcons = {
   github: Github,
@@ -53,6 +55,9 @@ export function HeroSection() {
       {/* Grid background with fade */}
       <GridBackground className="z-0" />
 
+      {/* Parallax floating geometry field */}
+      <ParallaxField className="z-[1]" />
+
       {/* Light ray effect from left */}
       <motion.div
         style={{ y: bgY, opacity }}
@@ -73,7 +78,7 @@ export function HeroSection() {
         />
       </motion.div>
 
-      {/* Large background text */}
+      {/* Large background text — parallax drift */}
       <motion.div
         style={{ y: y1, opacity: 0.03 }}
         className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden"
@@ -112,29 +117,48 @@ export function HeroSection() {
               </span>
             </motion.div>
 
-            {/* Main Headline - Antimatter inspired typography */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.3, duration: 0.8 }}
-              className="space-y-2"
-            >
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1]">
-                <span className="text-foreground">Building </span>
-                <span className="font-serif italic text-primary">Digital</span>
-                <br />
-                <span className="font-serif italic text-primary">Solutions</span>
-                <span className="text-foreground"> That</span>
-                <br />
-                <span className="text-foreground">Matter</span>
-              </h1>
-            </motion.div>
+            {/* Main Headline — GSAP Kinetic Typography */}
+            <div className="space-y-1">
+              <KineticText
+                text="Building"
+                as="h1"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] text-foreground"
+                variant="chars"
+                stagger={0.04}
+                delay={0.4}
+                fromY={50}
+                fromRotation={8}
+                duration={0.7}
+              />
+              <KineticText
+                text="Digital Solutions"
+                as="h1"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] font-serif italic text-primary"
+                variant="chars"
+                stagger={0.03}
+                delay={0.7}
+                fromY={40}
+                fromRotation={5}
+                duration={0.7}
+              />
+              <KineticText
+                text="That Matter"
+                as="h1"
+                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] text-foreground"
+                variant="words"
+                stagger={0.12}
+                delay={1.1}
+                fromY={60}
+                fromRotation={3}
+                duration={0.9}
+              />
+            </div>
 
             {/* Description */}
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.5, duration: 0.8 }}
+              transition={{ delay: 1.5, duration: 0.8 }}
               className="text-lg text-muted-foreground max-w-lg leading-relaxed"
             >
               {personalInfo.heroIntroduction}
@@ -144,7 +168,7 @@ export function HeroSection() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ delay: 0.7, duration: 0.8 }}
+              transition={{ delay: 1.7, duration: 0.8 }}
               className="flex flex-wrap gap-4 pt-4"
             >
               <Link to="/contact">
@@ -170,7 +194,7 @@ export function HeroSection() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={isInView ? { opacity: 1 } : {}}
-              transition={{ delay: 0.9, duration: 0.8 }}
+              transition={{ delay: 1.9, duration: 0.8 }}
               className="flex gap-3 pt-4"
             >
               {Object.entries(personalInfo.socialLinks).map(([platform, url], index) => {
@@ -185,7 +209,7 @@ export function HeroSection() {
                     rel="noopener noreferrer"
                     initial={{ opacity: 0, scale: 0 }}
                     animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                    transition={{ delay: 1.0 + index * 0.1, type: 'spring', stiffness: 300 }}
+                    transition={{ delay: 2.0 + index * 0.1, type: 'spring', stiffness: 300 }}
                     whileHover={{ scale: 1.15, y: -4 }}
                     whileTap={{ scale: 0.95 }}
                     className="p-3 rounded-xl bg-card/50 border border-border/50 backdrop-blur-sm hover:bg-primary/10 hover:border-primary/30 transition-all duration-300"
@@ -213,7 +237,7 @@ export function HeroSection() {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 1.0, duration: 0.8 }}
+          transition={{ delay: 2.0, duration: 0.8 }}
           className="mt-16 flex flex-wrap items-center justify-center lg:justify-start gap-8 md:gap-16"
         >
           {stats.map((stat, index) => (
@@ -222,7 +246,7 @@ export function HeroSection() {
                 <NumberTicker
                   value={stat.value}
                   suffix={stat.suffix}
-                  delay={1.2 + index * 0.15}
+                  delay={2.2 + index * 0.15}
                   className="text-3xl md:text-4xl font-bold text-foreground"
                 />
               </div>
@@ -238,7 +262,7 @@ export function HeroSection() {
       <motion.button
         initial={{ opacity: 0 }}
         animate={isInView ? { opacity: 1 } : {}}
-        transition={{ delay: 1.5, duration: 0.8 }}
+        transition={{ delay: 2.5, duration: 0.8 }}
         onClick={scrollToAbout}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors cursor-pointer group z-10"
       >
