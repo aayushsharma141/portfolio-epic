@@ -1,20 +1,20 @@
-import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, ExternalLink, Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@/components/ui/button';
 import { websiteProjects, socialMediaProjects } from '@/data/portfolio';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { KineticText } from '@/components/ui/KineticText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Horizontal scrolling case studies section with numbered project cards
- * Inspired by Antimatter AI's services section
+ * Horizontal scrolling case studies with GSAP ScrollTrigger staggered card reveals
  */
 export function ProjectsSection() {
-  const ref = useRef(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
 
   const allProjects = [
     ...websiteProjects.map(p => ({ ...p, type: 'website' as const })),
@@ -26,8 +26,31 @@ export function ProjectsSection() {
     })),
   ];
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (cardsRef.current) {
+        const cards = cardsRef.current.querySelectorAll('.project-card');
+        gsap.fromTo(cards,
+          { opacity: 0, x: 80, rotateY: 8 },
+          {
+            opacity: 1, x: 0, rotateY: 0,
+            duration: 0.8, ease: 'power3.out',
+            stagger: 0.15,
+            scrollTrigger: {
+              trigger: cardsRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="projects" className="section-padding relative overflow-hidden bg-brand-dark" ref={ref}>
+    <section id="projects" className="section-padding relative overflow-hidden bg-brand-dark" ref={sectionRef}>
       {/* Background decorations */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-sky/5 rounded-full blur-[120px]" />
@@ -36,13 +59,20 @@ export function ProjectsSection() {
 
       <div className="container-custom relative">
         {/* Header */}
-        <ScrollReveal className="mb-16">
+        <div className="mb-16">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
               <p className="text-brand-sky font-medium mb-3 uppercase tracking-wider text-sm">Featured Work</p>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-                Projects & <span className="font-serif italic text-brand-sky">Creations</span>
-              </h2>
+              <KineticText
+                text="Projects & Creations"
+                as="h2"
+                className="text-3xl md:text-4xl lg:text-5xl font-bold"
+                variant="words"
+                stagger={0.12}
+                scrollTrigger
+                fromY={50}
+                duration={0.8}
+              />
               <p className="mt-4 text-muted-foreground max-w-xl">
                 From websites to social media management — every project tells a story of growth and creativity.
               </p>
@@ -54,21 +84,19 @@ export function ProjectsSection() {
               </Link>
             </Button>
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Horizontal Scrolling Case Studies */}
         <div 
-          ref={scrollRef}
+          ref={cardsRef}
           className="flex gap-6 overflow-x-auto pb-8 hide-scrollbar snap-x snap-mandatory -mx-4 px-4 md:-mx-0 md:px-0"
-          style={{ scrollBehavior: 'smooth' }}
+          style={{ scrollBehavior: 'smooth', perspective: '800px' }}
         >
           {allProjects.map((project, index) => (
-            <motion.div
+            <div
               key={project.id}
-              initial={{ opacity: 0, x: 50 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.6, delay: index * 0.15 }}
-              className="flex-shrink-0 w-[340px] md:w-[400px] lg:w-[450px] snap-start"
+              className="project-card flex-shrink-0 w-[340px] md:w-[400px] lg:w-[450px] snap-start"
+              style={{ opacity: 0 }}
             >
               <div className="group relative h-full rounded-2xl overflow-hidden bg-card border border-border/30 hover:border-brand-sky/40 transition-all duration-500">
                 {/* Large Number Index */}
@@ -164,22 +192,17 @@ export function ProjectsSection() {
                 {/* Bottom border glow on hover */}
                 <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-brand-sky to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* Scroll hint for mobile */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={isInView ? { opacity: 1 } : {}}
-          transition={{ delay: 0.8 }}
-          className="flex justify-center mt-6 md:hidden"
-        >
+        <div className="flex justify-center mt-6 md:hidden">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span>Swipe to explore</span>
             <ArrowRight className="size-4 animate-pulse" />
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

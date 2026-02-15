@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { skillCategories, tools } from '@/data/portfolio';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { KineticText } from '@/components/ui/KineticText';
 import { SkillWheel } from '@/components/ui/SkillWheel';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
-import { Terminal, Palette, Users, Briefcase, Code, Settings } from 'lucide-react';
+import { Terminal, Users, Briefcase, Code, Settings } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const categoryIcons = {
   'Administration & Operations': Briefcase,
@@ -20,12 +23,55 @@ const categoryColors = {
 };
 
 export function SkillsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const toolsRef = useRef<HTMLDivElement>(null);
   const [showWheel, setShowWheel] = useState(false);
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Bento grid cards stagger
+      if (gridRef.current) {
+        const cards = gridRef.current.querySelectorAll('.skill-card');
+        gsap.fromTo(cards,
+          { opacity: 0, y: 50, scale: 0.92 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.7, ease: 'power3.out',
+            stagger: 0.18,
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Tools pills stagger
+      if (toolsRef.current) {
+        const pills = toolsRef.current.querySelectorAll('.tool-pill');
+        gsap.fromTo(pills,
+          { opacity: 0, scale: 0.7, y: 20 },
+          {
+            opacity: 1, scale: 1, y: 0,
+            duration: 0.4, ease: 'back.out(1.7)',
+            stagger: 0.05,
+            scrollTrigger: {
+              trigger: toolsRef.current,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [showWheel]);
+
   return (
-    <section id="skills" className="section-padding relative overflow-hidden bg-brand-dark" ref={ref}>
+    <section id="skills" className="section-padding relative overflow-hidden bg-brand-dark" ref={sectionRef}>
       {/* Background decoration */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-brand-sky/5 rounded-full blur-[120px]" />
@@ -33,13 +79,20 @@ export function SkillsSection() {
       </div>
 
       <div className="container-custom relative">
-        {/* Header */}
-        <ScrollReveal className="text-center mb-16">
+        {/* Header — Kinetic */}
+        <div className="text-center mb-16">
           <p className="text-brand-sky font-medium mb-3 uppercase tracking-wider text-sm">What I Do</p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-            Skills & <span className="font-serif italic text-brand-sky">Expertise</span>
-          </h2>
-        </ScrollReveal>
+          <KineticText
+            text="Skills & Expertise"
+            as="h2"
+            className="text-3xl md:text-4xl lg:text-5xl font-bold"
+            variant="words"
+            stagger={0.12}
+            scrollTrigger
+            fromY={50}
+            duration={0.8}
+          />
+        </div>
 
         {/* View Toggle */}
         <div className="flex justify-center mb-12">
@@ -78,19 +131,17 @@ export function SkillsSection() {
             <SkillWheel categories={skillCategories} />
           </motion.div>
         ) : (
-          /* Bento Grid with SpotlightCards */
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+          /* Bento Grid with GSAP stagger */
+          <div ref={gridRef} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
             {skillCategories.map((category, categoryIndex) => {
               const Icon = categoryIcons[category.category as keyof typeof categoryIcons] || Settings;
               const gradient = categoryColors[category.category as keyof typeof categoryColors] || 'from-brand-sky to-cyan-400';
               
               return (
-                <motion.div
+                <div
                   key={category.category}
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.6, delay: 0.2 + categoryIndex * 0.15 }}
-                  className={categoryIndex === 2 ? 'md:col-span-2 lg:col-span-1' : ''}
+                  className={`skill-card ${categoryIndex === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
+                  style={{ opacity: 0 }}
                 >
                   <SpotlightCard className="h-full">
                     {/* Category Header */}
@@ -103,42 +154,18 @@ export function SkillsSection() {
 
                     {/* Skills with Progress */}
                     <div className="space-y-4">
-                      {category.skills.map((skill, skillIndex) => (
+                      {category.skills.map((skill) => (
                         <div key={skill.name} className="space-y-2">
                           <div className="flex justify-between text-sm">
                             <span className="text-foreground/90">{skill.name}</span>
-                            <motion.span 
-                              initial={{ opacity: 0 }}
-                              animate={isInView ? { opacity: 1 } : {}}
-                              transition={{ delay: 0.8 + categoryIndex * 0.1 + skillIndex * 0.05 }}
-                              className="text-brand-sky font-medium"
-                            >
-                              {skill.level}%
-                            </motion.span>
+                            <span className="text-brand-sky font-medium">{skill.level}%</span>
                           </div>
                           <div className="h-1.5 bg-secondary/50 rounded-full overflow-hidden">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={isInView ? { width: `${skill.level}%` } : {}}
-                              transition={{ 
-                                duration: 1.2, 
-                                delay: 0.5 + categoryIndex * 0.15 + skillIndex * 0.08,
-                                ease: [0.16, 1, 0.3, 1]
-                              }}
-                              className={`h-full bg-gradient-to-r ${gradient} rounded-full relative`}
-                            >
-                              {/* Shine effect */}
-                              <motion.div
-                                initial={{ x: '-100%' }}
-                                animate={isInView ? { x: '200%' } : {}}
-                                transition={{ 
-                                  duration: 1, 
-                                  delay: 1.5 + categoryIndex * 0.1,
-                                  ease: 'easeInOut'
-                                }}
-                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
-                              />
-                            </motion.div>
+                            <div
+                              className={`h-full bg-gradient-to-r ${gradient} rounded-full skill-bar`}
+                              style={{ width: '0%' }}
+                              data-width={`${skill.level}%`}
+                            />
                           </div>
                         </div>
                       ))}
@@ -155,40 +182,27 @@ export function SkillsSection() {
                       </div>
                     )}
                   </SpotlightCard>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         )}
 
-        {/* Tools with stagger animation */}
-        <ScrollReveal delay={0.4} className="text-center">
+        {/* Tools with GSAP stagger */}
+        <div className="text-center">
           <h3 className="text-xl font-semibold mb-6">Tools I Use</h3>
-          <div className="flex flex-wrap justify-center gap-3">
-            {tools.map((tool, index) => (
-              <motion.span
+          <div ref={toolsRef} className="flex flex-wrap justify-center gap-3">
+            {tools.map((tool) => (
+              <span
                 key={tool.name}
-                initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
-                transition={{ 
-                  duration: 0.4, 
-                  delay: 0.8 + index * 0.05,
-                  type: 'spring',
-                  stiffness: 200
-                }}
-                whileHover={{ 
-                  scale: 1.1, 
-                  y: -5,
-                  transition: { duration: 0.2 }
-                }}
-                whileTap={{ scale: 0.95 }}
-                className="px-4 py-2 bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-brand-sky hover:text-brand-dark hover:border-brand-sky text-muted-foreground rounded-full text-sm font-medium transition-all duration-300 cursor-default shadow-lg shadow-transparent hover:shadow-brand-sky/20"
+                className="tool-pill px-4 py-2 bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-brand-sky hover:text-brand-dark hover:border-brand-sky text-muted-foreground rounded-full text-sm font-medium transition-all duration-300 cursor-default shadow-lg shadow-transparent hover:shadow-brand-sky/20"
+                style={{ opacity: 0 }}
               >
                 {tool.name}
-              </motion.span>
+              </span>
             ))}
           </div>
-        </ScrollReveal>
+        </div>
       </div>
     </section>
   );
