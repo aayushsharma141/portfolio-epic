@@ -1,19 +1,24 @@
+import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { KineticText } from '@/components/ui/KineticText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
  * Simplified About section for homepage
- * Shows brief intro and key highlights only
+ * Uses GSAP ScrollTrigger for staggered reveals
  */
 export function AboutSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const sectionRef = useRef<HTMLElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
 
   const highlights = [
     { label: 'Years Experience', value: '3+' },
@@ -21,8 +26,66 @@ export function AboutSection() {
     { label: 'Happy Clients', value: '10+' },
   ];
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Image reveal
+      if (imageRef.current) {
+        gsap.fromTo(imageRef.current,
+          { opacity: 0, x: -60, scale: 0.95 },
+          {
+            opacity: 1, x: 0, scale: 1,
+            duration: 1, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: imageRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Content reveal
+      if (contentRef.current) {
+        const els = contentRef.current.querySelectorAll('.gsap-reveal');
+        gsap.fromTo(els,
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.7, ease: 'power3.out',
+            stagger: 0.15,
+            scrollTrigger: {
+              trigger: contentRef.current,
+              start: 'top 75%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Stats counter reveal
+      if (statsRef.current) {
+        const cards = statsRef.current.querySelectorAll('.stat-card');
+        gsap.fromTo(cards,
+          { opacity: 0, y: 30, scale: 0.9 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.6, ease: 'back.out(1.7)',
+            stagger: 0.12,
+            scrollTrigger: {
+              trigger: statsRef.current,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="section-padding bg-secondary/30 relative overflow-hidden" ref={ref}>
+    <section id="about" className="section-padding bg-secondary/30 relative overflow-hidden" ref={sectionRef}>
       {/* Background decorations */}
       <div className="absolute inset-0 pointer-events-none">
         <motion.div
@@ -38,22 +101,24 @@ export function AboutSection() {
       </div>
 
       <div className="container-custom relative">
-        {/* Header */}
-        <ScrollReveal className="text-center mb-16">
+        {/* Header — Kinetic Typography */}
+        <div className="text-center mb-16">
           <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">About Me</p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-            The Journey of <span className="gradient-text">Evolution</span>
-          </h2>
-        </ScrollReveal>
+          <KineticText
+            text="The Journey of Evolution"
+            as="h2"
+            className="text-3xl md:text-4xl lg:text-5xl font-bold"
+            variant="words"
+            stagger={0.1}
+            scrollTrigger
+            fromY={50}
+            duration={0.8}
+          />
+        </div>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image */}
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8 }}
-            className="relative"
-          >
+          <div ref={imageRef} className="relative" style={{ opacity: 0 }}>
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden">
               <img
                 src={personalInfo.portraitImage}
@@ -63,12 +128,7 @@ export function AboutSection() {
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
               
               {/* Floating badge */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ delay: 0.5, duration: 0.5 }}
-                className="absolute bottom-6 left-6 right-6 glass-card rounded-2xl p-5"
-              >
+              <div className="absolute bottom-6 left-6 right-6 glass-card rounded-2xl p-5">
                 <div className="flex items-center gap-4">
                   <div className="p-3 rounded-xl bg-primary/10">
                     <Sparkles className="size-6 text-primary" />
@@ -78,22 +138,17 @@ export function AboutSection() {
                     <p className="text-sm text-muted-foreground">{personalInfo.availability}</p>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
             
             {/* Decorative elements */}
             <div className="absolute -bottom-6 -right-6 w-48 h-48 border border-primary/20 rounded-3xl -z-10" />
             <div className="absolute -top-6 -left-6 w-32 h-32 border border-accent/20 rounded-3xl -z-10" />
-          </motion.div>
+          </div>
 
           {/* Content */}
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="space-y-8"
-          >
-            <div>
+          <div ref={contentRef} className="space-y-8">
+            <div className="gsap-reveal" style={{ opacity: 0 }}>
               <h3 className="text-2xl md:text-3xl font-bold mb-6">
                 A Multidisciplinary Professional
               </h3>
@@ -105,28 +160,28 @@ export function AboutSection() {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4 py-6">
-              {highlights.map((stat, index) => (
-                <motion.div
+            <div ref={statsRef} className="grid grid-cols-3 gap-4 py-6">
+              {highlights.map((stat) => (
+                <div
                   key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.5, delay: 0.4 + index * 0.1 }}
-                  className="text-center p-4 rounded-2xl bg-card border border-border/50"
+                  className="stat-card text-center p-4 rounded-2xl bg-card border border-border/50"
+                  style={{ opacity: 0 }}
                 >
                   <p className="text-3xl font-bold gradient-text-static">{stat.value}</p>
                   <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
-                </motion.div>
+                </div>
               ))}
             </div>
 
-            <Button asChild size="lg" className="rounded-full">
-              <Link to="/about">
-                Read My Full Story
-                <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
-          </motion.div>
+            <div className="gsap-reveal" style={{ opacity: 0 }}>
+              <Button asChild size="lg" className="rounded-full">
+                <Link to="/about">
+                  Read My Full Story
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </section>

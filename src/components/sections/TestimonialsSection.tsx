@@ -1,9 +1,12 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { useInView } from 'framer-motion';
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Quote, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { KineticText } from '@/components/ui/KineticText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface Testimonial {
   id: string;
@@ -11,7 +14,6 @@ interface Testimonial {
   author: string;
   role: string;
   company: string;
-  avatar?: string;
   rating: number;
 }
 
@@ -51,37 +53,49 @@ const testimonials: Testimonial[] = [
 ];
 
 export function TestimonialsSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const sectionRef = useRef<HTMLElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
 
   useEffect(() => {
     if (!isAutoPlaying) return;
-    
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
-    
     return () => clearInterval(interval);
   }, [isAutoPlaying]);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      if (cardRef.current) {
+        gsap.fromTo(cardRef.current,
+          { opacity: 0, y: 50, scale: 0.95 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.9, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: cardRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
 
   const navigate = (direction: 'prev' | 'next') => {
     setIsAutoPlaying(false);
     setCurrentIndex((prev) => {
-      if (direction === 'prev') {
-        return prev === 0 ? testimonials.length - 1 : prev - 1;
-      }
+      if (direction === 'prev') return prev === 0 ? testimonials.length - 1 : prev - 1;
       return (prev + 1) % testimonials.length;
     });
   };
 
   return (
-    <section 
-      id="testimonials"
-      ref={ref} 
-      className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden"
-    >
+    <section id="testimonials" ref={sectionRef} className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 pointer-events-none">
         <motion.div
@@ -97,33 +111,32 @@ export function TestimonialsSection() {
       </div>
 
       <div className="container-custom relative">
-        {/* Header */}
-        <ScrollReveal className="text-center mb-16">
+        {/* Header — Kinetic */}
+        <div className="text-center mb-16">
           <p className="text-primary font-medium mb-2">Testimonials</p>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-            What People <span className="gradient-text">Say</span>
-          </h2>
+          <KineticText
+            text="What People Say"
+            as="h2"
+            className="text-3xl md:text-4xl lg:text-5xl font-bold"
+            variant="words"
+            stagger={0.12}
+            scrollTrigger
+            fromY={50}
+            duration={0.8}
+          />
           <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
             Words from clients and colleagues who've experienced working with me.
           </p>
-        </ScrollReveal>
+        </div>
 
         {/* Testimonial Carousel */}
         <div className="max-w-4xl mx-auto">
-          <div className="relative">
-            {/* Main testimonial card */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.8 }}
-              className="bg-card border border-border rounded-3xl p-8 md:p-12 relative overflow-hidden"
-            >
-              {/* Quote icon */}
+          <div className="relative" ref={cardRef} style={{ opacity: 0 }}>
+            <div className="bg-card border border-border rounded-3xl p-8 md:p-12 relative overflow-hidden">
               <div className="absolute top-6 left-6 opacity-10">
                 <Quote className="size-20 text-primary" />
               </div>
 
-              {/* Content */}
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentIndex}
@@ -133,26 +146,16 @@ export function TestimonialsSection() {
                   transition={{ duration: 0.4 }}
                   className="relative z-10"
                 >
-                  {/* Stars */}
                   <div className="flex gap-1 mb-6 justify-center">
                     {[...Array(testimonials[currentIndex].rating)].map((_, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, scale: 0 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ delay: i * 0.1 }}
-                      >
-                        <Star className="size-5 text-yellow-500 fill-yellow-500" />
-                      </motion.div>
+                      <Star key={i} className="size-5 text-yellow-500 fill-yellow-500" />
                     ))}
                   </div>
 
-                  {/* Quote */}
                   <blockquote className="text-xl md:text-2xl text-center leading-relaxed mb-8">
                     "{testimonials[currentIndex].quote}"
                   </blockquote>
 
-                  {/* Author */}
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg">
                       {testimonials[currentIndex].author.charAt(0)}
@@ -167,40 +170,23 @@ export function TestimonialsSection() {
                 </motion.div>
               </AnimatePresence>
 
-              {/* Navigation buttons */}
               <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-between px-4 pointer-events-none">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => navigate('prev')}
-                  className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all"
-                >
+                <Button variant="ghost" size="icon" onClick={() => navigate('prev')} className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all">
                   <ChevronLeft className="size-5" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => navigate('next')}
-                  className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all"
-                >
+                <Button variant="ghost" size="icon" onClick={() => navigate('next')} className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all">
                   <ChevronRight className="size-5" />
                 </Button>
               </div>
-            </motion.div>
+            </div>
 
-            {/* Dots indicator */}
             <div className="flex justify-center gap-2 mt-6">
               {testimonials.map((_, index) => (
                 <button
                   key={index}
-                  onClick={() => {
-                    setIsAutoPlaying(false);
-                    setCurrentIndex(index);
-                  }}
+                  onClick={() => { setIsAutoPlaying(false); setCurrentIndex(index); }}
                   className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    index === currentIndex 
-                      ? 'bg-primary w-8' 
-                      : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
+                    index === currentIndex ? 'bg-primary w-8' : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
                   }`}
                   aria-label={`Go to testimonial ${index + 1}`}
                 />
