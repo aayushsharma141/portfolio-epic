@@ -1,6 +1,6 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, Star } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 interface GradientCardProps {
   title: string;
@@ -15,9 +15,9 @@ interface GradientCardProps {
 }
 
 /**
- * Premium gradient card with 3D mouse-tracking effect
- * Features glass reflection, noise texture, and animated glow
- * Adapted from Aceternity UI for React/Vite
+ * Premium gradient card with 3D mouse-tracking tilt, glassmorphism border glow,
+ * and diagonal light sweep effect.
+ * Phase 5: Enhanced with TiltCard-style tracking + sweep animation.
  */
 export function GradientCard({
   title,
@@ -33,23 +33,26 @@ export function GradientCard({
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
 
-  // Handle mouse movement for 3D effect
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (cardRef.current) {
-      const rect = cardRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      const rotateX = -(y / rect.height) * 8;
-      const rotateY = (x / rect.width) * 8;
-      setRotation({ x: rotateX, y: rotateY });
-    }
-  };
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = x - rect.width / 2;
+    const centerY = y - rect.height / 2;
+    const rotateX = -(centerY / rect.height) * 10;
+    const rotateY = (centerX / rect.width) * 10;
+    setRotation({ x: rotateX, y: rotateY });
+    setMousePos({ x: (x / rect.width) * 100, y: (y / rect.height) * 100 });
+  }, []);
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = useCallback(() => {
     setIsHovered(false);
     setRotation({ x: 0, y: 0 });
-  };
+    setMousePos({ x: 50, y: 50 });
+  }, []);
 
   return (
     <div className="relative group" style={{ perspective: "1000px" }}>
@@ -58,6 +61,7 @@ export function GradientCard({
         animate={{
           rotateX: rotation.x,
           rotateY: rotation.y,
+          scale: isHovered ? 1.02 : 1,
         }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         onMouseEnter={() => setIsHovered(true)}
@@ -66,6 +70,39 @@ export function GradientCard({
         className="relative w-full rounded-3xl overflow-hidden cursor-pointer"
         style={{ transformStyle: "preserve-3d" }}
       >
+        {/* Diagonal light sweep effect */}
+        <motion.div
+          className="absolute inset-0 z-40 pointer-events-none"
+          animate={{ opacity: isHovered ? 1 : 0 }}
+          transition={{ duration: 0.4 }}
+          style={{
+            background: `linear-gradient(
+              105deg,
+              transparent 30%,
+              hsl(var(--primary) / 0.08) 45%,
+              hsl(var(--primary) / 0.15) 50%,
+              hsl(var(--primary) / 0.08) 55%,
+              transparent 70%
+            )`,
+            transform: isHovered ? 'translateX(0%)' : 'translateX(-100%)',
+            transition: 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
+          }}
+        />
+
+        {/* Mouse-tracking radial glow (glassmorphism border) */}
+        <motion.div
+          className="absolute inset-0 z-35 pointer-events-none rounded-3xl"
+          animate={{ opacity: isHovered ? 1 : 0 }}
+          transition={{ duration: 0.3 }}
+          style={{
+            background: `radial-gradient(
+              400px circle at ${mousePos.x}% ${mousePos.y}%,
+              hsl(var(--primary) / 0.12),
+              transparent 60%
+            )`,
+          }}
+        />
+
         {/* Glass reflection overlay */}
         <div
           className="absolute inset-0 z-30 pointer-events-none opacity-30"
@@ -88,20 +125,20 @@ export function GradientCard({
 
         {/* Primary glow effect */}
         <motion.div
-          animate={{ opacity: isHovered ? 0.15 : 0.05 }}
+          animate={{ opacity: isHovered ? 0.2 : 0.05 }}
           className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-4/5 h-40 bg-primary rounded-full blur-[60px] z-0"
         />
 
         {/* Secondary glow */}
         <motion.div
-          animate={{ opacity: isHovered ? 0.2 : 0.08 }}
+          animate={{ opacity: isHovered ? 0.25 : 0.08 }}
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2/3 h-2/3 bg-primary/60 rounded-full blur-[80px] z-0"
         />
 
         {/* Bottom border glow */}
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent z-20" />
         <motion.div
-          animate={{ opacity: isHovered ? 0.6 : 0.2 }}
+          animate={{ opacity: isHovered ? 0.7 : 0.2 }}
           className="absolute bottom-0 left-1/4 right-1/4 h-[2px] bg-primary blur-sm z-20"
         />
 
@@ -120,7 +157,8 @@ export function GradientCard({
               <img
                 src={coverImage}
                 alt={title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
             </div>
@@ -188,8 +226,18 @@ export function GradientCard({
           )}
         </div>
 
-        {/* Border */}
-        <div className="absolute inset-0 rounded-3xl border border-border/50 pointer-events-none z-30" />
+        {/* Glassmorphism border — glows on hover following mouse */}
+        <div
+          className="absolute inset-0 rounded-3xl pointer-events-none z-30 transition-all duration-300"
+          style={{
+            border: isHovered
+              ? '1px solid hsl(var(--primary) / 0.3)'
+              : '1px solid hsl(var(--border) / 0.5)',
+            boxShadow: isHovered
+              ? `0 0 30px -5px hsl(var(--primary) / 0.15), inset 0 0 30px -10px hsl(var(--primary) / 0.05)`
+              : 'none',
+          }}
+        />
       </motion.div>
     </div>
   );
