@@ -1,9 +1,16 @@
-import { motion } from 'framer-motion';
-import { Instagram, Linkedin, Github, Mail, MapPin, Twitter } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Instagram, Linkedin, Github, Mail, MapPin, Twitter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { personalInfo } from '@/data/portfolio';
 import { Separator } from '@/components/ui/separator';
 import { SEOHead } from '@/components/seo/SEOHead';
+import { KineticText } from '@/components/ui/KineticText';
+import { ClipRevealImage } from '@/components/ui/ClipRevealImage';
+import { SpotlightCard } from '@/components/ui/spotlight-card';
 import { GrowthTimeline } from '@/components/ui/GrowthTimeline';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const philosophicalQuotes = [
   {
@@ -39,11 +46,109 @@ const coreValues = [
   }
 ];
 
-/**
- * About page with Aayush's biography and professional information
- * Features growth timeline, philosophical quotes, and core values
- */
 export default function About() {
+  const bioRef = useRef<HTMLDivElement>(null);
+  const contactBoxRef = useRef<HTMLDivElement>(null);
+  const socialRef = useRef<HTMLDivElement>(null);
+  const quotesRef = useRef<HTMLDivElement>(null);
+  const valuesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Biography paragraphs — alternating left/right slides
+      if (bioRef.current) {
+        const paragraphs = bioRef.current.querySelectorAll('.bio-paragraph');
+        paragraphs.forEach((p, i) => {
+          gsap.fromTo(p,
+            { opacity: 0, x: i % 2 === 0 ? -50 : 50 },
+            {
+              opacity: 1, x: 0,
+              duration: 0.8,
+              ease: 'back.out(1.7)',
+              scrollTrigger: {
+                trigger: p,
+                start: 'top 85%',
+                toggleActions: 'play none none reverse',
+              },
+            }
+          );
+        });
+      }
+
+      // Contact box slide up
+      if (contactBoxRef.current) {
+        gsap.fromTo(contactBoxRef.current,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1, y: 0,
+            duration: 0.7, ease: 'power3.out',
+            scrollTrigger: {
+              trigger: contactBoxRef.current,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Social links stagger
+      if (socialRef.current) {
+        const links = socialRef.current.querySelectorAll('a');
+        gsap.fromTo(links,
+          { opacity: 0, y: 20, scale: 0.8 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.5, ease: 'back.out(2)',
+            stagger: 0.08,
+            scrollTrigger: {
+              trigger: socialRef.current,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Quote cards stagger
+      if (quotesRef.current) {
+        const cards = quotesRef.current.querySelectorAll('.quote-card');
+        gsap.fromTo(cards,
+          { opacity: 0, y: 40, scale: 0.95 },
+          {
+            opacity: 1, y: 0, scale: 1,
+            duration: 0.7, ease: 'power3.out',
+            stagger: 0.15,
+            scrollTrigger: {
+              trigger: quotesRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+
+      // Core values — 3D flip entrance
+      if (valuesRef.current) {
+        const cards = valuesRef.current.querySelectorAll('.value-card');
+        gsap.fromTo(cards,
+          { opacity: 0, rotateY: 15, y: 30, scale: 0.9 },
+          {
+            opacity: 1, rotateY: 0, y: 0, scale: 1,
+            duration: 0.8, ease: 'power3.out',
+            stagger: 0.12,
+            scrollTrigger: {
+              trigger: valuesRef.current,
+              start: 'top 80%',
+              toggleActions: 'play none none reverse',
+            },
+          }
+        );
+      }
+    });
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <>
       <SEOHead
@@ -56,18 +161,27 @@ export default function About() {
         {/* Hero Section */}
         <section className="py-24 md:py-32 px-6 lg:px-8 border-b border-border">
           <div className="max-w-4xl mx-auto text-center space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-            >
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-light tracking-wide mb-4">
-                About Me
-              </h1>
-              <p className="text-lg md:text-xl text-muted-foreground font-light tracking-wide">
-                {personalInfo.tagline}
-              </p>
-            </motion.div>
+            <KineticText
+              text="About Me"
+              as="h1"
+              className="text-5xl md:text-6xl lg:text-7xl font-light tracking-wide mb-4"
+              variant="chars"
+              stagger={0.04}
+              fromY={80}
+              fromRotation={8}
+              duration={0.9}
+            />
+            <KineticText
+              text={personalInfo.tagline}
+              as="p"
+              className="text-lg md:text-xl text-muted-foreground font-light tracking-wide"
+              variant="words"
+              stagger={0.08}
+              delay={0.4}
+              fromY={30}
+              fromRotation={0}
+              duration={0.6}
+            />
           </div>
         </section>
 
@@ -75,117 +189,95 @@ export default function About() {
         <section className="py-16 md:py-24 px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
-              {/* Portrait Image */}
-              <motion.div
-                className="space-y-6"
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                <div className="aspect-[3/4] relative overflow-hidden rounded-2xl bg-muted border border-border">
-                  <img
-                    src={personalInfo.portraitImage}
-                    alt={personalInfo.name}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                  {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
-                </div>
+              {/* Portrait Image — Clip-path reveal */}
+              <div className="space-y-6">
+                <ClipRevealImage
+                  src={personalInfo.portraitImage}
+                  alt={personalInfo.name}
+                  className="aspect-[3/4] bg-muted border border-border"
+                />
                 
                 {/* Social Links */}
-                <div className="flex items-center gap-3">
+                <div ref={socialRef} className="flex items-center gap-3">
                   {personalInfo.socialLinks.instagram && (
-                    <a
-                      href={personalInfo.socialLinks.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300"
-                      aria-label="Instagram"
-                    >
+                    <a href={personalInfo.socialLinks.instagram} target="_blank" rel="noopener noreferrer"
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Instagram"
+                      style={{ opacity: 0 }}>
                       <Instagram className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.linkedin && (
-                    <a
-                      href={personalInfo.socialLinks.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300"
-                      aria-label="LinkedIn"
-                    >
+                    <a href={personalInfo.socialLinks.linkedin} target="_blank" rel="noopener noreferrer"
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="LinkedIn"
+                      style={{ opacity: 0 }}>
                       <Linkedin className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.github && (
-                    <a
-                      href={personalInfo.socialLinks.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300"
-                      aria-label="GitHub"
-                    >
+                    <a href={personalInfo.socialLinks.github} target="_blank" rel="noopener noreferrer"
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="GitHub"
+                      style={{ opacity: 0 }}>
                       <Github className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.twitter && (
-                    <a
-                      href={personalInfo.socialLinks.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300"
-                      aria-label="Twitter"
-                    >
+                    <a href={personalInfo.socialLinks.twitter} target="_blank" rel="noopener noreferrer"
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Twitter"
+                      style={{ opacity: 0 }}>
                       <Twitter className="size-5" />
                     </a>
                   )}
                 </div>
-              </motion.div>
+              </div>
 
               {/* Biography and Info */}
-              <motion.div
-                className="space-y-8"
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-              >
+              <div className="space-y-8">
                 {/* Name and Tagline */}
                 <div className="space-y-3">
-                  <h2 className="text-4xl md:text-5xl font-bold tracking-wide bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                    {personalInfo.name}
-                  </h2>
-                  <p className="text-xl text-muted-foreground font-light tracking-wide">
-                    {personalInfo.roles.join(' • ')}
-                  </p>
+                  <KineticText
+                    text={personalInfo.name}
+                    as="h2"
+                    className="text-4xl md:text-5xl font-bold tracking-wide"
+                    variant="words"
+                    stagger={0.1}
+                    scrollTrigger
+                    fromY={40}
+                    duration={0.7}
+                  />
+                  <KineticText
+                    text={personalInfo.roles.join(' • ')}
+                    as="p"
+                    className="text-xl text-muted-foreground font-light tracking-wide"
+                    variant="words"
+                    stagger={0.06}
+                    scrollTrigger
+                    delay={0.2}
+                    fromY={20}
+                    fromRotation={0}
+                    duration={0.5}
+                  />
                 </div>
 
                 <Separator />
 
-                {/* Biography */}
-                <div className="space-y-4">
+                {/* Biography — alternating stagger */}
+                <div ref={bioRef} className="space-y-4">
                   {personalInfo.biography.split('\n\n').map((paragraph, index) => (
-                    <motion.p
+                    <p
                       key={index}
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.5, delay: 0.1 * index }}
-                      className="text-base md:text-lg font-light leading-relaxed text-muted-foreground"
+                      className="bio-paragraph text-base md:text-lg font-light leading-relaxed text-muted-foreground"
+                      style={{ opacity: 0 }}
                     >
                       {paragraph}
-                    </motion.p>
+                    </p>
                   ))}
                 </div>
 
                 {/* Contact Info */}
-                <div className="pt-4 space-y-3 bg-card/50 rounded-xl p-4 border border-border/50">
+                <div ref={contactBoxRef} className="pt-4 space-y-3 bg-card/50 rounded-xl p-4 border border-border/50" style={{ opacity: 0 }}>
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="size-4 text-primary" />
-                    <a
-                      href={`mailto:${personalInfo.email}`}
-                      className="text-foreground hover:text-primary transition-colors"
-                    >
+                    <a href={`mailto:${personalInfo.email}`} className="text-foreground hover:text-primary transition-colors">
                       {personalInfo.email}
                     </a>
                   </div>
@@ -194,47 +286,50 @@ export default function About() {
                     <span className="text-foreground">{personalInfo.location}</span>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Philosophical Quotes Section */}
+        {/* Philosophical Quotes Section — SpotlightCard glassmorphism */}
         <section className="py-16 md:py-24 px-6 lg:px-8 bg-card/30 border-y border-border">
           <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide mb-4">
-                Philosophy & Mindset
-              </h2>
-              <p className="text-muted-foreground font-light">
-                Principles that guide my professional journey
-              </p>
-            </motion.div>
+            <div className="text-center mb-12">
+              <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Mindset</p>
+              <KineticText
+                text="Philosophy & Mindset"
+                as="h2"
+                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
+                variant="words"
+                stagger={0.1}
+                scrollTrigger
+                fromY={50}
+                duration={0.8}
+              />
+              <KineticText
+                text="Principles that guide my professional journey"
+                as="p"
+                className="text-muted-foreground font-light"
+                variant="words"
+                stagger={0.05}
+                scrollTrigger
+                delay={0.2}
+                fromY={20}
+                fromRotation={0}
+                duration={0.5}
+              />
+            </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div ref={quotesRef} className="grid md:grid-cols-3 gap-6">
               {philosophicalQuotes.map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.1 * index }}
-                  className="bg-card border border-border rounded-2xl p-6 relative overflow-hidden group"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  <div className="relative z-10">
+                <div key={index} className="quote-card" style={{ opacity: 0 }}>
+                  <SpotlightCard className="h-full">
                     <p className="text-lg italic text-foreground mb-4 leading-relaxed">
                       "{item.quote}"
                     </p>
                     <p className="text-sm text-primary font-medium">— {item.author}</p>
-                  </div>
-                </motion.div>
+                  </SpotlightCard>
+                </div>
               ))}
             </div>
           </div>
@@ -243,52 +338,71 @@ export default function About() {
         {/* Growth Timeline Section */}
         <section className="py-16 md:py-24 px-6 lg:px-8">
           <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide mb-4">
-                My Growth Journey
-              </h2>
-              <p className="text-muted-foreground font-light max-w-2xl mx-auto">
-                From market research to web development — each chapter has shaped who I am today
-              </p>
-            </motion.div>
+            <div className="text-center mb-12">
+              <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Timeline</p>
+              <KineticText
+                text="My Growth Journey"
+                as="h2"
+                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
+                variant="words"
+                stagger={0.1}
+                scrollTrigger
+                fromY={50}
+                duration={0.8}
+              />
+              <KineticText
+                text="From market research to web development — each chapter has shaped who I am today"
+                as="p"
+                className="text-muted-foreground font-light max-w-2xl mx-auto"
+                variant="words"
+                stagger={0.03}
+                scrollTrigger
+                delay={0.2}
+                fromY={20}
+                fromRotation={0}
+                duration={0.5}
+              />
+            </div>
 
             <GrowthTimeline />
           </div>
         </section>
 
-        {/* Core Values Section */}
+        {/* Core Values Section — 3D flip entrance */}
         <section className="py-16 md:py-24 px-6 lg:px-8 bg-card/30 border-t border-border">
           <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-light tracking-wide mb-4">
-                Core Values
-              </h2>
-              <p className="text-muted-foreground font-light">
-                What I bring to every project and collaboration
-              </p>
-            </motion.div>
+            <div className="text-center mb-12">
+              <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Values</p>
+              <KineticText
+                text="Core Values"
+                as="h2"
+                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
+                variant="words"
+                stagger={0.12}
+                scrollTrigger
+                fromY={50}
+                duration={0.8}
+              />
+              <KineticText
+                text="What I bring to every project and collaboration"
+                as="p"
+                className="text-muted-foreground font-light"
+                variant="words"
+                stagger={0.04}
+                scrollTrigger
+                delay={0.2}
+                fromY={20}
+                fromRotation={0}
+                duration={0.5}
+              />
+            </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div ref={valuesRef} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" style={{ perspective: '800px' }}>
               {coreValues.map((value, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: 0.1 * index }}
-                  className="bg-card border border-border rounded-2xl p-6 text-center group hover:border-primary/30 transition-all duration-300"
+                  className="value-card bg-card border border-border rounded-2xl p-6 text-center group hover:border-primary/30 transition-all duration-300"
+                  style={{ opacity: 0, transformStyle: 'preserve-3d' }}
                 >
                   <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">
                     {value.title}
@@ -296,7 +410,7 @@ export default function About() {
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {value.description}
                   </p>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
