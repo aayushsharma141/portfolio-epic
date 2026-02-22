@@ -1,7 +1,11 @@
-import { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
 import { Crown, Briefcase, Gem } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ClientProfile {
   id: string;
@@ -46,8 +50,7 @@ const profiles: ClientProfile[] = [
 export function ClientProfiles() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -56,38 +59,73 @@ export function ClientProfiles() {
     setMousePos({ x: x * 10, y: y * 10 });
   };
 
+  // GSAP entrance
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const cards = el.querySelectorAll<HTMLElement>('.client-card');
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
+        }
+      );
+
+      gsap.fromTo(
+        cards,
+        { opacity: 0, y: 20, scale: 0.95 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: 'back.out(1.5)',
+          scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none reverse' },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.8, delay: 0.2 }}
+    <div
+      ref={containerRef}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
                  exp-glass-card p-4 md:p-6"
+      style={{ opacity: 0 }}
     >
       <h3 className="text-xs md:text-sm uppercase tracking-wider text-exp-text-secondary mb-4">
         👥 Psychographic Client Profiles
       </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
-        {profiles.map((profile, index) => {
+        {profiles.map((profile) => {
           const Icon = profile.icon;
           const isHovered = hoveredId === profile.id;
 
           return (
-            <motion.div
+            <div
               key={profile.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.3 + index * 0.1 }}
               className={cn(
-                'relative rounded-xl p-4 cursor-pointer overflow-hidden',
-                'border border-white/10 backdrop-blur-sm',
+                'client-card relative rounded-xl p-4 cursor-pointer overflow-hidden',
+                'border border-white/10',
+                // Glassmorphism treatment
+                'backdrop-blur-lg bg-white/[0.03]',
                 'transition-all duration-300',
-                `bg-gradient-to-br ${profile.bgGradient}`,
-                isHovered && 'border-white/30 shadow-lg'
+                isHovered && 'border-white/30 shadow-lg shadow-purple-500/10'
               )}
               style={{
+                opacity: 0,
                 transform: isHovered
                   ? `perspective(1000px) rotateY(${mousePos.x}deg) rotateX(${-mousePos.y}deg) scale(1.02)`
                   : 'perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)',
@@ -99,32 +137,47 @@ export function ClientProfiles() {
                 setMousePos({ x: 0, y: 0 });
               }}
             >
-              {/* Icon */}
-              <Icon className={cn('w-6 h-6 md:w-8 md:h-8 mb-3', profile.accent)} />
+              {/* Floating glass orb parallax behind card */}
+              <motion.div
+                className="absolute -top-4 -right-4 w-16 h-16 rounded-full pointer-events-none"
+                style={{
+                  background: `radial-gradient(circle, ${profile.accent.includes('amber') ? 'hsl(38 92% 50% / 0.12)' : profile.accent.includes('cyan') ? 'hsl(189 94% 43% / 0.12)' : 'hsl(262 83% 58% / 0.12)'}, transparent)`,
+                  border: '1px solid rgba(255,255,255,0.06)',
+                }}
+                animate={{
+                  x: isHovered ? mousePos.x * 2 : 0,
+                  y: isHovered ? mousePos.y * 2 : 0,
+                }}
+                transition={{ type: 'spring', stiffness: 150, damping: 15 }}
+              />
 
-              {/* Name */}
-              <h4 className="text-exp-text-primary font-semibold text-sm md:text-base mb-1">
+              {/* Glassmorphism inner glow */}
+              <div
+                className="absolute inset-0 rounded-xl pointer-events-none opacity-20"
+                style={{
+                  background: `radial-gradient(ellipse at 30% 20%, ${profile.accent.includes('amber') ? 'hsl(38 92% 50% / 0.2)' : profile.accent.includes('cyan') ? 'hsl(189 94% 43% / 0.2)' : 'hsl(262 83% 58% / 0.2)'}, transparent 70%)`,
+                }}
+              />
+
+              <Icon className={cn('w-6 h-6 md:w-8 md:h-8 mb-3 relative z-10', profile.accent)} />
+
+              <h4 className="text-exp-text-primary font-semibold text-sm md:text-base mb-1 relative z-10">
                 {profile.name}
               </h4>
 
-              {/* Driver badge */}
               <div className={cn(
-                'inline-block px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium mb-3',
+                'inline-block px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium mb-3 relative z-10',
                 'bg-white/10 border border-white/20',
                 profile.accent
               )}>
                 {profile.driver}
               </div>
 
-              {/* Traits - revealed on hover */}
               <motion.div
                 initial={false}
-                animate={{ 
-                  height: isHovered ? 'auto' : 0,
-                  opacity: isHovered ? 1 : 0 
-                }}
+                animate={{ height: isHovered ? 'auto' : 0, opacity: isHovered ? 1 : 0 }}
                 transition={{ duration: 0.3 }}
-                className="overflow-hidden"
+                className="overflow-hidden relative z-10"
               >
                 <ul className="space-y-1 text-[10px] md:text-xs text-exp-text-secondary">
                   {profile.traits.map((trait, i) => (
@@ -142,17 +195,16 @@ export function ClientProfiles() {
                 </ul>
               </motion.div>
 
-              {/* Hover instruction */}
               <motion.p
-                className="text-[10px] text-exp-text-secondary/50 mt-2 italic"
+                className="text-[10px] text-exp-text-secondary/50 mt-2 italic relative z-10"
                 animate={{ opacity: isHovered ? 0 : 1 }}
               >
                 Hover to reveal traits
               </motion.p>
-            </motion.div>
+            </div>
           );
         })}
       </div>
-    </motion.div>
+    </div>
   );
 }
