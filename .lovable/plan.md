@@ -1,193 +1,197 @@
 
 
-# Google Labs + Premium Agency UX Overhaul
+# Cyber-Luxury 2.0 — Full Portfolio Animation Overhaul
 
-## Vision
+## Design Proposal
 
-Transform the Experience Lab and site-wide UX to match the theatrical, immersive quality of Google Labs, Antigravity, Pomelli, iMeshh, Diamante, Highflyers, and Verkos. The core philosophy: **cinematic pacing, oversized typography, atmospheric depth, and scroll-driven storytelling**.
-
----
-
-## Phase 1: Cinematic Intro Sequence
-
-### Modify: `src/components/experience-lab/ExperienceLabIntro.tsx`
-
-Inspired by Antigravity's typewriter + Diamante's bold uppercase + Highflyers' atmospheric orb:
-
-- **Title**: Ultra-bold uppercase `text-5xl md:text-7xl lg:text-8xl font-black tracking-[0.15em]`
-- "EXPERIENCE" renders in white, "LAB" uses an animated purple-to-cyan gradient fill
-- **Character-by-character stagger** using Framer Motion variants (each letter fades in with 40ms delay)
-- **Pill badge** above title: "Digital Garden v2.0" (Verkos-style small rounded pill in white/10 bg)
-- **Subtitle word-by-word reveal** instead of block fade-in (each word animates in sequence with 80ms delay)
-- **Pulsing atmospheric orb** behind the title: a large (300px) blurred radial gradient circle that slowly pulses scale and opacity
-- **Scroll invitation**: thin horizontal line draws across (width animates from 0 to 60px) above the chevron, with "Explore" text replacing "Scroll to explore"
-- Extend intro void phase to 4 seconds for more dramatic impact
+A phased, page-by-page upgrade of the entire portfolio into a cinematic, award-worthy web experience. Each phase targets a specific page or heavy section, layering in advanced animation technologies while maintaining 60fps performance and usability.
 
 ---
 
-## Phase 2: Sectioned Bento Grid with Scroll Reveals
+## Overall Concept
 
-### Modify: `src/components/experience-lab/BentoGrid.tsx`
+The portfolio transforms into an immersive storytelling platform where every scroll, hover, and transition feels intentional and theatrical. Five design pillars guide the overhaul:
 
-Replace flat grid with a Verkos-style sectioned layout:
-
-- Accept structured section data instead of flat children
-- Each section group has:
-  - A small monospace uppercase label: "01 / STRATEGIC FRAMEWORK", "02 / VOCABULARY", etc.
-  - A thin gradient divider line (1px, purple-to-cyan gradient, 60% width)
-  - Independent `useInView` scroll trigger
-  - Children stagger in with 100ms delays within each section
-- 5 sections total: Strategic Framework, Vocabulary, Execution Model, Ecosystem, Performance
-
-### Modify: `src/pages/ExperienceLab.tsx`
-
-- Restructure BentoGrid usage to pass section metadata
-- Each section wrapper component handles its own group of tiles
-- Content structure remains the same, just organized into labeled groups
+1. **Cinematic Scroll Narrative** — Pinned sections, scrub-linked timelines, and parallax layers create a documentary-style pacing
+2. **Living Typography** — GSAP-powered character animations, gradient shimmer text, and scroll-reactive type scaling
+3. **Spatial Depth** — Floating geometry via R3F, layered parallax fields, and glassmorphism cards that breathe with scroll
+4. **Micro-interaction Fabric** — Every button, card, and link responds with magnetic pull, liquid morphs, or spring physics
+5. **Material Language** — Glassmorphism for navigation and overlays, claymorphism for interactive tiles, bento grids for dense data
 
 ---
 
-## Phase 3: Enhanced Card Hover System
+## Technology Integration Map
 
-### Modify: `src/index.css`
-
-Add premium hover effects inspired by iMeshh and Diamante:
-
-- `.exp-glass-card` enhanced hover:
-  - `translateY(-4px)` lift
-  - Expanded shadow: `0 20px 60px -15px rgba(124, 58, 237, 0.3)`
-  - Border transitions from `white/10` to `white/20` over 300ms
-  - Subtle `scale(1.01)` for depth
-- New `.exp-card-shine` class: diagonal light sweep that moves left-to-right on hover using a CSS `::after` pseudo-element with `background: linear-gradient(115deg, transparent 40%, white/8 50%, transparent 60%)` animated via `background-position`
-
----
-
-## Phase 4: Floating Atmospheric Elements
-
-### Modify: `src/components/experience-lab/GradientMeshBackground.tsx`
-
-Add Highflyers/Pomelli-style floating decorative elements:
-
-- 4 small floating glass orbs (40-80px diameter):
-  - `bg-white/5 backdrop-blur-sm border border-white/10 rounded-full`
-  - Each contains abstract content (just subtle inner gradient, no text)
-  - Very slow drift animations (40-80 second cycles, different speeds)
-  - Low opacity (10-20%)
-- 1 larger atmospheric orb (~120px) with inner purple gradient glow
-- Faint horizontal gradient band across viewport center for atmospheric depth layer
+| Technology | Role | Pages Applied |
+|---|---|---|
+| GSAP + ScrollTrigger | Master timeline orchestration, pinned sequences, scrub animations | All pages |
+| Framer Motion | React-layer transitions, layout animations, hover/tap states | All pages |
+| Lenis | Smooth scroll + GSAP ticker sync | Global (already active) |
+| KineticText (custom) | Character/word-level 3D text reveals | All page headers |
+| React Three Fiber | Floating 3D geometry, atmospheric orbs | Home hero, About |
+| Anime.js | SVG path morphing for section dividers | Home, Portfolio |
+| Lottie | Animated icons for skills, loading states | Skills, Resume |
+| Aceternity/Magic UI | SpotlightCard, ShineBorder, NumberTicker, Marquee | Home, Skills, Portfolio |
+| Glassmorphism | Nav capsule, modal overlays, card surfaces | Global |
+| Claymorphism | Interactive tiles, CTA buttons | Experience Lab, Contact |
+| Bento Grid | Dense data layouts | Experience Lab, Skills |
 
 ---
 
-## Phase 5: Cinematic CTA Section
+## Phased Execution Plan
 
-### Modify: `src/pages/ExperienceLab.tsx` (CTA section, lines 151-164)
+### Phase 4: About Page — Scroll Narrative + Timeline Theater
+**Scope**: `/about` page  
+**Effort**: Medium
 
-Replace simple flex row with a full-width cinematic CTA inspired by Diamante/Highflyers:
+**Changes**:
+- Replace all `motion.div whileInView` with GSAP ScrollTrigger reveals using `gsap.context()`
+- Add `KineticText` to the "About Me" hero heading and "Philosophy & Mindset" / "Core Values" section titles
+- Portrait image: add a GSAP-driven clip-path reveal (circular wipe expanding from center on scroll)
+- Biography paragraphs: stagger with `back.out(1.7)` easing, each paragraph sliding from alternating sides
+- Philosophy quote cards: glassmorphism treatment with mouse-tracking radial gradient (reuse `SpotlightCard` pattern)
+- Growth Timeline: convert to a GSAP pinned horizontal scroll sequence — the timeline scrolls horizontally while the page appears to scroll vertically
+- Core Values grid: staggered entrance with subtle `rotateY` 3D flip from 15deg to 0deg
 
-- Full-width section with `py-32` vertical padding
-- Large centered serif italic headline: "Ready to Architect Your Digital Empire?"
-- Smaller subtitle: "From strategy to execution -- let's build something extraordinary."
-- Both headlines use scroll-triggered `useInView` fade-up reveal
-- Two PremiumCTA buttons centered with generous gap
-- Subtle localized gradient mesh behind the text section (not the main background)
-
----
-
-## Phase 6: Navigation Dots (Experience Lab Only)
-
-### Create: `src/components/experience-lab/SectionDots.tsx`
-
-Verkos-style fixed vertical section indicator:
-
-- Fixed position on right edge of viewport (`right-6, top-1/2, -translate-y-1/2`)
-- One small dot per section (5 dots for 5 sections from Phase 2)
-- Active section dot is larger (8px vs 4px) and glows cyan
-- Inactive dots are white/30
-- Click a dot to smooth-scroll to that section using `scrollIntoView`
-- Only visible on desktop (`hidden md:flex`)
-- Appears after intro sequence completes (fade-in after 6s)
-- Uses Intersection Observer to track active section
+**New Components**:
+- `ClipRevealImage` — GSAP clip-path animated image reveal
+- Refactored `GrowthTimeline` with horizontal pinned scroll
 
 ---
 
-## Phase 7: Oversized Typography + Gradient Text
+### Phase 5: Portfolio Page — Filterable Gallery + 3D Cards
+**Scope**: `/portfolio` page  
+**Effort**: Medium-High
 
-### Modify: `src/components/experience-lab/ManifestoTile.tsx`
+**Changes**:
+- Hero: replace `motion.div` with `KineticText` for "Creative Portfolio" heading
+- Filter tabs: add GSAP Flip animation — when switching filters, cards re-layout with smooth position/size transitions instead of hard cuts
+- `GradientCard` upgrades: add mouse-tracking 3D tilt (reuse `TiltCard` logic), glassmorphism border glow on hover, and a diagonal light sweep effect
+- Section headers ("Website Projects", "Social Media"): `KineticText` with `variant="words"` and scroll trigger
+- Empty state between filter switches: liquid morphing blob placeholder using CSS `@keyframes`
+- Add a subtle scroll-scrubbed parallax to the hero background orbs
 
-Diamante-style dramatic typography:
-
-- Increase heading to `xl:text-[64px] 2xl:text-[72px]` with tighter `leading-[1.05]`
-- Add subtle animated gradient shimmer on the colored text spans:
-  - Each colored span gets `background-size: 200% auto` with a slow `background-position` animation
-  - Creates a gentle, living color shift effect
-- Increase vertical padding: `lg:p-20`
-
----
-
-## Phase 8: Site-Wide Page Transitions
-
-### Modify: `src/components/layout/Layout.tsx`
-
-Smooth page transitions inspired by Highflyers:
-
-- Wrap `children` in a `motion.div` keyed to `location.pathname`
-- Page enter: `opacity: 0, y: 20` to `opacity: 1, y: 0` over 400ms
-- Page exit: `opacity: 1, y: 0` to `opacity: 0, y: -10` over 300ms
-- Use existing `AnimatePresence` with `mode="wait"`
-- Light, fast transitions -- not heavy curtain effects
+**New Components**:
+- `FlipFilterGrid` — wraps card grid with GSAP Flip for filter transitions
+- Enhanced `GradientCard` with tilt + sweep
 
 ---
 
-## Files Summary
+### Phase 6: Contact Page — Liquid Form + Micro-interactions
+**Scope**: `/contact` page  
+**Effort**: Medium
 
-### New Files (1):
+**Changes**:
+- Hero: `KineticText` for "Get in Touch" heading
+- Replace `motion.div` entrance animations with GSAP ScrollTrigger
+- Contact info cards: add magnetic hover effect (card follows cursor slightly within bounds)
+- Social link icons: spring-physics hover with `scale(1.2)` + colored glow shadow matching each platform brand color
+- Contact form: animated floating labels using `AnimatedInput` component, with a liquid morphing submit button
+- Availability banner: add a subtle pulse gradient sweep across the background
+- Quick Response card: claymorphism treatment with soft inner shadow and raised appearance
 
-| File | Purpose |
-|------|---------|
-| `src/components/experience-lab/SectionDots.tsx` | Verkos-style fixed vertical navigation dots |
-
-### Modified Files (7):
-
-| File | Changes |
-|------|---------|
-| `src/components/experience-lab/ExperienceLabIntro.tsx` | Character stagger, gradient title, pill badge, atmospheric orb, line animation |
-| `src/components/experience-lab/BentoGrid.tsx` | Sectioned layout with labels, scroll-triggered group reveals, gradient dividers |
-| `src/pages/ExperienceLab.tsx` | Section structure, cinematic CTA, SectionDots integration |
-| `src/components/experience-lab/GradientMeshBackground.tsx` | Floating glass orbs, atmospheric gradient band |
-| `src/components/experience-lab/ManifestoTile.tsx` | Oversized typography (64-72px), gradient text shimmer |
-| `src/components/layout/Layout.tsx` | AnimatePresence page transitions |
-| `src/index.css` | Enhanced card hover lift/shadow, diagonal shine sweep utility |
+**New Components**:
+- `MagneticCard` — mouse-proximity reactive card wrapper
+- `LiquidButton` — SVG blob-morphing submit button
 
 ---
 
-## Design Reference Map
+### Phase 7: Resume Page — Editorial Layout + Scroll Reveals
+**Scope**: `/resume` page  
+**Effort**: Medium
 
-| Pattern | Source |
-|---------|--------|
-| Character-by-character title stagger | Antigravity |
-| Ultra-bold uppercase gradient title | Diamante |
-| Floating atmospheric glass orbs | Highflyers, Pomelli |
-| Pill badge above headline | Verkos |
-| Side-docked navigation dots | Verkos |
-| Numbered section labels with dividers | Verkos, Google Labs |
-| Diagonal card shine on hover | iMeshh |
-| Card lift + purple glow shadow | iMeshh, Diamante |
-| Cinematic full-width CTA section | Diamante, Highflyers |
-| Smooth page transitions | Highflyers |
+**Changes**:
+- Hero: `KineticText` for "My Resume" heading, replace `gradient-text` span with animated gradient shimmer
+- Work experience cards: GSAP staggered reveal with timeline connector line that draws itself (SVG stroke-dashoffset animation)
+- Education sidebar: cards slide in from right with `back.out` easing
+- Certifications: pill badges pop in with spring physics (`type: 'spring', stiffness: 400`)
+- Tools grid: staggered scale-in with slight rotation
+- Download CV button: `ShinyButton` with animated rotating gradient border
+- Add a vertical progress indicator on the left that fills as you scroll through the resume sections
 
----
-
-## What Stays the Same
-
-- All existing tile components (FlipCards, ROI, Terminal, etc.) keep their logic
-- Dark "Cyber-Luxury" color palette preserved
-- FluidCursor and WebGL effects unchanged
-- MaturityLabel and ExpandableCard systems intact
-- Other pages (Home, Portfolio, Resume, About) only get the subtle page transition from Phase 8
+**New Components**:
+- `DrawingTimeline` — SVG self-drawing vertical connector for work experience
+- `ScrollProgressBar` — vertical section progress indicator
 
 ---
 
-## Technical Note: Remotion PDF
+### Phase 8: Experience Lab — Atmospheric Depth Upgrade
+**Scope**: `/experience-lab` page  
+**Effort**: High
 
-The uploaded Remotion Setup Guide is for programmatic video rendering. This is not applicable to the current UI overhaul but could be explored later for generating animated portfolio showcase videos.
+**Changes**:
+- Intro sequence: add R3F floating glass orbs (3-5 translucent spheres with refraction material) behind the text reveal
+- `BentoSection` headers: upgrade to `KineticText` with scroll-triggered word reveals
+- FlipCards: add a 3D perspective flip with GSAP (currently using CSS transforms) for smoother 60fps flips
+- `EcosystemGraph`: convert SVG node connections to animated stroke-dashoffset paths that draw on scroll
+- `ROICalculator`: add number morphing transitions (GSAP `snap` with eased counting)
+- `ClientProfiles` cards: glassmorphism with floating glass orb parallax behind each archetype
+- Section dividers: replace thin gradient lines with SVG morphing wave dividers (Anime.js path morphing)
+- Add atmospheric particle dust (tiny floating dots, 20-30 particles) to the background mesh
+
+**New Components**:
+- `GlassOrbs3D` — R3F translucent sphere scene
+- `MorphDivider` — SVG path-morphing section divider
+- `ParticleDust` — lightweight canvas particle overlay
+
+---
+
+### Phase 9: Global Polish — Header, Footer, Transitions, Performance
+**Scope**: Global layout components  
+**Effort**: Medium
+
+**Changes**:
+- **Header**: Add a scroll-reactive blur intensity (blur increases from 8px to 20px as you scroll), capsule nav pill transition uses `layoutId` with spring physics (already partially done)
+- **Footer**: GSAP-powered staggered reveal for all footer columns, the large "AAYUSH" hover text gets a gradient wipe on scroll into view
+- **Page Transitions**: Upgrade dual-curtain to a tri-phase system: curtain sweep + content blur-shift + subtle scale bounce (0.98 to 1.0)
+- **Loading Screen**: Add a morphing logo animation (SVG path morph from abstract shape to "A" letterform)
+- **BackToTop**: Add magnetic hover + liquid ripple on click
+- **Performance**: Implement `prefers-reduced-motion` media query checks in all GSAP/R3F components, add GPU tier detection for R3F scenes, lazy-load R3F canvas components
+
+**New Components**:
+- `ReducedMotionProvider` — context wrapper that disables complex animations when user prefers reduced motion
+- `GPUTierDetector` — detects GPU capability and downgrades R3F quality accordingly
+
+---
+
+## Responsive Strategy
+
+| Breakpoint | Adjustments |
+|---|---|
+| Desktop (1024px+) | Full animation suite, R3F scenes, parallax fields, mouse-tracking effects |
+| Tablet (768-1023px) | Disable R3F, reduce parallax layers to 4, simplify mouse-tracking to hover-only |
+| Mobile (< 768px) | Disable R3F + parallax, use CSS-only entrance animations, reduce particle counts by 70%, disable scroll-scrub marquee velocity |
+
+---
+
+## Performance Targets
+
+- Lighthouse Performance: 90+
+- First Contentful Paint: < 1.5s
+- Largest Contentful Paint: < 2.5s
+- Animation frame rate: 60fps (50fps minimum on mobile)
+- Total JS bundle increase per phase: < 15KB gzipped
+
+---
+
+## Recommended Execution Order
+
+1. **Phase 4** (About) — straightforward page, validates GSAP ScrollTrigger patterns for inner pages
+2. **Phase 5** (Portfolio) — introduces GSAP Flip, most user-facing impact
+3. **Phase 6** (Contact) — form micro-interactions, magnetic effects
+4. **Phase 7** (Resume) — editorial polish, SVG drawing animations
+5. **Phase 8** (Experience Lab) — heaviest lift, R3F + atmospheric effects
+6. **Phase 9** (Global) — final polish pass, performance optimization, reduced-motion support
+
+Each phase is independent and can be approved/implemented individually. Phases 4-7 can be done in any order. Phase 8 builds on R3F patterns. Phase 9 should be last as it's a polish pass.
+
+---
+
+## Technical Notes
+
+- All GSAP animations use `gsap.context()` for React cleanup
+- R3F components use `@react-three/fiber@^8.18` and `@react-three/drei@^9.122.0` (React 18 compatible)
+- Anime.js will be added as a new dependency only for SVG path morphing (lightweight, ~17KB)
+- No new heavy dependencies beyond what's listed — Lottie files loaded on-demand via dynamic import
+- GSAP Flip plugin requires `gsap@^3.13` (already installed)
 
