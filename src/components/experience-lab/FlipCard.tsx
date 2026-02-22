@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
 import { MaturityLabel } from './MaturityLabel';
+
+gsap.registerPlugin(ScrollTrigger);
 
 type MaturityStage = 'seedling' | 'budding' | 'evergreen';
 
@@ -15,10 +17,20 @@ interface FlipCardProps {
 
 export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
 
-  const handleFlip = () => setIsFlipped(!isFlipped);
+  const handleFlip = () => {
+    if (!innerRef.current) return;
+    const next = !isFlipped;
+    setIsFlipped(next);
+
+    gsap.to(innerRef.current, {
+      rotateY: next ? 180 : 0,
+      duration: 0.6,
+      ease: 'power2.inOut',
+    });
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -27,14 +39,40 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
     }
   };
 
+  // GSAP entrance
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 40, rotateX: 15 },
+        {
+          opacity: 1,
+          y: 0,
+          rotateX: 0,
+          duration: 0.7,
+          delay: index * 0.08,
+          ease: 'back.out(1.4)',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 85%',
+            toggleActions: 'play none none reverse',
+          },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [index]);
+
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: 'easeOut' }}
+    <div
+      ref={cardRef}
       className="col-span-1 md:col-span-2 lg:col-span-2 row-span-1 md:row-span-2
-                 perspective-1000 cursor-pointer min-h-[180px] md:min-h-[200px]"
+                 cursor-pointer min-h-[180px] md:min-h-[200px]"
+      style={{ perspective: '1000px', opacity: 0 }}
       onClick={handleFlip}
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -42,11 +80,10 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
       aria-label={`Flip card to reveal definition of ${term}`}
       aria-pressed={isFlipped}
     >
-      <motion.div
+      <div
+        ref={innerRef}
         className="relative w-full h-full"
         style={{ transformStyle: 'preserve-3d' }}
-        animate={{ rotateY: isFlipped ? 180 : 0 }}
-        transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
       >
         {/* Front */}
         <div
@@ -75,7 +112,7 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
             {definition}
           </p>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 }

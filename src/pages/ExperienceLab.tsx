@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { GradientMeshBackground } from '@/components/experience-lab/GradientMeshBackground';
@@ -17,6 +17,12 @@ import { EcosystemGraph } from '@/components/experience-lab/EcosystemGraph';
 import { ClientProfiles } from '@/components/experience-lab/ClientProfiles';
 import { SectionDots } from '@/components/experience-lab/SectionDots';
 import { ExpandableCard, ManifestoExpandedContent, ROIExpandedContent } from '@/components/experience-lab/ExpandableCard';
+import { ParticleDust } from '@/components/experience-lab/ParticleDust';
+
+// Lazy-load R3F glass orbs (heavy)
+const GlassOrbs3D = lazy(() =>
+  import('@/components/experience-lab/GlassOrbs3D').then(m => ({ default: m.GlassOrbs3D }))
+);
 
 type MaturityStage = 'seedling' | 'budding' | 'evergreen';
 
@@ -37,7 +43,6 @@ function CinematicCTA() {
 
   return (
     <section ref={ref} className="relative py-24 md:py-32 px-4 overflow-hidden">
-      {/* Localized gradient mesh */}
       <div className="absolute inset-0 pointer-events-none">
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] blur-[120px] opacity-20"
@@ -68,12 +73,8 @@ function CinematicCTA() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-6"
         >
-          <PremiumCTA href="/resume" variant="primary">
-            Download CV
-          </PremiumCTA>
-          <PremiumCTA href="/contact" variant="secondary">
-            Work With Me
-          </PremiumCTA>
+          <PremiumCTA href="/resume" variant="primary">Download CV</PremiumCTA>
+          <PremiumCTA href="/contact" variant="secondary">Work With Me</PremiumCTA>
         </motion.div>
       </div>
     </section>
@@ -83,8 +84,11 @@ function CinematicCTA() {
 export default function ExperienceLab() {
   const [showContent, setShowContent] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    // Only load R3F on desktop
+    setIsDesktop(window.innerWidth >= 1024);
     const introTimer = setTimeout(() => setIntroComplete(true), 5000);
     const contentTimer = setTimeout(() => setShowContent(true), 6000);
     return () => {
@@ -101,11 +105,22 @@ export default function ExperienceLab() {
       />
 
       <GradientMeshBackground />
+      <ParticleDust />
       <FluidCursor />
 
       <main id="main-content" className="relative min-h-screen">
         <AnimatePresence>
-          {!introComplete && <ExperienceLabIntro />}
+          {!introComplete && (
+            <div className="relative">
+              {/* R3F Glass Orbs behind intro — desktop only, lazy loaded */}
+              {isDesktop && (
+                <Suspense fallback={null}>
+                  <GlassOrbs3D />
+                </Suspense>
+              )}
+              <ExperienceLabIntro />
+            </div>
+          )}
         </AnimatePresence>
 
         <AnimatePresence>
@@ -115,16 +130,12 @@ export default function ExperienceLab() {
               animate={{ opacity: 1 }}
               transition={{ duration: 1, delay: 0.5 }}
             >
-              {/* Section Navigation Dots */}
               <SectionDots />
 
               <BentoGrid>
                 {/* Section 1: Strategic Framework */}
                 <BentoSection label="STRATEGIC FRAMEWORK" index={0} id="section-framework">
-                  <ExpandableCard
-                    title="Strategic Manifesto"
-                    expandedContent={<ManifestoExpandedContent />}
-                  >
+                  <ExpandableCard title="Strategic Manifesto" expandedContent={<ManifestoExpandedContent />}>
                     <ManifestoTile />
                   </ExpandableCard>
                   <VocabularyTerminal />
@@ -158,16 +169,12 @@ export default function ExperienceLab() {
                 {/* Section 5: Performance */}
                 <BentoSection label="PERFORMANCE" index={4} id="section-performance">
                   <StrategyTicker />
-                  <ExpandableCard
-                    title="ROI Methodology"
-                    expandedContent={<ROIExpandedContent />}
-                  >
+                  <ExpandableCard title="ROI Methodology" expandedContent={<ROIExpandedContent />}>
                     <ROICalculator />
                   </ExpandableCard>
                 </BentoSection>
               </BentoGrid>
 
-              {/* Cinematic CTA */}
               <CinematicCTA />
             </motion.div>
           )}

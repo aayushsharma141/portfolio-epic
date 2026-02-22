@@ -1,13 +1,15 @@
-import { useState, useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MaturityLabel } from './MaturityLabel';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function ROICalculator() {
   const [adSpend, setAdSpend] = useState(50000);
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const ref = useRef<HTMLDivElement>(null);
 
-  // Calculation based on DJFC case study
   const costPerLead = 150;
   const conversionRate = 0.15;
   const avgMemberLTV = 168000;
@@ -23,14 +25,39 @@ export function ROICalculator() {
     return `₹${value.toLocaleString('en-IN')}`;
   };
 
+  // GSAP entrance
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          delay: 0.2,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 80%',
+            toggleActions: 'play none none reverse',
+          },
+        }
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.8, delay: 0.4 }}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
                  exp-glass-card p-4 md:p-6 lg:p-8"
+      style={{ opacity: 0 }}
     >
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <h3 className="text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary">
@@ -68,37 +95,92 @@ export function ROICalculator() {
         </div>
       </div>
 
-      {/* Results Grid */}
+      {/* Results Grid with number morphing */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <ResultCard label="Leads Generated" value={leads.toString()} />
-        <ResultCard label="Projected Conversions" value={conversions.toString()} />
-        <ResultCard label="Total Revenue" value={formatCurrency(revenue)} />
-        <ResultCard label="ROI" value={`${roi.toFixed(0)}%`} highlight />
+        <MorphingResultCard label="Leads Generated" value={leads} />
+        <MorphingResultCard label="Projected Conversions" value={conversions} />
+        <MorphingResultCard label="Total Revenue" value={revenue} format="currency" />
+        <MorphingResultCard label="ROI" value={roi} format="percent" highlight />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function ResultCard({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
+function MorphingResultCard({
+  label,
+  value,
+  highlight = false,
+  format,
+}: {
+  label: string;
+  value: number;
+  highlight?: boolean;
+  format?: 'currency' | 'percent';
+}) {
+  const numRef = useRef<HTMLSpanElement>(null);
+  const prevValue = useRef(value);
+
+  useEffect(() => {
+    const el = numRef.current;
+    if (!el) return;
+
+    const obj = { val: prevValue.current };
+    gsap.to(obj, {
+      val: value,
+      duration: 0.6,
+      ease: 'power2.out',
+      snap: { val: 1 },
+      onUpdate: () => {
+        if (!el) return;
+        if (format === 'currency') {
+          const v = obj.val;
+          if (v >= 10000000) el.textContent = `₹${(v / 10000000).toFixed(1)}Cr`;
+          else if (v >= 100000) el.textContent = `₹${(v / 100000).toFixed(1)}L`;
+          else el.textContent = `₹${Math.round(v).toLocaleString('en-IN')}`;
+        } else if (format === 'percent') {
+          el.textContent = `${Math.round(obj.val)}%`;
+        } else {
+          el.textContent = String(Math.round(obj.val));
+        }
+      },
+    });
+    prevValue.current = value;
+  }, [value, format]);
+
+  const displayValue = () => {
+    if (format === 'currency') {
+      if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+      if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
+      return `₹${value.toLocaleString('en-IN')}`;
+    }
+    if (format === 'percent') return `${Math.round(value)}%`;
+    return String(value);
+  };
+
   return (
     <motion.div
       className={`rounded-xl p-3 md:p-4 text-center ${
-        highlight 
-          ? 'bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric' 
+        highlight
+          ? 'bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric'
           : 'bg-white/5 border border-white/10'
       }`}
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.2 }}
     >
-      <span className={`block text-[10px] md:text-xs uppercase tracking-wider mb-1 ${
-        highlight ? 'text-exp-purple-lavender' : 'text-exp-text-secondary'
-      }`}>
+      <span
+        className={`block text-[10px] md:text-xs uppercase tracking-wider mb-1 ${
+          highlight ? 'text-exp-purple-lavender' : 'text-exp-text-secondary'
+        }`}
+      >
         {label}
       </span>
-      <span className={`block text-lg md:text-xl lg:text-2xl font-bold ${
-        highlight ? 'text-white' : 'text-exp-cyan'
-      }`}>
-        {value}
+      <span
+        ref={numRef}
+        className={`block text-lg md:text-xl lg:text-2xl font-bold tabular-nums ${
+          highlight ? 'text-white' : 'text-exp-cyan'
+        }`}
+      >
+        {displayValue()}
       </span>
     </motion.div>
   );
