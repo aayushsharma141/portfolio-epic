@@ -18,6 +18,8 @@ import { ClientProfiles } from '@/components/experience-lab/ClientProfiles';
 import { SectionDots } from '@/components/experience-lab/SectionDots';
 import { ExpandableCard, ManifestoExpandedContent, ROIExpandedContent } from '@/components/experience-lab/ExpandableCard';
 import { ParticleDust } from '@/components/experience-lab/ParticleDust';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
+import { useGPUTier } from '@/hooks/useGPUTier';
 
 // Lazy-load R3F glass orbs (heavy)
 const GlassOrbs3D = lazy(() =>
@@ -85,17 +87,30 @@ export default function ExperienceLab() {
   const [showContent, setShowContent] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const gpuTier = useGPUTier();
+
+  // Determine what heavy effects to enable based on GPU tier + reduced motion
+  const enableR3F = isDesktop && gpuTier !== 'low' && !prefersReducedMotion;
+  const enableParticles = gpuTier !== 'low' && !prefersReducedMotion;
 
   useEffect(() => {
-    // Only load R3F on desktop
     setIsDesktop(window.innerWidth >= 1024);
+
+    // Skip intro animations if reduced motion preferred
+    if (prefersReducedMotion) {
+      setIntroComplete(true);
+      setShowContent(true);
+      return;
+    }
+
     const introTimer = setTimeout(() => setIntroComplete(true), 5000);
     const contentTimer = setTimeout(() => setShowContent(true), 6000);
     return () => {
       clearTimeout(introTimer);
       clearTimeout(contentTimer);
     };
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <>
@@ -105,15 +120,15 @@ export default function ExperienceLab() {
       />
 
       <GradientMeshBackground />
-      <ParticleDust />
-      <FluidCursor />
+      {enableParticles && <ParticleDust />}
+      {!prefersReducedMotion && <FluidCursor />}
 
       <main id="main-content" className="relative min-h-screen">
         <AnimatePresence>
           {!introComplete && (
             <div className="relative">
-              {/* R3F Glass Orbs behind intro — desktop only, lazy loaded */}
-              {isDesktop && (
+              {/* R3F Glass Orbs — desktop only, high/medium GPU, respects reduced motion */}
+              {enableR3F && (
                 <Suspense fallback={null}>
                   <GlassOrbs3D />
                 </Suspense>

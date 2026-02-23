@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 export function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const toggleVisibility = () => {
@@ -15,9 +17,9 @@ export function BackToTop() {
     return () => window.removeEventListener('scroll', toggleVisibility);
   }, []);
 
-  // Magnetic hover: button follows cursor within a radius
+  // Magnetic hover: button follows cursor within a radius (disabled for reduced motion)
   const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!buttonRef.current) return;
+    if (!buttonRef.current || prefersReducedMotion) return;
     const rect = buttonRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;

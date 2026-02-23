@@ -2,6 +2,7 @@ import { Suspense, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { MeshTransmissionMaterial, Float } from '@react-three/drei';
 import * as THREE from 'three';
+import { useGPUTier } from '@/hooks/useGPUTier';
 
 function GlassOrb({ position, scale }: { position: [number, number, number]; scale: number }) {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -35,18 +36,24 @@ function GlassOrb({ position, scale }: { position: [number, number, number]; sca
   );
 }
 
-function Scene() {
+function Scene({ orbCount = 5 }: { orbCount?: number }) {
+  const orbs: { position: [number, number, number]; scale: number }[] = [
+    { position: [-2.5, 1, -1], scale: 0.7 },
+    { position: [2, -0.5, -2], scale: 0.5 },
+    { position: [0, 1.5, -1.5], scale: 0.4 },
+    { position: [-1, -1.5, -0.5], scale: 0.35 },
+    { position: [3, 1, -3], scale: 0.6 },
+  ];
+
   return (
     <>
       <ambientLight intensity={0.4} />
       <pointLight position={[5, 5, 5]} intensity={0.8} color="#c084fc" />
       <pointLight position={[-5, -3, 3]} intensity={0.4} color="#22d3ee" />
 
-      <GlassOrb position={[-2.5, 1, -1]} scale={0.7} />
-      <GlassOrb position={[2, -0.5, -2]} scale={0.5} />
-      <GlassOrb position={[0, 1.5, -1.5]} scale={0.4} />
-      <GlassOrb position={[-1, -1.5, -0.5]} scale={0.35} />
-      <GlassOrb position={[3, 1, -3]} scale={0.6} />
+      {orbs.slice(0, orbCount).map((orb, i) => (
+        <GlassOrb key={i} position={orb.position} scale={orb.scale} />
+      ))}
     </>
   );
 }
@@ -56,16 +63,22 @@ function Scene() {
  * Renders behind the Experience Lab intro text.
  */
 export function GlassOrbs3D() {
+  const gpuTier = useGPUTier();
+
+  // Scale complexity: high GPU = 5 orbs full DPR, medium = 3 orbs lower DPR
+  const orbCount = gpuTier === 'high' ? 5 : 3;
+  const dpr: [number, number] = gpuTier === 'high' ? [1, 1.5] : [1, 1];
+
   return (
     <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
       <Suspense fallback={null}>
         <Canvas
-          dpr={[1, 1.5]}
+          dpr={dpr}
           camera={{ position: [0, 0, 5], fov: 45 }}
-          gl={{ antialias: true, alpha: true }}
+          gl={{ antialias: gpuTier === 'high', alpha: true }}
           style={{ background: 'transparent' }}
         >
-          <Scene />
+          <Scene orbCount={orbCount} />
         </Canvas>
       </Suspense>
     </div>

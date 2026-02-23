@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { personalInfo } from '@/data/portfolio';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface LoadingScreenProps {
   onComplete?: () => void;
@@ -11,8 +12,12 @@ interface LoadingScreenProps {
  * before the exit curtain wipes.
  */
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
-  const name = personalInfo.name.split(' ')[0]; // "Aayush"
+  const prefersReducedMotion = useReducedMotion();
+  const name = personalInfo.name.split(' ')[0];
   const letters = name.split('');
+
+  // Reduced motion: show static name instantly
+  const reducedDuration = prefersReducedMotion ? 0 : undefined;
 
   const containerVariants = {
     hidden: { opacity: 0 },
