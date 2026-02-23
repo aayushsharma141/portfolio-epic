@@ -195,7 +195,8 @@ export default function ExperienceLab() {
               <CinematicCTA />
             </motion.div>
           )}
-        </AnimatePresence>
+          </AnimatePresence>
+        </div>
       </main>
     </>
   );
