@@ -5,6 +5,11 @@ interface LoadingScreenProps {
   onComplete?: () => void;
 }
 
+/**
+ * Morphing logo loader: letter-reveal with 3D rotateX,
+ * followed by an SVG morphing dot that expands into a circle
+ * before the exit curtain wipes.
+ */
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const name = personalInfo.name.split(' ')[0]; // "Aayush"
   const letters = name.split('');
@@ -29,13 +34,13 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   };
 
   const letterVariants = {
-    hidden: { 
-      opacity: 0, 
+    hidden: {
+      opacity: 0,
       y: 50,
       rotateX: -90,
     },
-    visible: { 
-      opacity: 1, 
+    visible: {
+      opacity: 1,
       y: 0,
       rotateX: 0,
       transition: {
@@ -79,6 +84,20 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
         delay: 1.8,
         duration: 1,
         ease: 'easeOut' as const,
+      },
+    },
+  };
+
+  // Morphing dot: starts as a small circle, pulses, then expands
+  const morphDotVariants = {
+    hidden: { scale: 0, opacity: 0 },
+    visible: {
+      scale: [0, 1, 1.2, 1],
+      opacity: [0, 1, 1, 0.8],
+      transition: {
+        delay: 1.0,
+        duration: 0.8,
+        ease: [0.16, 1, 0.3, 1] as const,
       },
     },
   };
@@ -136,11 +155,37 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
               {letter}
             </motion.span>
           ))}
+          {/* Morphing dot — starts as period, pulses with a glow ring */}
           <motion.span
+            className="relative text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-heading text-primary inline-block"
             variants={letterVariants}
-            className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-bold font-heading text-primary inline-block"
           >
             .
+            {/* SVG morphing ring around the dot */}
+            <motion.svg
+              className="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)]"
+              viewBox="0 0 60 60"
+              variants={morphDotVariants}
+            >
+              <motion.circle
+                cx="30"
+                cy="30"
+                r="25"
+                fill="none"
+                stroke="hsl(var(--primary))"
+                strokeWidth="1.5"
+                strokeDasharray="157"
+                animate={{
+                  strokeDashoffset: [157, 0],
+                  opacity: [0, 0.6, 0],
+                }}
+                transition={{
+                  delay: 1.2,
+                  duration: 1.5,
+                  ease: 'easeInOut',
+                }}
+              />
+            </motion.svg>
           </motion.span>
         </div>
 
@@ -159,14 +204,14 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
         Building with purpose
       </motion.p>
 
-      {/* Loading indicator */}
+      {/* Loading indicator — morphing dots */}
       <motion.div
         className="relative z-10 mt-12 flex items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2, duration: 0.5 }}
       >
-        <div className="flex gap-1">
+        <div className="flex gap-1.5">
           {[0, 1, 2].map((i) => (
             <motion.div
               key={i}
@@ -174,6 +219,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
               animate={{
                 scale: [1, 1.5, 1],
                 opacity: [0.5, 1, 0.5],
+                borderRadius: ['50%', '30%', '50%'],
               }}
               transition={{
                 duration: 1,

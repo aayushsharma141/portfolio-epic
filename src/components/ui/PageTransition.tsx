@@ -6,13 +6,16 @@ interface PageTransitionProps {
 }
 
 /**
- * Cinematic page transition with dual-curtain reveal effect.
- * Primary curtain uses brand gradient, secondary uses background color.
+ * Tri-phase cinematic page transition:
+ * Phase 1: Primary curtain — gradient sweep (scaleY)
+ * Phase 2: Secondary curtain — background color (scaleY, slight delay)
+ * Phase 3: Tertiary accent line — thin gradient bar wipe
+ * Content enters with blur-shift + slide.
  */
 export function PageTransition({ children }: PageTransitionProps) {
   return (
     <>
-      {/* Page content with fade + slide */}
+      {/* Page content with fade + slide + blur */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -29,7 +32,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         </motion.div>
       </motion.div>
 
-      {/* Primary curtain — gradient sweep */}
+      {/* Phase 1: Primary curtain — gradient sweep */}
       <motion.div
         initial={{ scaleY: 1 }}
         animate={{ scaleY: 0 }}
@@ -47,7 +50,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         />
       </motion.div>
 
-      {/* Secondary curtain — background color */}
+      {/* Phase 2: Secondary curtain — background */}
       <motion.div
         initial={{ scaleY: 1 }}
         animate={{ scaleY: 0 }}
@@ -56,6 +59,24 @@ export function PageTransition({ children }: PageTransitionProps) {
         style={{ originY: 0 }}
         className="fixed inset-0 z-[49] bg-background pointer-events-none"
       />
+
+      {/* Phase 3: Tertiary accent bar — thin gradient wipe */}
+      <motion.div
+        initial={{ scaleX: 1 }}
+        animate={{ scaleX: 0 }}
+        exit={{ scaleX: 1 }}
+        transition={{ duration: 0.4, delay: 0.15, ease: [0.76, 0, 0.24, 1] }}
+        style={{ originX: 1 }}
+        className="fixed top-0 left-0 right-0 h-1 z-[51] pointer-events-none"
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(90deg, hsl(var(--brand-sky)), hsl(var(--exp-purple-electric)), hsl(var(--brand-sky)))',
+          }}
+        />
+      </motion.div>
     </>
   );
 }

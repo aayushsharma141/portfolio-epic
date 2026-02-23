@@ -3,6 +3,9 @@ import { personalInfo } from '@/data/portfolio';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { TextHoverEffect, FooterBackgroundGradient } from '@/components/ui/hover-footer';
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const socialIcons = {
   github: Github,
@@ -30,9 +33,59 @@ const helpfulLinks = [
  */
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
+
+  // GSAP stagger entrance for footer columns
+  useEffect(() => {
+    if (!footerRef.current) return;
+    const ctx = gsap.context(() => {
+      // Stagger footer columns
+      gsap.from('.footer-col', {
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.12,
+        ease: 'back.out(1.4)',
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: 'top 85%',
+          once: true,
+        },
+      });
+
+      // Stagger social icons
+      gsap.from('.footer-social-icon', {
+        scale: 0,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: 'back.out(2)',
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: 'top 70%',
+          once: true,
+        },
+      });
+
+      // Bottom bar slide up
+      gsap.from('.footer-bottom', {
+        y: 20,
+        opacity: 0,
+        duration: 0.6,
+        delay: 0.3,
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: 'top 70%',
+          once: true,
+        },
+      });
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <footer className="relative border-t border-border/50 bg-card/30 backdrop-blur-sm overflow-hidden">
+    <footer ref={footerRef} className="relative border-t border-border/50 bg-card/30 backdrop-blur-sm overflow-hidden">
       {/* Background gradient effects */}
       <FooterBackgroundGradient />
 
@@ -40,7 +93,7 @@ export function Footer() {
         {/* Main footer content */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
           {/* Brand */}
-          <div className="space-y-4">
+          <div className="footer-col space-y-4">
             <Link to="/" className="inline-flex items-center gap-2">
               <span className="text-primary text-2xl">♥</span>
               <span className="text-2xl font-bold tracking-tight">
@@ -54,7 +107,7 @@ export function Footer() {
           </div>
 
           {/* Navigation */}
-          <div className="space-y-4">
+          <div className="footer-col space-y-4">
             <h4 className="font-semibold text-foreground">About Us</h4>
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
@@ -73,7 +126,7 @@ export function Footer() {
           </div>
 
           {/* Helpful Links */}
-          <div className="space-y-4">
+          <div className="footer-col space-y-4">
             <h4 className="font-semibold text-foreground">Helpful Links</h4>
             <nav className="flex flex-col gap-2">
               {helpfulLinks.map((link) => (
@@ -95,7 +148,7 @@ export function Footer() {
           </div>
 
           {/* Contact */}
-          <div className="space-y-4">
+          <div className="footer-col space-y-4">
             <h4 className="font-semibold text-foreground">Contact Us</h4>
             <div className="space-y-3 text-sm">
               <a 
@@ -124,7 +177,7 @@ export function Footer() {
         <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent mb-8" />
 
         {/* Bottom bar */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="footer-bottom flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Social Links */}
           <div className="flex gap-3">
             {Object.entries(personalInfo.socialLinks).map(([platform, url]) => {
@@ -139,7 +192,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
-                  className="p-2.5 rounded-lg bg-card/50 border border-border/50 hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-all duration-300"
+                  className="footer-social-icon p-2.5 rounded-lg bg-card/50 border border-border/50 hover:bg-primary/10 hover:border-primary/30 hover:text-primary transition-all duration-300"
                   aria-label={platform}
                 >
                   <Icon className="size-4" />

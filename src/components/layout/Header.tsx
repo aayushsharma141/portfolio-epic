@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
@@ -31,14 +31,32 @@ export function Header() {
 
   const isHomepage = location.pathname === '/';
 
-  // Handle scroll state
+  const [scrollY, setScrollY] = useState(0);
+
+  // Handle scroll state with position tracking for reactive blur
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      const y = window.scrollY;
+      setScrollY(y);
+      setIsScrolled(y > 50);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Scroll-reactive blur intensity: ramps from 8px to 20px over first 300px
+  const blurAmount = useMemo(() => {
+    if (scrollY <= 50) return 0;
+    const t = Math.min((scrollY - 50) / 250, 1);
+    return 8 + t * 12;
+  }, [scrollY]);
+
+  // Scroll-reactive background opacity
+  const bgOpacity = useMemo(() => {
+    if (scrollY <= 50) return 0;
+    const t = Math.min((scrollY - 50) / 200, 1);
+    return 0.4 + t * 0.4;
+  }, [scrollY]);
 
   // Track active section on homepage
   useEffect(() => {
@@ -93,11 +111,20 @@ export function Header() {
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
+        'fixed top-0 left-0 right-0 z-50 transition-colors duration-500',
         isTransparent
           ? 'bg-transparent'
-          : 'bg-background/60 backdrop-blur-xl border-b border-border/30'
+          : 'border-b border-border/30'
       )}
+      style={
+        !isTransparent
+          ? {
+              backgroundColor: `hsl(var(--background) / ${bgOpacity})`,
+              backdropFilter: `blur(${blurAmount}px) saturate(1.4)`,
+              WebkitBackdropFilter: `blur(${blurAmount}px) saturate(1.4)`,
+            }
+          : undefined
+      }
     >
       <div className="container-custom">
         <motion.div 
