@@ -124,10 +124,10 @@ export default function ExperienceLab() {
       {!prefersReducedMotion && <FluidCursor />}
 
       <main id="main-content" className="relative min-h-screen">
+        {/* Intro overlay — fixed positioning, no layout impact */}
         <AnimatePresence>
           {!introComplete && (
-            <div className="relative">
-              {/* R3F Glass Orbs — desktop only, high/medium GPU, respects reduced motion */}
+            <div className="relative" style={{ position: 'contents' as any }}>
               {enableR3F && (
                 <Suspense fallback={null}>
                   <GlassOrbs3D />
@@ -138,13 +138,15 @@ export default function ExperienceLab() {
           )}
         </AnimatePresence>
 
-        <AnimatePresence>
-          {showContent && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.5 }}
-            >
+        {/* Reserve viewport height so main never collapses during intro→content transition */}
+        <div className={showContent ? undefined : 'min-h-screen'}>
+          <AnimatePresence>
+            {showContent && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 1, delay: 0.5 }}
+              >
               <SectionDots />
 
               <BentoGrid>
