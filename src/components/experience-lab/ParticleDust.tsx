@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react';
+import { useGPUTier } from '@/hooks/useGPUTier';
 
 /**
  * Lightweight canvas particle dust overlay.
@@ -6,6 +7,7 @@ import { useRef, useEffect } from 'react';
  */
 export function ParticleDust() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const gpuTier = useGPUTier();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -27,8 +29,8 @@ export function ParticleDust() {
     resize();
     window.addEventListener('resize', resize);
 
-    // Create particles
-    const count = 25;
+    // Scale particle count by GPU tier
+    const count = gpuTier === 'high' ? 25 : 12;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
@@ -66,7 +68,7 @@ export function ParticleDust() {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [gpuTier]);
 
   return (
     <canvas

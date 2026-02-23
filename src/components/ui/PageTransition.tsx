@@ -1,18 +1,30 @@
 import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface PageTransitionProps {
   children: ReactNode;
 }
 
 /**
- * Tri-phase cinematic page transition:
- * Phase 1: Primary curtain — gradient sweep (scaleY)
- * Phase 2: Secondary curtain — background color (scaleY, slight delay)
- * Phase 3: Tertiary accent line — thin gradient bar wipe
- * Content enters with blur-shift + slide.
+ * Tri-phase cinematic page transition.
+ * Falls back to a simple fade when reduced motion is preferred.
  */
 export function PageTransition({ children }: PageTransitionProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (prefersReducedMotion) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2 }}
+      >
+        {children}
+      </motion.div>
+    );
+  }
   return (
     <>
       {/* Page content with fade + slide + blur */}
