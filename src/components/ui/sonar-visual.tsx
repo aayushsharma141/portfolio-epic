@@ -1,13 +1,40 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useRef, useState, useCallback } from "react";
 
 interface SonarVisualProps {
   className?: string;
 }
 
 export function SonarVisual({ className }: SonarVisualProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setMousePos({ x, y });
+  }, []);
+
   return (
-    <div className={cn("relative w-full h-full flex items-center justify-center", className)}>
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      className={cn("relative w-full h-full flex items-center justify-center", className)}
+    >
+      {/* Mouse-follow glow */}
+      <div
+        className="absolute inset-0 pointer-events-none z-0 transition-opacity duration-500"
+        style={{
+          opacity: isHovered ? 1 : 0,
+          background: `radial-gradient(circle 220px at ${mousePos.x}% ${mousePos.y}%, hsl(var(--brand-sky) / 0.18) 0%, hsl(var(--brand-sky) / 0.06) 40%, transparent 70%)`,
+        }}
+      />
       {/* Outer rotating dashed ring */}
       <motion.div
         animate={{ rotate: 360 }}
