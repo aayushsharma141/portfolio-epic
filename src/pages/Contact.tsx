@@ -32,76 +32,56 @@ export default function Contact() {
       // Availability banner pulse gradient
       gsap.to('.availability-banner', {
         backgroundPosition: '200% center',
-        duration: 4,
-        repeat: -1,
-        ease: 'none',
+        duration: 4, repeat: -1, ease: 'none',
       });
 
-      // Contact info cards stagger
-      gsap.fromTo(
-        '.contact-info-card',
-        { y: 30, opacity: 0 },
+      // ── Parallax: hero text drifts up on scroll ──
+      gsap.to('.contact-hero-text', {
+        y: -40,
+        scrollTrigger: { trigger: '.contact-hero-text', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+
+      // ── Counter-motion: form slides up, info slides down ──
+      gsap.fromTo('.contact-form-section',
+        { x: -30, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.contact-form-section', start: 'top 80%' } }
+      );
+      gsap.to('.contact-form-section', {
+        y: -20,
+        scrollTrigger: { trigger: '.contact-form-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+
+      // Contact info cards stagger with scale-on-scroll
+      gsap.fromTo('.contact-info-card',
+        { y: 40, opacity: 0, scale: 0.9 },
         {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.15,
-          ease: 'back.out(1.4)',
-          scrollTrigger: {
-            trigger: '.contact-info-section',
-            start: 'top 80%',
-          },
+          y: 0, opacity: 1, scale: 1,
+          duration: 0.7, stagger: 0.15, ease: 'back.out(1.4)',
+          scrollTrigger: { trigger: '.contact-info-section', start: 'top 80%' },
         }
       );
+      gsap.to('.contact-info-section', {
+        y: 15,
+        scrollTrigger: { trigger: '.contact-info-section', start: 'top bottom', end: 'bottom top', scrub: 1.2 },
+      });
 
       // Social icons stagger with spring
-      gsap.fromTo(
-        '.social-icon',
-        { scale: 0, opacity: 0, rotation: -15 },
+      gsap.fromTo('.social-icon',
+        { scale: 0, opacity: 0, rotation: -20 },
         {
-          scale: 1,
-          opacity: 1,
-          rotation: 0,
-          duration: 0.5,
-          stagger: 0.1,
-          ease: 'back.out(3)',
-          scrollTrigger: {
-            trigger: '.social-section',
-            start: 'top 85%',
-          },
+          scale: 1, opacity: 1, rotation: 0,
+          duration: 0.5, stagger: { each: 0.08, from: 'center' }, ease: 'back.out(3)',
+          scrollTrigger: { trigger: '.social-section', start: 'top 85%' },
         }
       );
 
-      // Quick Response card
-      gsap.fromTo(
-        '.quick-response-card',
-        { y: 40, opacity: 0, scale: 0.95 },
+      // Quick Response card — scale-on-scroll
+      gsap.fromTo('.quick-response-card',
+        { y: 50, opacity: 0, scale: 0.88 },
         {
-          y: 0,
-          opacity: 1,
-          scale: 1,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.quick-response-card',
-            start: 'top 85%',
-          },
-        }
-      );
-
-      // Form section
-      gsap.fromTo(
-        '.contact-form-section',
-        { x: -30, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '.contact-form-section',
-            start: 'top 80%',
-          },
+          y: 0, opacity: 1, scale: 1,
+          duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: '.quick-response-card', start: 'top 85%' },
         }
       );
     }, pageRef);
@@ -126,7 +106,7 @@ export default function Contact() {
       <div ref={pageRef} className="min-h-screen">
         {/* Hero Section */}
         <section className="py-24 md:py-32 px-6 lg:px-8 border-b border-border">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
+          <div className="contact-hero-text max-w-4xl mx-auto text-center space-y-6">
             <KineticText
               text="Get in Touch"
               as="h1"
