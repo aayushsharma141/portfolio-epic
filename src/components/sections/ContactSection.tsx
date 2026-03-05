@@ -29,7 +29,17 @@ export function ContactSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Info cards stagger from left
+      // ── Parallax: orbs drift with scroll ──
+      gsap.to('.contact-orb-1', {
+        y: -130, x: 50, scale: 1.5,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.contact-orb-2', {
+        y: 100, x: -40, scale: 0.6,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
+      });
+
+      // ── Counter-motion: info slides in from left, form from right ──
       if (infoRef.current) {
         const cards = infoRef.current.querySelectorAll('.contact-item');
         gsap.set(cards, { opacity: 0, x: -40 });
@@ -37,23 +47,26 @@ export function ContactSection() {
           opacity: 1, x: 0,
           duration: 0.6, ease: 'power3.out',
           stagger: 0.12,
-          scrollTrigger: {
-            trigger: infoRef.current,
-            start: 'top 85%',
-          },
+          scrollTrigger: { trigger: infoRef.current, start: 'top 85%' },
+        });
+        // Subtle upward drift
+        gsap.to(infoRef.current, {
+          y: -25,
+          scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
         });
       }
 
-      // Form reveal from right
       if (formRef.current) {
         gsap.set(formRef.current, { opacity: 0, x: 60, rotateY: 5 });
         gsap.to(formRef.current, {
           opacity: 1, x: 0, rotateY: 0,
           duration: 0.9, ease: 'power3.out',
-          scrollTrigger: {
-            trigger: formRef.current,
-            start: 'top 85%',
-          },
+          scrollTrigger: { trigger: formRef.current, start: 'top 85%' },
+        });
+        // Subtle downward drift (counter-motion)
+        gsap.to(formRef.current, {
+          y: 15,
+          scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
         });
       }
     }, sectionRef);
@@ -87,16 +100,8 @@ export function ContactSection() {
       
       {/* Animated orbs */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <motion.div
-          animate={{ scale: [1, 1.3, 1], opacity: [0.15, 0.25, 0.15], x: [0, 30, 0] }}
-          transition={{ duration: 10, repeat: Infinity }}
-          className="absolute -top-40 -right-40 w-[500px] h-[500px] bg-brand-sky/20 rounded-full blur-[120px]"
-        />
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], opacity: [0.1, 0.2, 0.1], x: [0, -20, 0] }}
-          transition={{ duration: 12, repeat: Infinity, delay: 2 }}
-          className="absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-brand-sky/15 rounded-full blur-[100px]"
-        />
+        <div className="contact-orb-1 absolute -top-40 -right-40 w-[500px] h-[500px] bg-brand-sky/20 rounded-full blur-[120px]" />
+        <div className="contact-orb-2 absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-brand-sky/15 rounded-full blur-[100px]" />
       </div>
 
       <div className="absolute inset-0 noise-overlay opacity-30 pointer-events-none" />

@@ -40,20 +40,22 @@ export function ClientMarquee() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // ── Counter-motion: rows slide in from opposite sides ──
       [row1Ref.current, row2Ref.current].forEach((el, i) => {
         if (!el) return;
         gsap.fromTo(el,
-          { opacity: 0, x: i === 0 ? -60 : 60 },
+          { opacity: 0, x: i === 0 ? -80 : 80, scale: 0.95 },
           {
-            opacity: 1, x: 0,
-            duration: 0.8, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-            },
+            opacity: 1, x: 0, scale: 1,
+            duration: 0.9, ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
           }
         );
+        // ── Parallax: rows drift in opposite directions ──
+        gsap.to(el, {
+          x: i === 0 ? -30 : 30,
+          scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+        });
       });
     }, sectionRef);
     return () => ctx.revert();
