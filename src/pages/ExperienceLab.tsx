@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { GradientMeshBackground } from '@/components/experience-lab/GradientMeshBackground';
 import { FluidCursor } from '@/components/experience-lab/FluidCursor';
 import { ExperienceLabIntro } from '@/components/experience-lab/ExperienceLabIntro';
+import { CoverHero } from '@/components/experience-lab/CoverHero';
+import { ScrollProgress } from '@/components/experience-lab/ScrollProgress';
 import { BentoGrid, BentoSection } from '@/components/experience-lab/BentoGrid';
 import { ManifestoTile } from '@/components/experience-lab/ManifestoTile';
 import { FlipCard } from '@/components/experience-lab/FlipCard';
@@ -16,15 +18,11 @@ import { PremiumCTA } from '@/components/experience-lab/PremiumCTA';
 import { EcosystemGraph } from '@/components/experience-lab/EcosystemGraph';
 import { ClientProfiles } from '@/components/experience-lab/ClientProfiles';
 import { SectionDots } from '@/components/experience-lab/SectionDots';
+import { PerformanceMeters } from '@/components/experience-lab/PerformanceMeters';
 import { ExpandableCard, ManifestoExpandedContent, ROIExpandedContent } from '@/components/experience-lab/ExpandableCard';
 import { ParticleDust } from '@/components/experience-lab/ParticleDust';
 import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 import { useGPUTier } from '@/hooks/useGPUTier';
-
-// Lazy-load R3F glass orbs (heavy)
-const GlassOrbs3D = lazy(() =>
-  import('@/components/experience-lab/GlassOrbs3D').then(m => ({ default: m.GlassOrbs3D }))
-);
 
 type MaturityStage = 'seedling' | 'budding' | 'evergreen';
 
@@ -41,42 +39,64 @@ const flipCardData: { term: string; definition: string; maturity: MaturityStage 
 
 function CinematicCTA() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section ref={ref} className="relative py-24 md:py-32 px-4 overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] blur-[120px] opacity-20"
-          style={{ background: 'radial-gradient(circle, hsl(262 83% 58% / 0.6), hsl(189 94% 43% / 0.2), transparent)' }}
-        />
-      </div>
+    <section ref={ref} className="relative py-20 md:py-32 px-6 md:px-16 lg:px-20 border-t border-[hsl(var(--exp-border))]">
+      <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-20 items-end">
+        <div>
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="font-exp-serif text-[clamp(36px,4vw,60px)] font-light leading-[1.1] text-exp-text-primary mb-8"
+          >
+            Ready to Build<br />
+            <em className="text-exp-accent italic">Something Remarkable?</em>
+          </motion.h2>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="flex flex-wrap gap-4"
+          >
+            <PremiumCTA href="/resume" variant="primary">Download CV</PremiumCTA>
+            <PremiumCTA href="/contact" variant="secondary">Work With Me</PremiumCTA>
+          </motion.div>
 
-      <div className="relative z-10 max-w-3xl mx-auto text-center">
-        <motion.h2
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="font-serif italic text-3xl sm:text-4xl md:text-5xl text-exp-text-primary leading-tight"
-        >
-          Ready to Architect Your Digital Empire?
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-          className="mt-6 text-lg text-exp-text-secondary"
-        >
-          From strategy to execution — let's build something extraordinary.
-        </motion.p>
+          {/* Tech footer */}
+          <div className="mt-10 pt-8 border-t border-[hsl(var(--exp-border))]">
+            <p className="font-exp-mono text-[9px] tracking-[0.15em] uppercase text-[hsl(var(--exp-dim))] leading-relaxed">
+              This lab covers: Strategic Restructuring · Hyperlocal Ecosystems · AI-Native Execution · 
+              Multi-Touch Attribution · Economics of Exclusion · Concierge Protocols · 
+              Blue Ocean Strategy · Dark Social · LTV Optimization · Community Flywheels
+            </p>
+          </div>
+        </div>
+
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-6"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="text-right"
         >
-          <PremiumCTA href="/resume" variant="primary">Download CV</PremiumCTA>
-          <PremiumCTA href="/contact" variant="secondary">Work With Me</PremiumCTA>
+          <div className="font-exp-serif text-2xl font-light text-exp-text-primary mb-2">
+            Experience <span className="text-exp-accent">Lab</span>
+          </div>
+          <div className="font-exp-mono text-[9px] tracking-[0.15em] uppercase text-exp-text-secondary">
+            Strategic Intelligence Platform
+          </div>
+          <div className="font-exp-serif text-sm text-[hsl(var(--exp-dim))] mt-2">
+            Prepared March 2026
+          </div>
+          <div className="w-48 h-px ml-auto mt-6"
+            style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--exp-accent)))' }}
+          />
+          <div className="font-exp-serif text-sm text-[hsl(var(--exp-dim))] italic mt-4">
+            "Every business tells a story.<br />We write it with strategy."
+          </div>
         </motion.div>
       </div>
     </section>
@@ -90,14 +110,11 @@ export default function ExperienceLab() {
   const prefersReducedMotion = useReducedMotion();
   const gpuTier = useGPUTier();
 
-  // Determine what heavy effects to enable based on GPU tier + reduced motion
-  const enableR3F = isDesktop && gpuTier !== 'low' && !prefersReducedMotion;
   const enableParticles = gpuTier !== 'low' && !prefersReducedMotion;
 
   useEffect(() => {
     setIsDesktop(window.innerWidth >= 1024);
 
-    // Skip intro animations if reduced motion preferred
     if (prefersReducedMotion) {
       setIntroComplete(true);
       setShowContent(true);
@@ -124,21 +141,15 @@ export default function ExperienceLab() {
       {!prefersReducedMotion && <FluidCursor />}
 
       <main id="main-content" className="relative min-h-screen">
-        {/* Intro overlay — fixed positioning, no layout impact */}
+        {/* Scroll progress bar */}
+        <ScrollProgress />
+
+        {/* Intro overlay */}
         <AnimatePresence>
-          {!introComplete && (
-            <div className="relative" style={{ position: 'contents' as any }}>
-              {enableR3F && (
-                <Suspense fallback={null}>
-                  <GlassOrbs3D />
-                </Suspense>
-              )}
-              <ExperienceLabIntro />
-            </div>
-          )}
+          {!introComplete && <ExperienceLabIntro />}
         </AnimatePresence>
 
-        {/* Reserve viewport height so main never collapses during intro→content transition */}
+        {/* Reserve viewport height during intro */}
         <div className={showContent ? undefined : 'min-h-screen'}>
           <AnimatePresence>
             {showContent && (
@@ -147,54 +158,60 @@ export default function ExperienceLab() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 1, delay: 0.5 }}
               >
-              <SectionDots />
+                <SectionDots />
 
-              <BentoGrid>
-                {/* Section 1: Strategic Framework */}
-                <BentoSection label="STRATEGIC FRAMEWORK" index={0} id="section-framework">
-                  <ExpandableCard title="Strategic Manifesto" expandedContent={<ManifestoExpandedContent />}>
-                    <ManifestoTile />
-                  </ExpandableCard>
-                  <VocabularyTerminal />
-                </BentoSection>
+                {/* Cover Hero - Split layout like the HTML */}
+                <div id="section-cover">
+                  <CoverHero />
+                </div>
 
-                {/* Section 2: Vocabulary */}
-                <BentoSection label="VOCABULARY" index={1} id="section-vocabulary">
-                  {flipCardData.map((card, index) => (
-                    <FlipCard
-                      key={card.term}
-                      term={card.term}
-                      definition={card.definition}
-                      index={index}
-                      maturity={card.maturity}
-                    />
-                  ))}
-                </BentoSection>
+                <BentoGrid>
+                  {/* Section 1: Strategic Framework */}
+                  <BentoSection label="Strategic Framework" index={0} id="section-framework">
+                    <ExpandableCard title="Strategic Manifesto" expandedContent={<ManifestoExpandedContent />}>
+                      <ManifestoTile />
+                    </ExpandableCard>
+                    <VocabularyTerminal />
+                  </BentoSection>
 
-                {/* Section 3: Execution Model */}
-                <BentoSection label="EXECUTION MODEL" index={2} id="section-execution">
-                  <BusinessModelSlider />
-                  <AIToolsGrid />
-                </BentoSection>
+                  {/* Section 2: Vocabulary */}
+                  <BentoSection label="Vocabulary" index={1} id="section-vocabulary">
+                    {flipCardData.map((card, index) => (
+                      <FlipCard
+                        key={card.term}
+                        term={card.term}
+                        definition={card.definition}
+                        index={index}
+                        maturity={card.maturity}
+                      />
+                    ))}
+                  </BentoSection>
 
-                {/* Section 4: Ecosystem */}
-                <BentoSection label="ECOSYSTEM" index={3} id="section-ecosystem">
-                  <EcosystemGraph />
-                  <ClientProfiles />
-                </BentoSection>
+                  {/* Section 3: Execution Model */}
+                  <BentoSection label="Execution Model" index={2} id="section-execution">
+                    <BusinessModelSlider />
+                    <AIToolsGrid />
+                  </BentoSection>
 
-                {/* Section 5: Performance */}
-                <BentoSection label="PERFORMANCE" index={4} id="section-performance">
-                  <StrategyTicker />
-                  <ExpandableCard title="ROI Methodology" expandedContent={<ROIExpandedContent />}>
-                    <ROICalculator />
-                  </ExpandableCard>
-                </BentoSection>
-              </BentoGrid>
+                  {/* Section 4: Ecosystem */}
+                  <BentoSection label="Ecosystem" index={3} id="section-ecosystem">
+                    <EcosystemGraph />
+                    <ClientProfiles />
+                  </BentoSection>
 
-              <CinematicCTA />
-            </motion.div>
-          )}
+                  {/* Section 5: Performance */}
+                  <BentoSection label="Performance" index={4} id="section-performance">
+                    <StrategyTicker />
+                    <ExpandableCard title="ROI Methodology" expandedContent={<ROIExpandedContent />}>
+                      <ROICalculator />
+                    </ExpandableCard>
+                    <PerformanceMeters />
+                  </BentoSection>
+                </BentoGrid>
+
+                <CinematicCTA />
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
       </main>

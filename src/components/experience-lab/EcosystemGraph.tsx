@@ -31,10 +31,10 @@ const nodes: Node[] = [
 ];
 
 const layerColors = {
-  core: { bg: 'from-exp-purple-electric to-exp-cyan', text: 'text-white', glow: 'shadow-exp-cyan/50' },
-  foundation: { bg: 'bg-cyan-500/20', text: 'text-exp-cyan', glow: 'shadow-cyan-500/30' },
-  engagement: { bg: 'bg-purple-500/20', text: 'text-exp-purple-lavender', glow: 'shadow-purple-500/30' },
-  growth: { bg: 'bg-lime-500/20', text: 'text-exp-lime', glow: 'shadow-lime-500/30' },
+  core: { text: 'text-white' },
+  foundation: { text: 'text-exp-accent2' },
+  engagement: { text: 'text-exp-gold' },
+  growth: { text: 'text-exp-accent' },
 };
 
 const layerRadii = { core: 0, foundation: 70, engagement: 120, growth: 170 };
@@ -54,7 +54,6 @@ export function EcosystemGraph() {
   const coreNode = nodes.find(n => n.layer === 'core')!;
   const otherNodes = nodes.filter(n => n.layer !== 'core');
 
-  // GSAP stroke-dashoffset drawing animation for connection lines
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
@@ -63,7 +62,6 @@ export function EcosystemGraph() {
     const rings = svg.querySelectorAll<SVGCircleElement>('.eco-ring');
 
     const ctx = gsap.context(() => {
-      // Draw each connection line with stroke-dashoffset
       lines.forEach((line, i) => {
         const length = Math.sqrt(
           Math.pow(parseFloat(line.getAttribute('x2')!) - parseFloat(line.getAttribute('x1')!), 2) +
@@ -83,7 +81,6 @@ export function EcosystemGraph() {
         });
       });
 
-      // Rings scale in
       rings.forEach((ring, i) => {
         gsap.fromTo(
           ring,
@@ -110,16 +107,16 @@ export function EcosystemGraph() {
   return (
     <div
       ref={containerRef}
-      className="col-span-2 md:col-span-4 lg:col-span-4 row-span-2 lg:row-span-3
-                 exp-glass-card p-4 md:p-6 relative overflow-hidden"
+      className="col-span-2 md:col-span-4 lg:col-span-6 row-span-2 lg:row-span-3
+                 border border-[hsl(var(--exp-border))] bg-[hsl(var(--exp-surface))]
+                 p-4 md:p-6 relative overflow-hidden"
     >
-      <h3 className="text-xs md:text-sm uppercase tracking-wider text-exp-text-secondary mb-2">
-        🌐 Ecosystem Strategy
-      </h3>
+      <div className="exp-section-eyebrow mb-2">
+        Ecosystem Strategy
+      </div>
 
       <div className="relative w-full aspect-square max-w-[400px] mx-auto">
         <svg ref={svgRef} viewBox="0 0 400 400" className="w-full h-full">
-          {/* Connection lines — drawn on scroll */}
           {otherNodes.map((node) => {
             const pos = getNodePosition(node);
             const isActive = hoveredNode === node.id || selectedNode === node.id;
@@ -128,26 +125,24 @@ export function EcosystemGraph() {
                 key={`line-${node.id}`}
                 className="eco-line"
                 x1={200} y1={200} x2={pos.x} y2={pos.y}
-                stroke={isActive ? 'hsl(189, 94%, 43%)' : 'rgba(255,255,255,0.15)'}
+                stroke={isActive ? 'hsl(8, 66%, 47%)' : 'rgba(255,255,255,0.1)'}
                 strokeWidth={isActive ? 2 : 1}
               />
             );
           })}
 
-          {/* Orbit rings */}
           {[70, 120, 170].map((radius) => (
             <circle
               key={radius}
               className="eco-ring"
               cx={200} cy={200} r={radius}
               fill="none"
-              stroke="rgba(255,255,255,0.05)"
+              stroke="rgba(255,255,255,0.04)"
               strokeWidth={1}
               style={{ opacity: 0 }}
             />
           ))}
 
-          {/* Pulsing core glow */}
           <motion.circle
             cx={200} cy={200} r={35}
             fill="url(#coreGlow)"
@@ -157,22 +152,18 @@ export function EcosystemGraph() {
 
           <defs>
             <radialGradient id="coreGlow">
-              <stop offset="0%" stopColor="hsl(262, 83%, 58%)" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="hsl(189, 94%, 43%)" stopOpacity="0" />
+              <stop offset="0%" stopColor="hsl(8, 66%, 47%)" stopOpacity="0.6" />
+              <stop offset="100%" stopColor="hsl(33, 42%, 61%)" stopOpacity="0" />
             </radialGradient>
           </defs>
         </svg>
 
-        {/* Core node */}
         <motion.button
-          className={cn(
-            'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2',
-            'w-16 h-16 md:w-20 md:h-20 rounded-full',
-            'bg-gradient-to-br from-exp-purple-electric to-exp-cyan',
-            'flex items-center justify-center text-white font-bold text-xs md:text-sm',
-            'shadow-lg shadow-exp-cyan/50 cursor-pointer',
-            'hover:scale-110 transition-transform duration-300'
-          )}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
+                     w-16 h-16 md:w-20 md:h-20 rounded-full
+                     flex items-center justify-center text-white font-exp-sans font-bold text-xs md:text-sm
+                     shadow-lg cursor-pointer hover:scale-110 transition-transform duration-300"
+          style={{ background: 'linear-gradient(135deg, hsl(var(--exp-accent)), hsl(var(--exp-gold)))' }}
           onClick={() => setSelectedNode(selectedNode === 'core' ? null : 'core')}
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.95 }}
@@ -180,7 +171,6 @@ export function EcosystemGraph() {
           <span className="text-center leading-tight">DJFC<br/>Brand</span>
         </motion.button>
 
-        {/* Outer nodes */}
         {otherNodes.map((node, index) => {
           const pos = getNodePosition(node);
           const isActive = hoveredNode === node.id || selectedNode === node.id;
@@ -191,10 +181,11 @@ export function EcosystemGraph() {
               key={node.id}
               className={cn(
                 'absolute w-12 h-12 md:w-14 md:h-14 rounded-full',
-                'flex items-center justify-center text-[10px] md:text-xs font-medium',
-                'border border-white/20 cursor-pointer backdrop-blur-sm',
-                colors.bg, colors.text,
-                isActive && 'ring-2 ring-exp-cyan scale-110 shadow-lg',
+                'flex items-center justify-center font-exp-mono text-[9px] md:text-[10px]',
+                'border border-[hsl(var(--exp-border))] cursor-pointer',
+                'bg-[hsl(var(--exp-surface))]',
+                colors.text,
+                isActive && 'ring-2 ring-[hsl(var(--exp-accent))] scale-110 shadow-lg',
                 'transition-all duration-300'
               )}
               style={{
@@ -217,21 +208,19 @@ export function EcosystemGraph() {
         })}
       </div>
 
-      {/* Tooltip */}
       <AnimatedTooltip node={nodes.find(n => n.id === (hoveredNode || selectedNode))} />
 
-      {/* Legend */}
-      <div className="flex flex-wrap justify-center gap-3 mt-4 text-[10px] md:text-xs">
+      <div className="flex flex-wrap justify-center gap-3 mt-4 font-exp-mono text-[9px] tracking-[0.1em] uppercase">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-cyan-500" />
+          <span className="w-2 h-2 rounded-full" style={{ background: 'hsl(var(--exp-accent2))' }} />
           <span className="text-exp-text-secondary">Foundation</span>
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-purple-500" />
+          <span className="w-2 h-2 rounded-full" style={{ background: 'hsl(var(--exp-gold))' }} />
           <span className="text-exp-text-secondary">Engagement</span>
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-lime-500" />
+          <span className="w-2 h-2 rounded-full" style={{ background: 'hsl(var(--exp-accent))' }} />
           <span className="text-exp-text-secondary">Growth</span>
         </span>
       </div>
@@ -247,10 +236,10 @@ function AnimatedTooltip({ node }: { node?: Node }) {
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 10 }}
-      className="absolute bottom-4 left-4 right-4 p-3 rounded-lg bg-black/80 backdrop-blur-sm border border-white/10"
+      className="absolute bottom-4 left-4 right-4 p-3 bg-[hsl(var(--exp-void))] border border-[hsl(var(--exp-border))]"
     >
-      <p className="text-exp-cyan font-semibold text-sm">{node.label}</p>
-      <p className="text-exp-text-secondary text-xs mt-1">{node.description}</p>
+      <p className="text-exp-accent font-exp-sans font-semibold text-sm">{node.label}</p>
+      <p className="text-exp-text-secondary font-exp-serif text-xs mt-1">{node.description}</p>
     </motion.div>
   );
 }
