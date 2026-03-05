@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Simplified fluid simulation for cursor effect
 export function FluidCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   useEffect(() => {
-    // Check for desktop and reduced motion preference
     const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
     const checkReducedMotion = () => {
       setPrefersReducedMotion(
@@ -41,15 +39,14 @@ export function FluidCursor() {
       color: string;
     }> = [];
 
-    // Enhanced color palette with better density/velocity dissipation
+    // Warm crimson/gold palette matching the HTML design
     const colors = [
-      'hsla(263, 73%, 28%, 0.7)',  // purple-dark (increased opacity)
-      'hsla(262, 83%, 58%, 0.6)',  // purple-electric
-      'hsla(189, 94%, 43%, 0.5)',  // cyan-neon
-      'hsla(270, 76%, 75%, 0.4)',  // lavender accent
+      'hsla(8, 66%, 25%, 0.7)',     // dark red
+      'hsla(8, 66%, 47%, 0.6)',     // crimson accent
+      'hsla(18, 73%, 67%, 0.5)',    // warm coral
+      'hsla(33, 42%, 61%, 0.4)',    // gold
     ];
 
-    // Simulation parameters (tuned per spec)
     const densityDissipation = 3.5;
     const velocityDissipation = 2.0;
     const splatForce = 6000;
@@ -73,12 +70,10 @@ export function FluidCursor() {
       mouseX = e.clientX;
       mouseY = e.clientY;
 
-      // Calculate velocity with enhanced force
       const vx = mouseX - lastMouseX;
       const vy = mouseY - lastMouseY;
       const velocity = Math.sqrt(vx * vx + vy * vy);
 
-      // Spawn particles based on velocity with splat force
       if (velocity > 1.5) {
         const count = Math.min(Math.floor(velocity / 2), 8);
         const force = Math.min(velocity * (splatForce / 1000), 15);
@@ -99,11 +94,9 @@ export function FluidCursor() {
     window.addEventListener('mousemove', handleMouseMove);
 
     const animate = () => {
-      // Enhanced fade with density dissipation
       ctx.fillStyle = `rgba(5, 5, 5, ${0.08 / densityDissipation})`;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Update and draw particles with velocity dissipation
       particles = particles.filter((p) => {
         p.x += p.vx;
         p.y += p.vy;
@@ -130,7 +123,6 @@ export function FluidCursor() {
         return true;
       });
 
-      // Limit particles
       if (particles.length > 150) {
         particles = particles.slice(-150);
       }

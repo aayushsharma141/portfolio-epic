@@ -13,8 +13,7 @@ interface ClientProfile {
   driver: string;
   traits: string[];
   icon: typeof Crown;
-  accent: string;
-  bgGradient: string;
+  accentColor: string;
 }
 
 const profiles: ClientProfile[] = [
@@ -24,8 +23,7 @@ const profiles: ClientProfile[] = [
     driver: 'Trust & History',
     traits: ['Values long-term relationships', 'Referral-driven decisions', 'Brand loyalty over price'],
     icon: Crown,
-    accent: 'text-amber-400',
-    bgGradient: 'from-amber-900/30 to-amber-700/10',
+    accentColor: 'hsl(var(--exp-gold))',
   },
   {
     id: 'corporate',
@@ -33,8 +31,7 @@ const profiles: ClientProfile[] = [
     driver: 'Efficiency & ROI',
     traits: ['Data-driven decisions', 'Process-oriented', 'Scale-focused thinking'],
     icon: Briefcase,
-    accent: 'text-exp-cyan',
-    bgGradient: 'from-cyan-900/30 to-cyan-700/10',
+    accentColor: 'hsl(var(--exp-accent2))',
   },
   {
     id: 'newmoney',
@@ -42,24 +39,14 @@ const profiles: ClientProfile[] = [
     driver: 'Social Signaling',
     traits: ['Status-conscious choices', 'Trend-aware spending', 'Experience over assets'],
     icon: Gem,
-    accent: 'text-exp-purple-lavender',
-    bgGradient: 'from-purple-900/30 to-purple-700/10',
+    accentColor: 'hsl(var(--exp-accent))',
   },
 ];
 
 export function ClientProfiles() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setMousePos({ x: x * 10, y: y * 10 });
-  };
-
-  // GSAP entrance
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -67,31 +54,15 @@ export function ClientProfiles() {
     const cards = el.querySelectorAll<HTMLElement>('.client-card');
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
-        }
-      );
+      gsap.fromTo(el, { opacity: 0, y: 30 }, {
+        opacity: 1, y: 0, duration: 0.8, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
+      });
 
-      gsap.fromTo(
-        cards,
-        { opacity: 0, y: 20, scale: 0.95 },
-        {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: 'back.out(1.5)',
-          scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none reverse' },
-        }
-      );
+      gsap.fromTo(cards, { opacity: 0, y: 20 }, {
+        opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'back.out(1.5)',
+        scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none reverse' },
+      });
     }, el);
 
     return () => ctx.revert();
@@ -101,12 +72,12 @@ export function ClientProfiles() {
     <div
       ref={containerRef}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
-                 exp-glass-card p-4 md:p-6"
+                 border border-[hsl(var(--exp-border))] bg-[hsl(var(--exp-surface))] p-4 md:p-6"
       style={{ opacity: 0 }}
     >
-      <h3 className="text-xs md:text-sm uppercase tracking-wider text-exp-text-secondary mb-4">
-        👥 Psychographic Client Profiles
-      </h3>
+      <div className="exp-section-eyebrow mb-4">
+        Psychographic Client Profiles
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
         {profiles.map((profile) => {
@@ -117,59 +88,34 @@ export function ClientProfiles() {
             <div
               key={profile.id}
               className={cn(
-                'client-card relative rounded-xl p-4 cursor-pointer overflow-hidden',
-                'border border-white/10',
-                // Glassmorphism treatment
-                'backdrop-blur-lg bg-white/[0.03]',
+                'client-card relative p-4 cursor-pointer overflow-hidden',
+                'border border-[hsl(var(--exp-border))]',
+                'bg-[hsl(var(--exp-surface2))]',
                 'transition-all duration-300',
-                isHovered && 'border-white/30 shadow-lg shadow-purple-500/10'
+                isHovered && 'border-[hsl(var(--exp-accent)/0.3)] shadow-lg'
               )}
-              style={{
-                opacity: 0,
-                transform: isHovered
-                  ? `perspective(1000px) rotateY(${mousePos.x}deg) rotateX(${-mousePos.y}deg) scale(1.02)`
-                  : 'perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)',
-              }}
+              style={{ opacity: 0 }}
               onMouseEnter={() => setHoveredId(profile.id)}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={() => {
-                setHoveredId(null);
-                setMousePos({ x: 0, y: 0 });
-              }}
+              onMouseLeave={() => setHoveredId(null)}
             >
-              {/* Floating glass orb parallax behind card */}
-              <motion.div
-                className="absolute -top-4 -right-4 w-16 h-16 rounded-full pointer-events-none"
+              {/* Accent glow */}
+              <div className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300"
                 style={{
-                  background: `radial-gradient(circle, ${profile.accent.includes('amber') ? 'hsl(38 92% 50% / 0.12)' : profile.accent.includes('cyan') ? 'hsl(189 94% 43% / 0.12)' : 'hsl(262 83% 58% / 0.12)'}, transparent)`,
-                  border: '1px solid rgba(255,255,255,0.06)',
-                }}
-                animate={{
-                  x: isHovered ? mousePos.x * 2 : 0,
-                  y: isHovered ? mousePos.y * 2 : 0,
-                }}
-                transition={{ type: 'spring', stiffness: 150, damping: 15 }}
-              />
-
-              {/* Glassmorphism inner glow */}
-              <div
-                className="absolute inset-0 rounded-xl pointer-events-none opacity-20"
-                style={{
-                  background: `radial-gradient(ellipse at 30% 20%, ${profile.accent.includes('amber') ? 'hsl(38 92% 50% / 0.2)' : profile.accent.includes('cyan') ? 'hsl(189 94% 43% / 0.2)' : 'hsl(262 83% 58% / 0.2)'}, transparent 70%)`,
+                  opacity: isHovered ? 0.15 : 0,
+                  background: `radial-gradient(ellipse at 30% 20%, ${profile.accentColor}, transparent 70%)`,
                 }}
               />
 
-              <Icon className={cn('w-6 h-6 md:w-8 md:h-8 mb-3 relative z-10', profile.accent)} />
+              <Icon className="w-6 h-6 md:w-8 md:h-8 mb-3 relative z-10" style={{ color: profile.accentColor }} />
 
-              <h4 className="text-exp-text-primary font-semibold text-sm md:text-base mb-1 relative z-10">
+              <h4 className="text-exp-text-primary font-exp-sans font-semibold text-sm md:text-base mb-1 relative z-10 tracking-[0.03em]">
                 {profile.name}
               </h4>
 
-              <div className={cn(
-                'inline-block px-2 py-0.5 rounded-full text-[10px] md:text-xs font-medium mb-3 relative z-10',
-                'bg-white/10 border border-white/20',
-                profile.accent
-              )}>
+              <div className="inline-block px-2 py-0.5 font-exp-mono text-[9px] tracking-[0.1em] uppercase mb-3 relative z-10
+                            border border-[hsl(var(--exp-border))]"
+                style={{ color: profile.accentColor }}
+              >
                 {profile.driver}
               </div>
 
@@ -179,7 +125,7 @@ export function ClientProfiles() {
                 transition={{ duration: 0.3 }}
                 className="overflow-hidden relative z-10"
               >
-                <ul className="space-y-1 text-[10px] md:text-xs text-exp-text-secondary">
+                <ul className="space-y-1 font-exp-serif text-[11px] md:text-xs text-exp-text-secondary">
                   {profile.traits.map((trait, i) => (
                     <motion.li
                       key={i}
@@ -188,7 +134,7 @@ export function ClientProfiles() {
                       transition={{ delay: i * 0.1 }}
                       className="flex items-center gap-2"
                     >
-                      <span className={cn('w-1 h-1 rounded-full', profile.accent.replace('text-', 'bg-'))} />
+                      <span className="w-1 h-1 rounded-full" style={{ background: profile.accentColor }} />
                       {trait}
                     </motion.li>
                   ))}
@@ -196,10 +142,10 @@ export function ClientProfiles() {
               </motion.div>
 
               <motion.p
-                className="text-[10px] text-exp-text-secondary/50 mt-2 italic relative z-10"
+                className="font-exp-mono text-[9px] text-exp-text-secondary/50 mt-2 italic relative z-10"
                 animate={{ opacity: isHovered ? 0 : 1 }}
               >
-                Hover to reveal traits
+                Hover to reveal
               </motion.p>
             </div>
           );

@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { MaturityLabel } from './MaturityLabel';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -25,28 +24,15 @@ export function ROICalculator() {
     return `₹${value.toLocaleString('en-IN')}`;
   };
 
-  // GSAP entrance
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        el,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          delay: 0.2,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
+      gsap.fromTo(el, { opacity: 0, y: 30 }, {
+        opacity: 1, y: 0, duration: 0.8, delay: 0.2, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 80%', toggleActions: 'play none none reverse' },
+      });
     }, el);
 
     return () => ctx.revert();
@@ -56,21 +42,23 @@ export function ROICalculator() {
     <div
       ref={ref}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
-                 exp-glass-card p-4 md:p-6 lg:p-8"
+                 border border-[hsl(var(--exp-border))] bg-[hsl(var(--exp-surface))] p-4 md:p-6 lg:p-8"
       style={{ opacity: 0 }}
     >
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h3 className="text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary">
-          ROI Calculator
+        <h3 className="font-exp-serif text-lg md:text-xl lg:text-2xl font-light text-exp-text-primary">
+          ROI <strong className="font-bold">Calculator</strong>
         </h3>
-        <MaturityLabel stage="evergreen" />
+        <span className="font-exp-mono text-[8px] tracking-[0.15em] uppercase text-exp-accent border border-[hsl(var(--exp-accent)/0.3)] px-2 py-0.5">
+          Live
+        </span>
       </div>
 
       {/* Slider */}
       <div className="mb-6 md:mb-8">
         <div className="flex justify-between items-center mb-3">
-          <span className="text-xs md:text-sm text-exp-text-secondary">Monthly Ad Spend</span>
-          <span className="text-lg md:text-xl font-bold text-exp-cyan">
+          <span className="font-exp-mono text-[9px] tracking-[0.15em] uppercase text-exp-text-secondary">Monthly Ad Spend</span>
+          <span className="font-exp-serif text-lg md:text-xl font-bold text-exp-accent">
             {formatCurrency(adSpend)}
           </span>
         </div>
@@ -81,32 +69,39 @@ export function ROICalculator() {
           step={5000}
           value={adSpend}
           onChange={(e) => setAdSpend(Number(e.target.value))}
-          className="w-full h-2 bg-white/10 rounded-full appearance-none cursor-pointer
-                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 
-                     [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-gradient-to-br 
-                     [&::-webkit-slider-thumb]:from-exp-cyan [&::-webkit-slider-thumb]:to-exp-lime
-                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-lg
-                     [&::-webkit-slider-thumb]:shadow-exp-cyan/50"
+          className="w-full h-[3px] rounded-full appearance-none cursor-pointer
+                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 
+                     [&::-webkit-slider-thumb]:rounded-full
+                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-lg"
+          style={{
+            background: 'hsl(var(--exp-dim))',
+          }}
           aria-label="Monthly ad spend slider"
         />
-        <div className="flex justify-between text-[10px] md:text-xs text-exp-text-secondary mt-2">
+        <style>{`
+          input[type="range"]::-webkit-slider-thumb {
+            background: hsl(var(--exp-accent));
+            box-shadow: 0 0 8px hsl(var(--exp-accent));
+          }
+        `}</style>
+        <div className="flex justify-between font-exp-mono text-[9px] text-exp-text-secondary mt-2">
           <span>₹10K</span>
           <span>₹5L</span>
         </div>
       </div>
 
-      {/* Results Grid with number morphing */}
+      {/* Results */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-        <MorphingResultCard label="Leads Generated" value={leads} />
-        <MorphingResultCard label="Projected Conversions" value={conversions} />
-        <MorphingResultCard label="Total Revenue" value={revenue} format="currency" />
-        <MorphingResultCard label="ROI" value={roi} format="percent" highlight />
+        <ResultCard label="Leads Generated" value={leads} />
+        <ResultCard label="Projected Conversions" value={conversions} />
+        <ResultCard label="Total Revenue" value={revenue} format="currency" />
+        <ResultCard label="ROI" value={roi} format="percent" highlight />
       </div>
     </div>
   );
 }
 
-function MorphingResultCard({
+function ResultCard({
   label,
   value,
   highlight = false,
@@ -159,25 +154,24 @@ function MorphingResultCard({
 
   return (
     <motion.div
-      className={`rounded-xl p-3 md:p-4 text-center ${
+      className={`p-3 md:p-4 text-center border ${
         highlight
-          ? 'bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric'
-          : 'bg-white/5 border border-white/10'
+          ? 'border-[hsl(var(--exp-accent))]'
+          : 'border-[hsl(var(--exp-border))]'
       }`}
+      style={highlight ? { background: 'linear-gradient(135deg, hsl(var(--exp-purple-dark)), hsl(var(--exp-accent)))' } : { background: 'hsl(var(--exp-surface2))' }}
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.2 }}
     >
-      <span
-        className={`block text-[10px] md:text-xs uppercase tracking-wider mb-1 ${
-          highlight ? 'text-exp-purple-lavender' : 'text-exp-text-secondary'
-        }`}
-      >
+      <span className={`block font-exp-mono text-[9px] tracking-[0.15em] uppercase mb-1 ${
+        highlight ? 'text-exp-gold' : 'text-exp-text-secondary'
+      }`}>
         {label}
       </span>
       <span
         ref={numRef}
-        className={`block text-lg md:text-xl lg:text-2xl font-bold tabular-nums ${
-          highlight ? 'text-white' : 'text-exp-cyan'
+        className={`block font-exp-serif text-lg md:text-xl lg:text-2xl font-bold tabular-nums ${
+          highlight ? 'text-white' : 'text-exp-accent'
         }`}
       >
         {displayValue()}

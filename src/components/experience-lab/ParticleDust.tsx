@@ -1,10 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { useGPUTier } from '@/hooks/useGPUTier';
 
-/**
- * Lightweight canvas particle dust overlay.
- * Renders 25 tiny floating dots with slow random drift for atmospheric depth.
- */
 export function ParticleDust() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gpuTier = useGPUTier();
@@ -29,7 +25,6 @@ export function ParticleDust() {
     resize();
     window.addEventListener('resize', resize);
 
-    // Scale particle count by GPU tier
     const count = gpuTier === 'high' ? 25 : 12;
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * window.innerWidth,
@@ -47,7 +42,6 @@ export function ParticleDust() {
         p.x += p.vx;
         p.y += p.vy;
 
-        // Wrap around
         if (p.x < -10) p.x = window.innerWidth + 10;
         if (p.x > window.innerWidth + 10) p.x = -10;
         if (p.y < -10) p.y = window.innerHeight + 10;
@@ -55,7 +49,8 @@ export function ParticleDust() {
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(192, 132, 252, ${p.alpha})`;
+        // Crimson-tinted particles instead of purple
+        ctx.fillStyle = `rgba(200, 65, 42, ${p.alpha})`;
         ctx.fill();
       }
 

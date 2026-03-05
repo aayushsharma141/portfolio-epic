@@ -4,10 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * SVG morphing wave section divider.
- * Two overlapping wave paths that morph between shapes on scroll.
- */
 export function MorphDivider() {
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -24,7 +20,6 @@ export function MorphDivider() {
     if (paths.length < 2) return;
 
     const ctx = gsap.context(() => {
-      // Morph wave 1
       gsap.to(paths[0], {
         attr: { d: wave1End },
         ease: 'none',
@@ -36,7 +31,6 @@ export function MorphDivider() {
         },
       });
 
-      // Morph wave 2 (counter-phase)
       gsap.to(paths[1], {
         attr: { d: wave2End },
         ease: 'none',
@@ -60,24 +54,18 @@ export function MorphDivider() {
       className="w-full h-6 my-4 opacity-30"
       aria-hidden="true"
     >
-      <path
-        d={wave1Start}
-        fill="url(#morphGrad1)"
-      />
-      <path
-        d={wave2Start}
-        fill="url(#morphGrad2)"
-      />
+      <path d={wave1Start} fill="url(#morphGrad1)" />
+      <path d={wave2Start} fill="url(#morphGrad2)" />
       <defs>
         <linearGradient id="morphGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="hsl(262, 83%, 58%)" stopOpacity="0" />
-          <stop offset="50%" stopColor="hsl(262, 83%, 58%)" stopOpacity="0.6" />
-          <stop offset="100%" stopColor="hsl(189, 94%, 43%)" stopOpacity="0" />
+          <stop offset="0%" stopColor="hsl(8, 66%, 47%)" stopOpacity="0" />
+          <stop offset="50%" stopColor="hsl(8, 66%, 47%)" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="hsl(33, 42%, 61%)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="morphGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="hsl(189, 94%, 43%)" stopOpacity="0" />
-          <stop offset="50%" stopColor="hsl(189, 94%, 43%)" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="hsl(262, 83%, 58%)" stopOpacity="0" />
+          <stop offset="0%" stopColor="hsl(33, 42%, 61%)" stopOpacity="0" />
+          <stop offset="50%" stopColor="hsl(18, 73%, 67%)" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="hsl(8, 66%, 47%)" stopOpacity="0" />
         </linearGradient>
       </defs>
     </svg>

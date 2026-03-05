@@ -10,6 +10,7 @@ interface Tool {
   icon: LucideIcon;
   useCase: string;
   link?: string;
+  layer: string;
 }
 
 const tools: Tool[] = [
@@ -18,67 +19,53 @@ const tools: Tool[] = [
     description: 'Photorealistic 3D renders for luxury concepts', 
     icon: Sparkles,
     useCase: 'Creating high-fidelity mockups for interior design presentations and real estate marketing materials before physical production.',
-    link: 'https://labs.google/fx/tools/whisk'
+    link: 'https://labs.google/fx/tools/whisk',
+    layer: 'Creative AI',
   },
   { 
     name: 'Veo Flow', 
     description: '30 FPS buttery smooth video transitions', 
     icon: Video,
     useCase: 'Generating cinematic transitions for social media content and promotional videos that capture attention in the first 3 seconds.',
+    layer: 'Creative AI',
   },
   { 
     name: 'Anti-Gravity', 
     description: 'Rapid prototyping of complex code structures', 
     icon: Code,
     useCase: 'Scaffolding full-stack applications and automating repetitive coding patterns to ship features 10x faster.',
+    layer: 'Development',
   },
   { 
     name: 'Lindy', 
     description: 'Autonomous AI employees for workflow automation', 
     icon: Bot,
     useCase: 'Managing lead qualification, appointment scheduling, and follow-up sequences without human intervention.',
-    link: 'https://lindy.ai'
+    link: 'https://lindy.ai',
+    layer: 'Automation',
   },
   { 
     name: 'Attio', 
     description: 'AI-native CRM for high-value relationships', 
     icon: Users,
     useCase: 'Tracking client relationships with automatic enrichment and predictive scoring for high-value opportunities.',
-    link: 'https://attio.com'
+    link: 'https://attio.com',
+    layer: 'Operations',
   },
   { 
     name: 'HeyGen', 
     description: 'Personalized video outreach at scale', 
     icon: Camera,
     useCase: 'Creating personalized video messages for prospects using AI avatars, achieving 3x higher response rates.',
-    link: 'https://heygen.com'
+    link: 'https://heygen.com',
+    layer: 'Outreach',
   },
 ];
 
 export function AIToolsGrid() {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
-
-  const handleMouseMove = useCallback((e: React.MouseEvent, index: number) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const distanceX = e.clientX - centerX;
-    const distanceY = e.clientY - centerY;
-    const distance = Math.sqrt(distanceX ** 2 + distanceY ** 2);
-
-    if (distance < 100) {
-      const pullStrength = (100 - distance) / 100;
-      setMousePosition({
-        x: distanceX * pullStrength * 0.3,
-        y: distanceY * pullStrength * 0.3,
-      });
-      setHoveredIndex(index);
-    }
-  }, []);
 
   return (
     <motion.div
@@ -86,56 +73,47 @@ export function AIToolsGrid() {
       initial={{ opacity: 0, y: 30 }}
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.8, delay: 0.3 }}
-      className="col-span-2 md:col-span-3 lg:col-span-4 row-span-1 lg:row-span-2
-                 exp-glass-card p-4 md:p-6"
+      className="col-span-2 md:col-span-3 lg:col-span-8 row-span-1 lg:row-span-2"
     >
-      <h3 className="text-xs md:text-sm uppercase tracking-wider text-exp-text-secondary mb-4">
+      <div className="exp-section-eyebrow mb-4">
         AI Tools & Tech Stack
-      </h3>
-      
-      <div className="grid grid-cols-3 gap-2 md:gap-4">
-        {tools.map((tool, index) => {
+      </div>
+
+      {/* Stack grid - matching HTML tech stack style */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-[1px]"
+        style={{ background: 'hsl(var(--exp-border))', border: '1px solid hsl(var(--exp-border))' }}
+      >
+        {tools.map((tool) => {
           const Icon = tool.icon;
-          const isHovered = hoveredIndex === index;
 
           return (
-            <motion.button
+            <button
               key={tool.name}
-              className={cn(
-                'aspect-square rounded-xl flex flex-col items-center justify-center p-2 md:p-3 cursor-pointer',
-                'bg-white/5 border border-white/10 transition-all duration-300',
-                isHovered && 'bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric border-exp-cyan shadow-lg shadow-exp-cyan/30'
-              )}
-              style={{
-                transform: isHovered 
-                  ? `translate(${mousePosition.x}px, ${mousePosition.y}px) scale(1.1)`
-                  : 'translate(0, 0) scale(1)',
-              }}
-              onMouseMove={(e) => handleMouseMove(e, index)}
-              onMouseLeave={() => {
-                setHoveredIndex(null);
-                setMousePosition({ x: 0, y: 0 });
-              }}
+              className="exp-stack-cell text-left cursor-pointer"
               onClick={() => setSelectedTool(tool)}
-              whileTap={{ scale: 0.95 }}
               aria-label={`Learn more about ${tool.name}`}
             >
-              <Icon className={cn(
-                'w-6 h-6 md:w-8 md:h-8 mb-1 md:mb-2 transition-colors',
-                isHovered ? 'text-exp-cyan' : 'text-exp-text-secondary'
-              )} />
-              <span className={cn(
-                'text-[10px] md:text-xs text-center leading-tight transition-colors',
-                isHovered ? 'text-white' : 'text-exp-text-secondary'
-              )}>
-                {tool.name}
+              <div className="font-exp-mono text-[8px] tracking-[0.2em] uppercase text-exp-accent mb-3">
+                {tool.layer}
+              </div>
+              <div className="flex items-center gap-2 mb-2">
+                <Icon className="w-4 h-4 text-exp-text-secondary" />
+                <span className="font-exp-sans text-sm font-bold text-exp-text-primary">
+                  {tool.name}
+                </span>
+              </div>
+              <p className="font-exp-serif text-xs text-exp-text-secondary leading-relaxed">
+                {tool.description}
+              </p>
+              <span className="inline-block mt-3 px-2 py-0.5 border border-[hsl(var(--exp-dim))]
+                             font-exp-mono text-[8px] tracking-[0.1em] uppercase text-exp-text-secondary">
+                View Details
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>
 
-      {/* Modal */}
       <AIToolModal
         isOpen={!!selectedTool}
         onClose={() => setSelectedTool(null)}

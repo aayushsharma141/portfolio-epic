@@ -2,7 +2,6 @@ import { useRef, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
-import { MaturityLabel } from './MaturityLabel';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,6 +13,12 @@ interface FlipCardProps {
   index: number;
   maturity?: MaturityStage;
 }
+
+const maturityColors: Record<MaturityStage, string> = {
+  seedling: 'text-amber-400',
+  budding: 'text-emerald-400',
+  evergreen: 'text-exp-accent',
+};
 
 export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
@@ -39,7 +44,6 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
     }
   };
 
-  // GSAP entrance
   useEffect(() => {
     const el = cardRef.current;
     if (!el) return;
@@ -70,7 +74,7 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   return (
     <div
       ref={cardRef}
-      className="col-span-1 md:col-span-2 lg:col-span-2 row-span-1 md:row-span-2
+      className="col-span-1 md:col-span-2 lg:col-span-3 row-span-1 md:row-span-2
                  cursor-pointer min-h-[180px] md:min-h-[200px]"
       style={{ perspective: '1000px', opacity: 0 }}
       onClick={handleFlip}
@@ -85,30 +89,28 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
         className="relative w-full h-full"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* Front */}
-        <div
-          className={cn(
-            'absolute inset-0 exp-glass-card flex flex-col items-center justify-center p-4 md:p-6 text-center',
-            'backface-hidden'
-          )}
-        >
-          {maturity && (
-            <MaturityLabel stage={maturity} className="absolute top-2 right-2" />
-          )}
-          <h3 className="font-serif text-lg md:text-xl lg:text-2xl font-semibold text-exp-text-primary">
+        {/* Front - Pillar style */}
+        <div className="absolute inset-0 exp-pillar flex flex-col items-start justify-center backface-hidden">
+          {/* Number */}
+          <div className="font-exp-serif text-4xl font-light text-[hsl(var(--exp-dim))] leading-none mb-3">
+            {String(index + 1).padStart(2, '0')}
+          </div>
+          <h3 className="font-exp-sans text-sm md:text-base font-bold tracking-[0.08em] uppercase text-exp-text-primary">
             {term}
           </h3>
+          {maturity && (
+            <span className={cn('font-exp-mono text-[8px] tracking-[0.15em] uppercase mt-2', maturityColors[maturity])}>
+              {maturity}
+            </span>
+          )}
         </div>
 
         {/* Back */}
         <div
-          className={cn(
-            'absolute inset-0 rounded-2xl flex items-center justify-center p-4 md:p-6 text-center',
-            'backface-hidden rotate-y-180',
-            'bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric'
-          )}
+          className="absolute inset-0 flex items-center justify-center p-4 md:p-6 text-center backface-hidden rotate-y-180"
+          style={{ background: 'linear-gradient(135deg, hsl(var(--exp-purple-dark)), hsl(var(--exp-accent)))' }}
         >
-          <p className="text-sm md:text-base lg:text-lg text-white leading-relaxed">
+          <p className="font-exp-serif text-sm md:text-base text-[hsl(var(--exp-text-primary))] leading-relaxed">
             {definition}
           </p>
         </div>

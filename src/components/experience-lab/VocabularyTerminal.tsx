@@ -35,7 +35,6 @@ export function VocabularyTerminal() {
     
     setIsTyping(true);
     
-    // Simulate typing effect
     let charIndex = 0;
     const typeInterval = setInterval(() => {
       if (charIndex <= response.length) {
@@ -77,16 +76,16 @@ export function VocabularyTerminal() {
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.8, delay: 0.1 }}
       className="col-span-2 md:col-span-3 lg:col-span-4 row-span-1 lg:row-span-2
-                 bg-black/60 backdrop-blur-xl border border-exp-cyan/30 rounded-2xl p-4 md:p-5
-                 font-mono text-exp-cyan flex flex-col"
+                 bg-[hsl(var(--exp-void))] border border-[hsl(var(--exp-accent)/0.3)]
+                 p-4 md:p-5 font-exp-mono text-exp-accent flex flex-col"
       onClick={() => inputRef.current?.focus()}
     >
       {/* Terminal Header */}
-      <div className="flex items-center gap-2 pb-3 border-b border-white/10 mb-3">
-        <div className="w-3 h-3 rounded-full bg-red-500" />
-        <div className="w-3 h-3 rounded-full bg-yellow-500" />
-        <div className="w-3 h-3 rounded-full bg-green-500" />
-        <span className="ml-2 text-xs text-exp-text-secondary">vocabulary.sh</span>
+      <div className="flex items-center gap-2 pb-3 border-b border-[hsl(var(--exp-border))] mb-3">
+        <div className="w-3 h-3 rounded-full" style={{ background: '#ff5f57' }} />
+        <div className="w-3 h-3 rounded-full" style={{ background: '#febc2e' }} />
+        <div className="w-3 h-3 rounded-full" style={{ background: '#28c840' }} />
+        <span className="ml-2 text-[9px] text-exp-text-secondary tracking-[0.1em]">vocabulary.sh</span>
       </div>
 
       {/* Output */}
@@ -96,9 +95,9 @@ export function VocabularyTerminal() {
       >
         {output.map((item, i) => (
           <div key={i} className={cn(
-            item.type === 'command' ? 'text-exp-lime' : 'text-exp-text-primary'
+            item.type === 'command' ? 'text-exp-gold' : 'text-exp-text-primary'
           )}>
-            {item.type === 'command' && <span className="text-exp-lime">$ </span>}
+            {item.type === 'command' && <span className="text-exp-gold">$ </span>}
             {item.text}
           </div>
         ))}
@@ -106,32 +105,35 @@ export function VocabularyTerminal() {
 
       {/* Input */}
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <span className="text-exp-lime shrink-0">$</span>
+        <span className="text-exp-gold shrink-0">$</span>
         <input
           ref={inputRef}
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={isTyping}
-          className="flex-1 bg-transparent border-none outline-none text-exp-text-primary text-xs md:text-sm"
+          className="flex-1 bg-transparent border-none outline-none text-exp-text-primary text-xs md:text-sm font-exp-mono"
           placeholder="Type a command..."
           aria-label="Terminal input"
         />
         <motion.span
-          className="w-2 h-4 bg-exp-cyan"
+          className="w-2 h-4"
+          style={{ background: 'hsl(var(--exp-accent))' }}
           animate={{ opacity: [1, 0] }}
           transition={{ duration: 1, repeat: Infinity, repeatType: 'reverse' }}
         />
       </form>
 
       {/* Preset Commands (Mobile) */}
-      <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-white/10 md:hidden">
+      <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-[hsl(var(--exp-border))] md:hidden">
         {presetCommands.map((cmd) => (
           <button
             key={cmd}
             onClick={() => executeCommand(cmd)}
             disabled={isTyping}
-            className="px-2 py-1 text-[10px] bg-exp-purple-dark/50 border border-exp-purple-electric/50 rounded text-exp-text-primary hover:bg-exp-purple-electric/30 transition-colors"
+            className="px-2 py-1 text-[10px] font-exp-mono
+                       bg-[hsl(var(--exp-surface))] border border-[hsl(var(--exp-accent)/0.3)]
+                       text-exp-text-primary hover:bg-[hsl(var(--exp-accent)/0.1)] transition-colors"
           >
             {cmd}
           </button>
