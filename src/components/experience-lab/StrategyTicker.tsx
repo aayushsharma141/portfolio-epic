@@ -14,7 +14,7 @@ const strategies = [
 
 export function StrategyTicker() {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-50px' });
+  const isInView = useInView(ref, { once: true, amount: 0.1 });
 
   const items = [...strategies, ...strategies];
 

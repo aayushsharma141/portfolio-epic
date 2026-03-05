@@ -1,8 +1,4 @@
-import { ReactNode, useRef, useEffect } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { ReactNode, useRef } from 'react';
 
 interface BentoSectionProps {
   label: string;
@@ -13,33 +9,6 @@ interface BentoSectionProps {
 
 export function BentoSection({ label, index, children, id }: BentoSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const ctx = gsap.context(() => {
-      const items = el.querySelectorAll<HTMLElement>('.bento-child');
-      gsap.fromTo(
-        items,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-    }, el);
-
-    return () => ctx.revert();
-  }, []);
 
   return (
     <div ref={ref} id={id} className="col-span-2 md:col-span-6 lg:col-span-12">
@@ -55,17 +24,7 @@ export function BentoSection({ label, index, children, id }: BentoSectionProps) 
 
       {/* Section Content Grid */}
       <div className="grid grid-cols-2 md:grid-cols-6 lg:grid-cols-12 gap-4 md:gap-5 lg:gap-6">
-        {Array.isArray(children)
-          ? children.map((child, i) => (
-              <div key={i} className="bento-child contents">
-                {child}
-              </div>
-            ))
-          : (
-              <div className="bento-child contents">
-                {children}
-              </div>
-            )}
+        {children}
       </div>
     </div>
   );
