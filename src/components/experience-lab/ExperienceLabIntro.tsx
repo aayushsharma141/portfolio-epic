@@ -3,7 +3,6 @@ import { ChevronDown } from 'lucide-react';
 
 const titleLine1 = 'EXPERIENCE';
 const titleLine2 = 'LAB';
-const subtitleWords = ['Visualizing', 'the', 'Architecture', 'of', 'Digital', 'Empires'];
 
 const charVariants = {
   hidden: { opacity: 0, y: 20 },
@@ -14,21 +13,13 @@ const charVariants = {
   }),
 };
 
-const wordVariants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: 2.4 + i * 0.08, duration: 0.5, ease: 'easeOut' as const },
-  }),
-};
-
 export function ExperienceLabIntro() {
   const totalChars = titleLine1.length + titleLine2.length;
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-exp-void px-4"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center px-4"
+      style={{ background: 'hsl(var(--exp-void))' }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
     >
@@ -38,7 +29,7 @@ export function ExperienceLabIntro() {
         style={{
           width: 300,
           height: 300,
-          background: 'radial-gradient(circle, hsl(262 83% 58% / 0.4), hsl(189 94% 43% / 0.1), transparent)',
+          background: 'radial-gradient(circle, hsl(var(--exp-accent) / 0.4), hsl(var(--exp-gold) / 0.1), transparent)',
         }}
         animate={{
           scale: [1, 1.2, 1],
@@ -52,7 +43,8 @@ export function ExperienceLabIntro() {
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, delay: 0.6 }}
-        className="mb-6 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs tracking-[0.2em] uppercase text-exp-text-secondary font-mono"
+        className="mb-6 px-4 py-1.5 border border-[hsl(var(--exp-border))]
+                   font-exp-mono text-[9px] tracking-[0.2em] uppercase text-exp-text-secondary"
       >
         Digital Garden v2.0
       </motion.div>
@@ -60,7 +52,7 @@ export function ExperienceLabIntro() {
       {/* Main Title - Character Stagger */}
       <h1 className="text-center relative z-10">
         {/* EXPERIENCE */}
-        <span className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-sans font-black tracking-[0.15em] text-exp-text-primary">
+        <span className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-exp-sans font-[800] tracking-[0.15em] text-exp-text-primary">
           {titleLine1.split('').map((char, i) => (
             <motion.span
               key={`l1-${i}`}
@@ -74,8 +66,8 @@ export function ExperienceLabIntro() {
             </motion.span>
           ))}
         </span>
-        {/* LAB - Gradient */}
-        <span className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-sans font-black tracking-[0.15em]">
+        {/* LAB - Accent gradient */}
+        <span className="block text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-exp-sans font-[800] tracking-[0.15em]">
           {titleLine2.split('').map((char, i) => (
             <motion.span
               key={`l2-${i}`}
@@ -83,7 +75,12 @@ export function ExperienceLabIntro() {
               variants={charVariants}
               initial="hidden"
               animate="visible"
-              className="inline-block bg-gradient-to-r from-[hsl(262,83%,58%)] to-[hsl(189,94%,43%)] bg-clip-text text-transparent"
+              className="inline-block"
+              style={{
+                background: 'linear-gradient(135deg, hsl(var(--exp-accent)), hsl(var(--exp-gold)))',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
             >
               {char}
             </motion.span>
@@ -91,28 +88,22 @@ export function ExperienceLabIntro() {
         </span>
       </h1>
 
-      {/* Subtitle - Word by Word */}
-      <div className="mt-6 md:mt-8 flex flex-wrap justify-center gap-x-2 gap-y-1 max-w-2xl">
-        {subtitleWords.map((word, i) => (
-          <motion.span
-            key={i}
-            custom={i}
-            variants={wordVariants}
-            initial="hidden"
-            animate="visible"
-            className="text-lg sm:text-xl md:text-2xl font-serif italic text-exp-text-primary"
-          >
-            {word}
-          </motion.span>
-        ))}
-      </div>
+      {/* Subtitle */}
+      <motion.p
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 2.4 }}
+        className="mt-6 md:mt-8 font-exp-serif italic text-lg sm:text-xl md:text-2xl text-exp-text-primary text-center max-w-2xl"
+      >
+        Visualizing the Architecture of Digital Empires
+      </motion.p>
 
       {/* Tagline */}
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.7 }}
         transition={{ duration: 1, delay: 3.2 }}
-        className="mt-4 text-sm md:text-base text-exp-text-secondary text-center"
+        className="mt-4 font-exp-serif text-sm md:text-base text-exp-text-secondary text-center"
       >
         A living second brain. A curated digital garden.
       </motion.p>
@@ -126,13 +117,14 @@ export function ExperienceLabIntro() {
       >
         {/* Horizontal line draw */}
         <motion.div
-          className="h-px bg-gradient-to-r from-transparent via-[hsl(189,94%,43%)] to-transparent"
+          className="h-px"
+          style={{ background: 'linear-gradient(90deg, transparent, hsl(var(--exp-accent)), transparent)' }}
           initial={{ width: 0 }}
           animate={{ width: 60 }}
           transition={{ duration: 1, delay: 3.8, ease: 'easeOut' }}
         />
         <motion.span
-          className="text-xs text-exp-text-secondary tracking-wider uppercase"
+          className="font-exp-mono text-[9px] text-exp-text-secondary tracking-[0.2em] uppercase"
           animate={{ opacity: [0.5, 1, 0.5] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
@@ -142,7 +134,7 @@ export function ExperienceLabIntro() {
           animate={{ y: [0, 8, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         >
-          <ChevronDown className="w-6 h-6 text-exp-cyan" />
+          <ChevronDown className="w-6 h-6 text-exp-accent" />
         </motion.div>
       </motion.div>
     </motion.div>
