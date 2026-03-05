@@ -18,27 +18,32 @@ export function BentoSection({ label, index, children, id }: BentoSectionProps) 
     const el = ref.current;
     if (!el) return;
 
-    const ctx = gsap.context(() => {
-      const items = el.querySelectorAll<HTMLElement>('.bento-child');
-      gsap.fromTo(
-        items,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-    }, el);
+    // Small delay to ensure DOM is settled after AnimatePresence mount
+    const timeout = setTimeout(() => {
+      const ctx = gsap.context(() => {
+        const items = el.querySelectorAll<HTMLElement>('.bento-child');
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 85%',
+              toggleActions: 'play none none none',
+            },
+          }
+        );
+      }, el);
 
-    return () => ctx.revert();
+      return () => ctx.revert();
+    }, 100);
+
+    return () => clearTimeout(timeout);
   }, []);
 
   return (
