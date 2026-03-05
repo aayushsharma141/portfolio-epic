@@ -34,7 +34,7 @@ export function BusinessModelSlider() {
       animate={isInView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.8, delay: 0.2 }}
       className="col-span-2 md:col-span-3 lg:col-span-4 row-span-2 md:row-span-3 lg:row-span-4
-                 exp-glass-card overflow-hidden relative"
+                 border border-[hsl(var(--exp-border))] overflow-hidden relative"
     >
       <div
         ref={containerRef}
@@ -47,10 +47,13 @@ export function BusinessModelSlider() {
       >
         {/* Old Model (Left) */}
         <div
-          className="absolute inset-0 bg-gradient-to-br from-neutral-800 to-neutral-900 grayscale-50 p-6 md:p-8 flex flex-col justify-center"
-          style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
+          className="absolute inset-0 p-6 md:p-8 flex flex-col justify-center"
+          style={{
+            clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
+            background: 'linear-gradient(135deg, hsl(var(--exp-surface)), hsl(var(--exp-surface2)))',
+          }}
         >
-          <span className="text-xs md:text-sm uppercase tracking-wider text-neutral-400 mb-4">Volume-Driven</span>
+          <span className="font-exp-mono text-[9px] tracking-[0.2em] uppercase text-exp-text-secondary mb-4">Volume-Driven</span>
           <ul className="space-y-2 md:space-y-3">
             {oldModelKeywords.map((keyword, i) => (
               <motion.li
@@ -58,7 +61,7 @@ export function BusinessModelSlider() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={isInView ? { opacity: 1, x: 0 } : {}}
                 transition={{ delay: 0.3 + i * 0.1 }}
-                className="text-sm md:text-base lg:text-lg text-neutral-300"
+                className="font-exp-serif text-sm md:text-base lg:text-lg text-exp-text-secondary"
               >
                 • {keyword}
               </motion.li>
@@ -68,10 +71,13 @@ export function BusinessModelSlider() {
 
         {/* New Model (Right) */}
         <div
-          className="absolute inset-0 bg-gradient-to-br from-exp-purple-dark to-exp-purple-electric p-6 md:p-8 flex flex-col justify-center items-end text-right"
-          style={{ clipPath: `inset(0 0 0 ${sliderPosition}%)` }}
+          className="absolute inset-0 p-6 md:p-8 flex flex-col justify-center items-end text-right"
+          style={{
+            clipPath: `inset(0 0 0 ${sliderPosition}%)`,
+            background: 'linear-gradient(135deg, hsl(var(--exp-purple-dark)), hsl(var(--exp-accent)))',
+          }}
         >
-          <span className="text-xs md:text-sm uppercase tracking-wider text-exp-purple-lavender mb-4">Value-Driven</span>
+          <span className="font-exp-mono text-[9px] tracking-[0.2em] uppercase text-exp-gold mb-4">Value-Driven</span>
           <ul className="space-y-2 md:space-y-3">
             {newModelKeywords.map((keyword, i) => (
               <motion.li
@@ -79,7 +85,7 @@ export function BusinessModelSlider() {
                 initial={{ opacity: 0, x: 20 }}
                 animate={isInView ? { opacity: 1, x: 0 } : {}}
                 transition={{ delay: 0.3 + i * 0.1 }}
-                className="text-sm md:text-base lg:text-lg text-white"
+                className="font-exp-serif text-sm md:text-base lg:text-lg text-exp-text-primary"
               >
                 {keyword} •
               </motion.li>
@@ -94,18 +100,19 @@ export function BusinessModelSlider() {
           onMouseDown={() => setIsDragging(true)}
           onTouchStart={() => setIsDragging(true)}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-exp-cyan to-exp-lime" />
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, hsl(var(--exp-accent)), hsl(var(--exp-gold)))' }} />
           <div
             className={cn(
               'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
-              'w-10 h-10 rounded-full bg-white shadow-lg',
+              'w-10 h-10 rounded-full shadow-lg',
               'flex items-center justify-center transition-transform',
               isDragging && 'scale-110'
             )}
+            style={{ background: 'hsl(var(--exp-text-primary))' }}
           >
             <div className="flex gap-0.5">
-              <div className="w-0.5 h-4 bg-neutral-400 rounded" />
-              <div className="w-0.5 h-4 bg-neutral-400 rounded" />
+              <div className="w-0.5 h-4 rounded" style={{ background: 'hsl(var(--exp-dim))' }} />
+              <div className="w-0.5 h-4 rounded" style={{ background: 'hsl(var(--exp-dim))' }} />
             </div>
           </div>
         </div>
