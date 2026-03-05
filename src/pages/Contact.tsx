@@ -9,6 +9,7 @@ import { Separator } from '@/components/ui/separator';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { KineticText } from '@/components/ui/KineticText';
 import { MagneticCard } from '@/components/ui/MagneticCard';
+import { FloatingIcons } from '@/components/ui/FloatingIcons';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,11 +20,6 @@ const socialBrandColors: Record<string, string> = {
   twitter: '#1DA1F2',
 };
 
-/**
- * Contact page — Phase 6 Cyber-Luxury overhaul
- * KineticText hero, magnetic contact cards, spring-physics social icons,
- * claymorphism Quick Response, GSAP ScrollTrigger reveals
- */
 export default function Contact() {
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +31,19 @@ export default function Contact() {
         duration: 4, repeat: -1, ease: 'none',
       });
 
-      // ── Parallax: hero text drifts up on scroll ──
+      // ── Hero watermark parallax ──
+      gsap.to('.contact-watermark', {
+        y: 70,
+        scrollTrigger: { trigger: '.contact-hero', start: 'top top', end: 'bottom top', scrub: 1 },
+      });
+
+      // ── Hero light ray drift ──
+      gsap.to('.contact-light-ray', {
+        y: 90, x: 40, scale: 1.3,
+        scrollTrigger: { trigger: '.contact-hero', start: 'top top', end: 'bottom top', scrub: 0.8 },
+      });
+
+      // ── Hero text drifts up on scroll ──
       gsap.to('.contact-hero-text', {
         y: -40,
         scrollTrigger: { trigger: '.contact-hero-text', start: 'top bottom', end: 'bottom top', scrub: 1 },
@@ -54,11 +62,8 @@ export default function Contact() {
       // Contact info cards stagger with scale-on-scroll
       gsap.fromTo('.contact-info-card',
         { y: 40, opacity: 0, scale: 0.9 },
-        {
-          y: 0, opacity: 1, scale: 1,
-          duration: 0.7, stagger: 0.15, ease: 'back.out(1.4)',
-          scrollTrigger: { trigger: '.contact-info-section', start: 'top 80%' },
-        }
+        { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.15, ease: 'back.out(1.4)',
+          scrollTrigger: { trigger: '.contact-info-section', start: 'top 80%' } }
       );
       gsap.to('.contact-info-section', {
         y: 15,
@@ -68,21 +73,15 @@ export default function Contact() {
       // Social icons stagger with spring
       gsap.fromTo('.social-icon',
         { scale: 0, opacity: 0, rotation: -20 },
-        {
-          scale: 1, opacity: 1, rotation: 0,
-          duration: 0.5, stagger: { each: 0.08, from: 'center' }, ease: 'back.out(3)',
-          scrollTrigger: { trigger: '.social-section', start: 'top 85%' },
-        }
+        { scale: 1, opacity: 1, rotation: 0, duration: 0.5, stagger: { each: 0.08, from: 'center' }, ease: 'back.out(3)',
+          scrollTrigger: { trigger: '.social-section', start: 'top 85%' } }
       );
 
       // Quick Response card — scale-on-scroll
       gsap.fromTo('.quick-response-card',
         { y: 50, opacity: 0, scale: 0.88 },
-        {
-          y: 0, opacity: 1, scale: 1,
-          duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: '.quick-response-card', start: 'top 85%' },
-        }
+        { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: '.quick-response-card', start: 'top 85%' } }
       );
     }, pageRef);
 
@@ -98,15 +97,31 @@ export default function Contact() {
 
   return (
     <>
-      <SEOHead
-        title="Contact"
-        description={`Get in touch with ${personalInfo.name} for collaborations, projects, and growth partnerships. ${personalInfo.availability}`}
-      />
+      <SEOHead title="Contact" description={`Get in touch with ${personalInfo.name} for collaborations, projects, and growth partnerships.`} />
 
       <div ref={pageRef} className="min-h-screen">
-        {/* Hero Section */}
-        <section className="py-24 md:py-32 px-6 lg:px-8 border-b border-border">
-          <div className="contact-hero-text max-w-4xl mx-auto text-center space-y-6">
+        {/* Hero Section — Antigravity/Antimatter inspired */}
+        <section className="contact-hero relative py-24 md:py-32 px-6 lg:px-8 border-b border-border overflow-hidden">
+          {/* Floating code icons */}
+          <FloatingIcons className="z-[1]" count={14} />
+
+          {/* Diagonal light ray */}
+          <div
+            className="contact-light-ray absolute -right-[120px] -top-[50px] w-[500px] h-[600px] pointer-events-none z-0"
+            style={{
+              background: `conic-gradient(from 310deg at 65% 35%, transparent 0deg, hsl(var(--brand-sky) / 0.08) 15deg, hsl(var(--brand-sky) / 0.18) 30deg, hsl(var(--brand-sky) / 0.08) 45deg, transparent 60deg, transparent 360deg)`,
+              filter: 'blur(45px)',
+            }}
+          />
+
+          {/* Watermark */}
+          <div className="contact-watermark absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+            <span className="text-[14vw] font-bold tracking-tighter text-foreground/[0.03] whitespace-nowrap select-none">
+              CONTACT
+            </span>
+          </div>
+
+          <div className="contact-hero-text max-w-4xl mx-auto text-center space-y-6 relative z-10">
             <KineticText
               text="Get in Touch"
               as="h1"
@@ -128,22 +143,16 @@ export default function Contact() {
           </div>
         </section>
 
-        {/* Availability Banner — pulse gradient sweep */}
+        {/* Availability Banner */}
         <section
           className="availability-banner py-6 px-6 lg:px-8 border-b border-primary/20 overflow-hidden"
           style={{
-            backgroundImage:
-              'linear-gradient(90deg, hsl(var(--primary) / 0.03) 0%, hsl(var(--primary) / 0.1) 50%, hsl(var(--primary) / 0.03) 100%)',
+            backgroundImage: 'linear-gradient(90deg, hsl(var(--primary) / 0.03) 0%, hsl(var(--primary) / 0.1) 50%, hsl(var(--primary) / 0.03) 100%)',
             backgroundSize: '200% 100%',
           }}
         >
           <div className="max-w-5xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex items-center justify-center gap-3 text-center"
-            >
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, delay: 0.3 }} className="flex items-center justify-center gap-3 text-center">
               <div className="relative">
                 <Clock className="size-5 text-primary" />
                 <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: 'hsl(142 71% 45%)' }} />
@@ -160,17 +169,8 @@ export default function Contact() {
               {/* Contact Form */}
               <div className="contact-form-section space-y-6" style={{ opacity: 0 }}>
                 <div className="space-y-3">
-                  <KineticText
-                    text="Send a Message"
-                    as="h2"
-                    className="text-3xl md:text-4xl font-light tracking-wide"
-                    variant="words"
-                    scrollTrigger
-                    stagger={0.08}
-                  />
-                  <p className="text-muted-foreground font-light">
-                    Fill out the form below and I'll get back to you within 24-48 hours.
-                  </p>
+                  <KineticText text="Send a Message" as="h2" className="text-3xl md:text-4xl font-light tracking-wide" variant="words" scrollTrigger stagger={0.08} />
+                  <p className="text-muted-foreground font-light">Fill out the form below and I'll get back to you within 24-48 hours.</p>
                 </div>
                 <ContactForm />
               </div>
@@ -178,22 +178,12 @@ export default function Contact() {
               {/* Contact Information */}
               <div className="contact-info-section space-y-8">
                 <div className="space-y-3">
-                  <KineticText
-                    text="Contact Information"
-                    as="h2"
-                    className="text-3xl md:text-4xl font-light tracking-wide"
-                    variant="words"
-                    scrollTrigger
-                    stagger={0.08}
-                  />
-                  <p className="text-muted-foreground font-light">
-                    Prefer to reach out directly? Here's how you can contact me.
-                  </p>
+                  <KineticText text="Contact Information" as="h2" className="text-3xl md:text-4xl font-light tracking-wide" variant="words" scrollTrigger stagger={0.08} />
+                  <p className="text-muted-foreground font-light">Prefer to reach out directly? Here's how you can contact me.</p>
                 </div>
 
                 <Separator />
 
-                {/* Contact Detail Cards — Magnetic */}
                 <div className="space-y-4">
                   <MagneticCard className="contact-info-card" style={{ opacity: 0 }}>
                     <div className="flex items-start gap-4 group">
@@ -202,12 +192,7 @@ export default function Contact() {
                       </div>
                       <div className="space-y-1">
                         <p className="text-sm font-light tracking-wide text-muted-foreground">Email</p>
-                        <a
-                          href={`mailto:${personalInfo.email}`}
-                          className="text-base md:text-lg font-light hover:text-primary transition-colors"
-                        >
-                          {personalInfo.email}
-                        </a>
+                        <a href={`mailto:${personalInfo.email}`} className="text-base md:text-lg font-light hover:text-primary transition-colors">{personalInfo.email}</a>
                       </div>
                     </div>
                   </MagneticCard>
@@ -219,12 +204,7 @@ export default function Contact() {
                       </div>
                       <div className="space-y-1">
                         <p className="text-sm font-light tracking-wide text-muted-foreground">Phone</p>
-                        <a
-                          href={`tel:${personalInfo.phone}`}
-                          className="text-base md:text-lg font-light hover:text-primary transition-colors"
-                        >
-                          {personalInfo.phone}
-                        </a>
+                        <a href={`tel:${personalInfo.phone}`} className="text-base md:text-lg font-light hover:text-primary transition-colors">{personalInfo.phone}</a>
                       </div>
                     </div>
                   </MagneticCard>
@@ -244,63 +224,36 @@ export default function Contact() {
 
                 <Separator />
 
-                {/* Social Links — Spring physics hover */}
                 <div className="social-section space-y-4">
-                  <h3 className="text-lg font-light tracking-wide text-muted-foreground">
-                    Connect on Social
-                  </h3>
+                  <h3 className="text-lg font-light tracking-wide text-muted-foreground">Connect on Social</h3>
                   <div className="flex items-center gap-3">
                     {socialLinks.map(({ key, url, Icon }) => (
-                      <motion.a
-                        key={key}
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <motion.a key={key} href={url} target="_blank" rel="noopener noreferrer"
                         className="social-icon p-3 border border-border rounded-xl transition-all duration-300"
                         style={{ opacity: 0 }}
-                        whileHover={{
-                          scale: 1.2,
-                          boxShadow: `0 0 20px ${socialBrandColors[key]}40`,
-                          borderColor: socialBrandColors[key],
-                        }}
+                        whileHover={{ scale: 1.2, boxShadow: `0 0 20px ${socialBrandColors[key]}40`, borderColor: socialBrandColors[key] }}
                         whileTap={{ scale: 0.9 }}
                         transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                        aria-label={key}
-                      >
+                        aria-label={key}>
                         <Icon className="size-5" />
                       </motion.a>
                     ))}
                   </div>
                 </div>
 
-                {/* Quick Response — Claymorphism */}
-                <div
-                  className="quick-response-card rounded-2xl p-6 relative overflow-hidden"
+                <div className="quick-response-card rounded-2xl p-6 relative overflow-hidden"
                   style={{
-                    opacity: 0,
-                    background: 'hsl(var(--card))',
-                    boxShadow:
-                      'inset 0 2px 4px hsl(var(--primary) / 0.08), inset 0 -2px 4px hsl(var(--background) / 0.5), 0 8px 24px -4px hsl(var(--foreground) / 0.08), 0 2px 8px -2px hsl(var(--foreground) / 0.04)',
+                    opacity: 0, background: 'hsl(var(--card))',
+                    boxShadow: 'inset 0 2px 4px hsl(var(--primary) / 0.08), inset 0 -2px 4px hsl(var(--background) / 0.5), 0 8px 24px -4px hsl(var(--foreground) / 0.08), 0 2px 8px -2px hsl(var(--foreground) / 0.04)',
                     border: '1px solid hsl(var(--border) / 0.6)',
-                  }}
-                >
-                  {/* Soft inner highlight for claymorphism depth */}
-                  <div
-                    className="absolute inset-0 rounded-2xl pointer-events-none"
-                    style={{
-                      background:
-                        'linear-gradient(135deg, hsl(var(--primary) / 0.06) 0%, transparent 50%, hsl(var(--primary) / 0.03) 100%)',
-                    }}
-                  />
+                  }}>
+                  <div className="absolute inset-0 rounded-2xl pointer-events-none" style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.06) 0%, transparent 50%, hsl(var(--primary) / 0.03) 100%)' }} />
                   <div className="relative z-10">
                     <div className="flex items-center gap-3 mb-3">
                       <Send className="size-5 text-primary" />
                       <h3 className="text-lg font-medium">Quick Response</h3>
                     </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      I typically respond to messages within 24-48 hours. For urgent matters,
-                      feel free to call directly.
-                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">I typically respond to messages within 24-48 hours. For urgent matters, feel free to call directly.</p>
                   </div>
                 </div>
               </div>

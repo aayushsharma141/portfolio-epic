@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Instagram, Linkedin, Github, Mail, MapPin, Twitter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Instagram, Linkedin, Github, Mail, MapPin, Twitter } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { personalInfo } from '@/data/portfolio';
@@ -9,41 +9,21 @@ import { KineticText } from '@/components/ui/KineticText';
 import { ClipRevealImage } from '@/components/ui/ClipRevealImage';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
 import { GrowthTimeline } from '@/components/ui/GrowthTimeline';
+import { FloatingIcons } from '@/components/ui/FloatingIcons';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const philosophicalQuotes = [
-  {
-    quote: "Every skill mastered is a tool for service, every project completed is a lesson learned.",
-    author: "Personal Philosophy"
-  },
-  {
-    quote: "Growth happens at the intersection of discipline and creativity.",
-    author: "Daily Reminder"
-  },
-  {
-    quote: "I examine my own path — questioning, learning, growing with every challenge.",
-    author: "Core Belief"
-  }
+  { quote: "Every skill mastered is a tool for service, every project completed is a lesson learned.", author: "Personal Philosophy" },
+  { quote: "Growth happens at the intersection of discipline and creativity.", author: "Daily Reminder" },
+  { quote: "I examine my own path — questioning, learning, growing with every challenge.", author: "Core Belief" },
 ];
 
 const coreValues = [
-  {
-    title: "Continuous Learning",
-    description: "Every day presents an opportunity to learn something new and expand my capabilities."
-  },
-  {
-    title: "Attention to Detail",
-    description: "Excellence lies in the details — whether in spreadsheets or website designs."
-  },
-  {
-    title: "Growth Partnership",
-    description: "I believe in building relationships that foster mutual growth and success."
-  },
-  {
-    title: "Creative Problem-Solving",
-    description: "Finding innovative solutions to complex challenges is what drives me forward."
-  }
+  { title: "Continuous Learning", description: "Every day presents an opportunity to learn something new and expand my capabilities." },
+  { title: "Attention to Detail", description: "Excellence lies in the details — whether in spreadsheets or website designs." },
+  { title: "Growth Partnership", description: "I believe in building relationships that foster mutual growth and success." },
+  { title: "Creative Problem-Solving", description: "Finding innovative solutions to complex challenges is what drives me forward." },
 ];
 
 export default function About() {
@@ -55,7 +35,7 @@ export default function About() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // ── Hero parallax: portrait drifts up, bio drifts down ──
+      // ── Hero parallax: portrait drifts up, bio drifts down (counter-motion) ──
       gsap.to('.about-portrait-col', {
         y: -50,
         scrollTrigger: { trigger: '.about-portrait-col', start: 'top bottom', end: 'bottom top', scrub: 1 },
@@ -63,6 +43,18 @@ export default function About() {
       gsap.to('.about-bio-col', {
         y: 30,
         scrollTrigger: { trigger: '.about-bio-col', start: 'top bottom', end: 'bottom top', scrub: 1.3 },
+      });
+
+      // Hero section watermark parallax
+      gsap.to('.about-watermark', {
+        y: 80,
+        scrollTrigger: { trigger: '.about-hero', start: 'top top', end: 'bottom top', scrub: 1 },
+      });
+
+      // Hero light ray drift
+      gsap.to('.about-light-ray', {
+        y: 100, x: 30, scale: 1.2,
+        scrollTrigger: { trigger: '.about-hero', start: 'top top', end: 'bottom top', scrub: 0.8 },
       });
 
       // Biography paragraphs — alternating left/right slides
@@ -106,7 +98,7 @@ export default function About() {
         );
       }
 
-      // ── Quotes section: parallax on background + scale-on-scroll cards ──
+      // ── Quotes section: scale-on-scroll cards with 3D rotation ──
       if (quotesRef.current) {
         const cards = quotesRef.current.querySelectorAll('.quote-card');
         gsap.fromTo(cards,
@@ -120,7 +112,7 @@ export default function About() {
         );
       }
 
-      // ── Values: 3D flip entrance with counter-motion drift ──
+      // ── Values: 3D flip entrance with multi-speed drift ──
       if (valuesRef.current) {
         const cards = valuesRef.current.querySelectorAll('.value-card');
         gsap.fromTo(cards,
@@ -132,7 +124,6 @@ export default function About() {
             scrollTrigger: { trigger: valuesRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
-        // Each card drifts at slightly different speed
         cards.forEach((card, i) => {
           gsap.to(card, {
             y: -10 * (i + 1),
@@ -154,9 +145,28 @@ export default function About() {
       />
       
       <div className="min-h-screen">
-        {/* Hero Section */}
-        <section className="py-24 md:py-32 px-6 lg:px-8 border-b border-border">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
+        {/* Hero Section — Antimatter/Antigravity inspired */}
+        <section className="about-hero relative py-24 md:py-32 px-6 lg:px-8 border-b border-border overflow-hidden">
+          {/* Floating code icons */}
+          <FloatingIcons className="z-[1]" count={16} />
+
+          {/* Diagonal light ray */}
+          <div
+            className="about-light-ray absolute -left-[150px] -top-[80px] w-[600px] h-[700px] pointer-events-none z-0"
+            style={{
+              background: `conic-gradient(from 210deg at 25% 35%, transparent 0deg, hsl(var(--brand-sky) / 0.1) 20deg, hsl(var(--brand-sky) / 0.2) 35deg, hsl(var(--brand-sky) / 0.1) 50deg, transparent 65deg, transparent 360deg)`,
+              filter: 'blur(50px)',
+            }}
+          />
+
+          {/* Watermark */}
+          <div className="about-watermark absolute inset-0 flex items-center justify-center pointer-events-none z-0">
+            <span className="text-[15vw] font-bold tracking-tighter text-foreground/[0.03] whitespace-nowrap select-none">
+              ABOUT
+            </span>
+          </div>
+
+          <div className="max-w-4xl mx-auto text-center space-y-6 relative z-10">
             <KineticText
               text="About Me"
               as="h1"
@@ -228,7 +238,6 @@ export default function About() {
 
               {/* Biography and Info */}
               <div className="about-bio-col space-y-8">
-                {/* Name and Tagline */}
                 <div className="space-y-3">
                   <KineticText
                     text={personalInfo.name}
@@ -256,7 +265,6 @@ export default function About() {
 
                 <Separator />
 
-                {/* Biography — alternating stagger */}
                 <div ref={bioRef} className="space-y-4">
                   {personalInfo.biography.split('\n\n').map((paragraph, index) => (
                     <p
@@ -269,7 +277,6 @@ export default function About() {
                   ))}
                 </div>
 
-                {/* Contact Info */}
                 <div ref={contactBoxRef} className="pt-4 space-y-3 bg-card/50 rounded-xl p-4 border border-border/50" style={{ opacity: 0 }}>
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="size-4 text-primary" />
@@ -287,42 +294,20 @@ export default function About() {
           </div>
         </section>
 
-        {/* Philosophical Quotes Section — SpotlightCard glassmorphism */}
+        {/* Philosophical Quotes Section */}
         <section className="py-16 md:py-24 px-6 lg:px-8 bg-card/30 border-y border-border">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Mindset</p>
-              <KineticText
-                text="Philosophy & Mindset"
-                as="h2"
-                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
-                variant="words"
-                stagger={0.1}
-                scrollTrigger
-                fromY={50}
-                duration={0.8}
-              />
-              <KineticText
-                text="Principles that guide my professional journey"
-                as="p"
-                className="text-muted-foreground font-light"
-                variant="words"
-                stagger={0.05}
-                scrollTrigger
-                delay={0.2}
-                fromY={20}
-                fromRotation={0}
-                duration={0.5}
-              />
+              <KineticText text="Philosophy & Mindset" as="h2" className="text-3xl md:text-4xl font-light tracking-wide mb-4" variant="words" stagger={0.1} scrollTrigger fromY={50} duration={0.8} />
+              <KineticText text="Principles that guide my professional journey" as="p" className="text-muted-foreground font-light" variant="words" stagger={0.05} scrollTrigger delay={0.2} fromY={20} fromRotation={0} duration={0.5} />
             </div>
 
             <div ref={quotesRef} className="grid md:grid-cols-3 gap-6">
               {philosophicalQuotes.map((item, index) => (
                 <div key={index} className="quote-card" style={{ opacity: 0 }}>
                   <SpotlightCard className="h-full">
-                    <p className="text-lg italic text-foreground mb-4 leading-relaxed">
-                      "{item.quote}"
-                    </p>
+                    <p className="text-lg italic text-foreground mb-4 leading-relaxed">"{item.quote}"</p>
                     <p className="text-sm text-primary font-medium">— {item.author}</p>
                   </SpotlightCard>
                 </div>
@@ -336,61 +321,20 @@ export default function About() {
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Timeline</p>
-              <KineticText
-                text="My Growth Journey"
-                as="h2"
-                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
-                variant="words"
-                stagger={0.1}
-                scrollTrigger
-                fromY={50}
-                duration={0.8}
-              />
-              <KineticText
-                text="From market research to web development — each chapter has shaped who I am today"
-                as="p"
-                className="text-muted-foreground font-light max-w-2xl mx-auto"
-                variant="words"
-                stagger={0.03}
-                scrollTrigger
-                delay={0.2}
-                fromY={20}
-                fromRotation={0}
-                duration={0.5}
-              />
+              <KineticText text="My Growth Journey" as="h2" className="text-3xl md:text-4xl font-light tracking-wide mb-4" variant="words" stagger={0.1} scrollTrigger fromY={50} duration={0.8} />
+              <KineticText text="From market research to web development — each chapter has shaped who I am today" as="p" className="text-muted-foreground font-light max-w-2xl mx-auto" variant="words" stagger={0.03} scrollTrigger delay={0.2} fromY={20} fromRotation={0} duration={0.5} />
             </div>
-
             <GrowthTimeline />
           </div>
         </section>
 
-        {/* Core Values Section — 3D flip entrance */}
+        {/* Core Values Section */}
         <section className="py-16 md:py-24 px-6 lg:px-8 bg-card/30 border-t border-border">
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
               <p className="text-primary font-medium mb-2 uppercase tracking-wider text-sm">Values</p>
-              <KineticText
-                text="Core Values"
-                as="h2"
-                className="text-3xl md:text-4xl font-light tracking-wide mb-4"
-                variant="words"
-                stagger={0.12}
-                scrollTrigger
-                fromY={50}
-                duration={0.8}
-              />
-              <KineticText
-                text="What I bring to every project and collaboration"
-                as="p"
-                className="text-muted-foreground font-light"
-                variant="words"
-                stagger={0.04}
-                scrollTrigger
-                delay={0.2}
-                fromY={20}
-                fromRotation={0}
-                duration={0.5}
-              />
+              <KineticText text="Core Values" as="h2" className="text-3xl md:text-4xl font-light tracking-wide mb-4" variant="words" stagger={0.12} scrollTrigger fromY={50} duration={0.8} />
+              <KineticText text="What I bring to every project and collaboration" as="p" className="text-muted-foreground font-light" variant="words" stagger={0.04} scrollTrigger delay={0.2} fromY={20} fromRotation={0} duration={0.5} />
             </div>
 
             <div ref={valuesRef} className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" style={{ perspective: '800px' }}>
@@ -400,19 +344,14 @@ export default function About() {
                   className="value-card bg-card border border-border rounded-2xl p-6 text-center group hover:border-primary/30 transition-all duration-300"
                   style={{ opacity: 0, transformStyle: 'preserve-3d' }}
                 >
-                  <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {value.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {value.description}
-                  </p>
+                  <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">{value.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{value.description}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Bottom spacing */}
         <div className="h-16" />
       </div>
     </>
