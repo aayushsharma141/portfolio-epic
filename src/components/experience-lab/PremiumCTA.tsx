@@ -18,34 +18,37 @@ export function PremiumCTA({ href, children, variant = 'primary' }: PremiumCTAPr
     <Link to={href}>
       <motion.div
         className={cn(
-          'relative inline-flex items-center gap-3 px-8 py-4 rounded-xl font-semibold text-base',
-          'overflow-hidden cursor-pointer transition-all duration-300',
+          'relative inline-flex items-center gap-3 px-8 py-4 font-exp-sans text-[11px] font-bold',
+          'tracking-[0.15em] uppercase overflow-hidden cursor-pointer transition-all duration-300',
           isPrimary
-            ? 'bg-gradient-to-r from-exp-purple-dark to-exp-purple-electric text-white border-2 border-transparent'
-            : 'bg-transparent text-exp-text-primary border-2 border-white/20 hover:border-exp-cyan/50'
+            ? 'text-white border-none'
+            : 'bg-transparent text-exp-text-primary border border-[hsl(var(--exp-border))]'
         )}
-        whileHover={{ scale: 1.05, boxShadow: isPrimary 
-          ? '0 0 40px hsla(189, 94%, 43%, 0.6), 0 0 60px hsla(262, 83%, 58%, 0.4)' 
-          : '0 0 30px hsla(189, 94%, 43%, 0.3)'
+        style={isPrimary ? {
+          background: 'hsl(var(--exp-accent))',
+          clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))',
+        } : undefined}
+        whileHover={{
+          scale: 1.02,
+          y: -2,
+          boxShadow: isPrimary
+            ? '0 12px 32px hsl(var(--exp-accent) / 0.4)'
+            : '0 8px 24px hsl(0 0% 0% / 0.3)',
         }}
         whileTap={{ scale: 0.95 }}
       >
-        {/* Shimmer effect */}
+        {/* Shimmer effect for primary */}
         {isPrimary && (
           <motion.div
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.2), transparent)',
+            }}
             animate={{ x: ['-100%', '200%'] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
           />
         )}
 
-        {/* Hover gradient overlay */}
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-r from-exp-cyan/20 to-exp-lime/20 opacity-0"
-          whileHover={{ opacity: 0.2 }}
-        />
-
-        {/* Content */}
         <span className="relative z-10">{children}</span>
         
         <motion.div
@@ -53,7 +56,7 @@ export function PremiumCTA({ href, children, variant = 'primary' }: PremiumCTAPr
           whileHover={{ y: -3 }}
           transition={{ type: 'spring', stiffness: 400, damping: 10 }}
         >
-          <Icon className="w-5 h-5" />
+          <Icon className="w-4 h-4" />
         </motion.div>
       </motion.div>
     </Link>
