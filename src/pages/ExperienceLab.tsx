@@ -138,7 +138,7 @@ export default function ExperienceLab() {
 
       <GradientMeshBackground />
       {enableParticles && <ParticleDust />}
-      {!prefersReducedMotion && <FluidCursor />}
+      
 
       <main id="main-content" className="relative min-h-screen">
         {/* Scroll progress bar */}
