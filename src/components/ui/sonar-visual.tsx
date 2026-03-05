@@ -122,11 +122,12 @@ export function SonarVisual({ className }: SonarVisualProps) {
       </div>
 
       {/* Floating labels */}
+      {/* Floating labels — hidden on mobile to prevent overlap with hero text */}
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.5 }}
-        className="absolute top-1/4 left-0 flex items-center gap-2"
+        className="absolute top-[15%] left-0 hidden md:flex items-center gap-2"
       >
         <div className="w-8 h-px bg-gradient-to-r from-transparent to-brand-sky/50" />
         <span className="text-xs text-muted-foreground font-mono">Web Development</span>
@@ -136,7 +137,7 @@ export function SonarVisual({ className }: SonarVisualProps) {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.7 }}
-        className="absolute top-1/3 right-0 flex items-center gap-2"
+        className="absolute top-[25%] right-0 hidden md:flex items-center gap-2"
       >
         <span className="text-xs text-muted-foreground font-mono">Digital Strategy</span>
         <div className="w-8 h-px bg-gradient-to-l from-transparent to-brand-sky/50" />
@@ -146,7 +147,7 @@ export function SonarVisual({ className }: SonarVisualProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.9 }}
-        className="absolute bottom-1/4 left-1/4 flex items-center gap-2"
+        className="absolute bottom-[20%] left-[15%] hidden md:flex items-center gap-2"
       >
         <div className="w-6 h-px bg-brand-sky/50" />
         <span className="text-xs text-muted-foreground font-mono">Growth</span>
