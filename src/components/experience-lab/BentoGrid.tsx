@@ -55,14 +55,14 @@ export function BentoSection({ label, index, children, id }: BentoSectionProps) 
 
       {/* Section Content Grid */}
       <div className="grid grid-cols-2 md:grid-cols-6 lg:grid-cols-12 gap-4 md:gap-5 lg:gap-6">
-        {Array.isArray(children)
+      {Array.isArray(children)
           ? children.map((child, i) => (
-              <div key={i} className="bento-child contents">
+              <div key={i} className="bento-child col-span-2 md:col-span-6 lg:col-span-12">
                 {child}
               </div>
             ))
           : (
-              <div className="bento-child contents">
+              <div className="bento-child col-span-2 md:col-span-6 lg:col-span-12">
                 {children}
               </div>
             )}
