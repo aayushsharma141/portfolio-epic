@@ -168,7 +168,7 @@ export default function ExperienceLab() {
                 <BentoGrid>
                   {/* Section 1: Strategic Framework */}
                   <BentoSection label="Strategic Framework" index={0} id="section-framework">
-                    <ExpandableCard title="Strategic Manifesto" expandedContent={<ManifestoExpandedContent />}>
+                    <ExpandableCard title="Strategic Manifesto" expandedContent={<ManifestoExpandedContent />} className="col-span-2 md:col-span-6 lg:col-span-8">
                       <ManifestoTile />
                     </ExpandableCard>
                     <VocabularyTerminal />
@@ -202,7 +202,7 @@ export default function ExperienceLab() {
                   {/* Section 5: Performance */}
                   <BentoSection label="Performance" index={4} id="section-performance">
                     <StrategyTicker />
-                    <ExpandableCard title="ROI Methodology" expandedContent={<ROIExpandedContent />}>
+                    <ExpandableCard title="ROI Methodology" expandedContent={<ROIExpandedContent />} className="col-span-2 md:col-span-6 lg:col-span-12">
                       <ROICalculator />
                     </ExpandableCard>
                     <PerformanceMeters />
