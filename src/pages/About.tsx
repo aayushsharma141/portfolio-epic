@@ -55,6 +55,16 @@ export default function About() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // ── Hero parallax: portrait drifts up, bio drifts down ──
+      gsap.to('.about-portrait-col', {
+        y: -50,
+        scrollTrigger: { trigger: '.about-portrait-col', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.about-bio-col', {
+        y: 30,
+        scrollTrigger: { trigger: '.about-bio-col', start: 'top bottom', end: 'bottom top', scrub: 1.3 },
+      });
+
       // Biography paragraphs — alternating left/right slides
       if (bioRef.current) {
         const paragraphs = bioRef.current.querySelectorAll('.bio-paragraph');
@@ -63,13 +73,8 @@ export default function About() {
             { opacity: 0, x: i % 2 === 0 ? -50 : 50 },
             {
               opacity: 1, x: 0,
-              duration: 0.8,
-              ease: 'back.out(1.7)',
-              scrollTrigger: {
-                trigger: p,
-                start: 'top 85%',
-                toggleActions: 'play none none reverse',
-              },
+              duration: 0.8, ease: 'back.out(1.7)',
+              scrollTrigger: { trigger: p, start: 'top 85%', toggleActions: 'play none none reverse' },
             }
           );
         });
@@ -82,11 +87,7 @@ export default function About() {
           {
             opacity: 1, y: 0,
             duration: 0.7, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: contactBoxRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: contactBoxRef.current, start: 'top 90%', toggleActions: 'play none none reverse' },
           }
         );
       }
@@ -100,49 +101,44 @@ export default function About() {
             opacity: 1, y: 0, scale: 1,
             duration: 0.5, ease: 'back.out(2)',
             stagger: 0.08,
-            scrollTrigger: {
-              trigger: socialRef.current,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: socialRef.current, start: 'top 90%', toggleActions: 'play none none reverse' },
           }
         );
       }
 
-      // Quote cards stagger
+      // ── Quotes section: parallax on background + scale-on-scroll cards ──
       if (quotesRef.current) {
         const cards = quotesRef.current.querySelectorAll('.quote-card');
         gsap.fromTo(cards,
-          { opacity: 0, y: 40, scale: 0.95 },
+          { opacity: 0, y: 50, scale: 0.85, rotateX: 8 },
           {
-            opacity: 1, y: 0, scale: 1,
-            duration: 0.7, ease: 'power3.out',
+            opacity: 1, y: 0, scale: 1, rotateX: 0,
+            duration: 0.8, ease: 'power3.out',
             stagger: 0.15,
-            scrollTrigger: {
-              trigger: quotesRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: quotesRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
       }
 
-      // Core values — 3D flip entrance
+      // ── Values: 3D flip entrance with counter-motion drift ──
       if (valuesRef.current) {
         const cards = valuesRef.current.querySelectorAll('.value-card');
         gsap.fromTo(cards,
-          { opacity: 0, rotateY: 15, y: 30, scale: 0.9 },
+          { opacity: 0, rotateY: 20, y: 40, scale: 0.85 },
           {
             opacity: 1, rotateY: 0, y: 0, scale: 1,
-            duration: 0.8, ease: 'power3.out',
+            duration: 0.9, ease: 'power3.out',
             stagger: 0.12,
-            scrollTrigger: {
-              trigger: valuesRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: valuesRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
+        // Each card drifts at slightly different speed
+        cards.forEach((card, i) => {
+          gsap.to(card, {
+            y: -10 * (i + 1),
+            scrollTrigger: { trigger: valuesRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 + i * 0.3 },
+          });
+        });
       }
     });
 
@@ -190,7 +186,7 @@ export default function About() {
           <div className="max-w-6xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
               {/* Portrait Image — Clip-path reveal */}
-              <div className="space-y-6">
+              <div className="about-portrait-col space-y-6">
                 <ClipRevealImage
                   src={personalInfo.portraitImage}
                   alt={personalInfo.name}
@@ -231,7 +227,7 @@ export default function About() {
               </div>
 
               {/* Biography and Info */}
-              <div className="space-y-8">
+              <div className="about-bio-col space-y-8">
                 {/* Name and Tagline */}
                 <div className="space-y-3">
                   <KineticText

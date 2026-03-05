@@ -58,9 +58,9 @@ export function HeroSection() {
       {/* Parallax floating geometry field */}
       <ParallaxField className="z-[1]" />
 
-      {/* Light ray effect from left */}
+      {/* Light ray effect from left — enhanced parallax */}
       <motion.div
-        style={{ y: bgY, opacity }}
+        style={{ y: useTransform(scrollY, [0, 600], [0, 120]), opacity }}
         className="absolute -left-40 top-0 w-[600px] h-[800px] pointer-events-none z-0"
       >
         <div

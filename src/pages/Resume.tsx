@@ -18,109 +18,64 @@ export default function Resume() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       // Hero subtitle + button entrance
-      gsap.fromTo(
-        '.resume-hero-sub',
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.8, delay: 0.4, ease: 'power3.out' }
-      );
-      gsap.fromTo(
-        '.resume-hero-btn',
-        { opacity: 0, y: 20, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.7, ease: 'back.out(1.7)' }
-      );
+      gsap.fromTo('.resume-hero-sub', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, delay: 0.4, ease: 'power3.out' });
+      gsap.fromTo('.resume-hero-btn', { opacity: 0, y: 20, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, delay: 0.7, ease: 'back.out(1.7)' });
 
-      // Work experience cards — staggered reveal
-      gsap.fromTo(
-        '.resume-job-card',
-        { opacity: 0, y: 40, rotateX: 8 },
-        {
-          opacity: 1,
-          y: 0,
-          rotateX: 0,
-          duration: 0.7,
-          stagger: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#resume-experience',
-            start: 'top 75%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      // Section headers
-      gsap.utils.toArray<HTMLElement>('.resume-section-icon').forEach((el) => {
-        gsap.fromTo(
-          el,
-          { opacity: 0, scale: 0, rotate: -45 },
-          {
-            opacity: 1,
-            scale: 1,
-            rotate: 0,
-            duration: 0.5,
-            ease: 'back.out(2)',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
+      // ── Counter-motion: experience column drifts up, sidebar drifts down ──
+      gsap.to('#resume-experience', {
+        y: -30,
+        scrollTrigger: { trigger: '#resume-experience', start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.resume-sidebar', {
+        y: 20,
+        scrollTrigger: { trigger: '.resume-sidebar', start: 'top bottom', end: 'bottom top', scrub: 1.3 },
       });
 
-      // Education cards — slide from right
-      gsap.fromTo(
-        '.resume-edu-card',
-        { opacity: 0, x: 60 },
+      // ── Scale-on-scroll: work cards ──
+      gsap.fromTo('.resume-job-card',
+        { opacity: 0, y: 50, rotateX: 10, scale: 0.9 },
         {
-          opacity: 1,
-          x: 0,
-          duration: 0.6,
-          stagger: 0.12,
-          ease: 'back.out(1.7)',
-          scrollTrigger: {
-            trigger: '#resume-education',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
+          opacity: 1, y: 0, rotateX: 0, scale: 1,
+          duration: 0.8, stagger: 0.15, ease: 'power3.out',
+          scrollTrigger: { trigger: '#resume-experience', start: 'top 75%', toggleActions: 'play none none reverse' },
         }
       );
 
-      // Certifications — spring pop
-      gsap.fromTo(
-        '.resume-cert-badge',
-        { opacity: 0, scale: 0.5, y: 20 },
+      // Section icons
+      gsap.utils.toArray<HTMLElement>('.resume-section-icon').forEach((el) => {
+        gsap.fromTo(el, { opacity: 0, scale: 0, rotate: -45 }, {
+          opacity: 1, scale: 1, rotate: 0, duration: 0.5, ease: 'back.out(2)',
+          scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+        });
+      });
+
+      // Education cards — slide + scale from right
+      gsap.fromTo('.resume-edu-card',
+        { opacity: 0, x: 60, scale: 0.9 },
         {
-          opacity: 1,
-          scale: 1,
-          y: 0,
-          duration: 0.5,
-          stagger: 0.08,
-          ease: 'back.out(3)',
-          scrollTrigger: {
-            trigger: '#resume-certifications',
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
+          opacity: 1, x: 0, scale: 1,
+          duration: 0.7, stagger: 0.12, ease: 'back.out(1.7)',
+          scrollTrigger: { trigger: '#resume-education', start: 'top 80%', toggleActions: 'play none none reverse' },
         }
       );
 
-      // Tools — staggered scale-in with rotation
-      gsap.fromTo(
-        '.resume-tool-badge',
-        { opacity: 0, scale: 0.6, rotate: -10 },
+      // Certifications — spring pop from center
+      gsap.fromTo('.resume-cert-badge',
+        { opacity: 0, scale: 0.4, y: 20 },
         {
-          opacity: 1,
-          scale: 1,
-          rotate: 0,
-          duration: 0.4,
-          stagger: 0.05,
-          ease: 'back.out(1.5)',
-          scrollTrigger: {
-            trigger: '#resume-tools',
-            start: 'top 85%',
-            toggleActions: 'play none none reverse',
-          },
+          opacity: 1, scale: 1, y: 0,
+          duration: 0.5, stagger: { each: 0.06, from: 'center' }, ease: 'back.out(3)',
+          scrollTrigger: { trigger: '#resume-certifications', start: 'top 80%', toggleActions: 'play none none reverse' },
+        }
+      );
+
+      // Tools — wave stagger with rotation
+      gsap.fromTo('.resume-tool-badge',
+        { opacity: 0, scale: 0.5, rotate: -15 },
+        {
+          opacity: 1, scale: 1, rotate: 0,
+          duration: 0.4, stagger: { each: 0.04, from: 'start' }, ease: 'back.out(1.5)',
+          scrollTrigger: { trigger: '#resume-tools', start: 'top 85%', toggleActions: 'play none none reverse' },
         }
       );
     }, pageRef);
@@ -157,7 +112,7 @@ export default function Resume() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8" style={{ perspective: '800px' }}>
             {/* ── Work Experience (with Drawing Timeline) ── */}
             <div id="resume-experience" className="lg:col-span-2 space-y-6">
               <div className="flex items-center gap-3 mb-6">
@@ -203,7 +158,7 @@ export default function Resume() {
             </div>
 
             {/* ── Sidebar ── */}
-            <div className="space-y-10">
+            <div className="resume-sidebar space-y-10">
               {/* Education */}
               <div id="resume-education">
                 <div className="flex items-center gap-3 mb-6">

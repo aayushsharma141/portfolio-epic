@@ -36,26 +36,14 @@ export default function Portfolio() {
     if (!container) return;
 
     const ctx = gsap.context(() => {
-      // Parallax on hero background orbs
+      // ── Bold parallax on hero orbs ──
       gsap.to('.portfolio-orb-1', {
-        y: -120,
-        x: 30,
-        scrollTrigger: {
-          trigger: '.portfolio-hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
+        y: -150, x: 50, scale: 1.5,
+        scrollTrigger: { trigger: '.portfolio-hero', start: 'top top', end: 'bottom top', scrub: 1 },
       });
       gsap.to('.portfolio-orb-2', {
-        y: -80,
-        x: -40,
-        scrollTrigger: {
-          trigger: '.portfolio-hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1.5,
-        },
+        y: -100, x: -60, scale: 0.7, rotation: 30,
+        scrollTrigger: { trigger: '.portfolio-hero', start: 'top top', end: 'bottom top', scrub: 1.5 },
       });
 
       // Hero subtitle, description, filters entrance
@@ -90,23 +78,16 @@ export default function Portfolio() {
         );
       });
 
-      // Card entrances — staggered per section
+      // Card entrances — scale-on-scroll with 3D rotation
       gsap.utils.toArray<HTMLElement>('.portfolio-card-grid').forEach((grid) => {
         const cards = grid.querySelectorAll<HTMLElement>('.portfolio-card');
         gsap.fromTo(cards,
-          { opacity: 0, y: 50, rotateY: 8 },
+          { opacity: 0, y: 60, rotateY: 12, scale: 0.88 },
           {
-            opacity: 1,
-            y: 0,
-            rotateY: 0,
-            duration: 0.7,
-            ease: 'back.out(1.4)',
+            opacity: 1, y: 0, rotateY: 0, scale: 1,
+            duration: 0.8, ease: 'back.out(1.4)',
             stagger: 0.12,
-            scrollTrigger: {
-              trigger: grid,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: grid, start: 'top 85%', toggleActions: 'play none none reverse' },
           }
         );
       });

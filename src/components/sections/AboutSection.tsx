@@ -28,23 +28,34 @@ export function AboutSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Image reveal
+      // ── Parallax: background orbs drift at different speeds ──
+      gsap.to('.about-orb-1', {
+        y: -100, scale: 1.3,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
+      });
+      gsap.to('.about-orb-2', {
+        y: 80, x: -40, scale: 0.8,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.8 },
+      });
+
+      // ── Counter-motion: image drifts up, content drifts down ──
       if (imageRef.current) {
         gsap.fromTo(imageRef.current,
           { opacity: 0, x: -60, scale: 0.95 },
           {
             opacity: 1, x: 0, scale: 1,
             duration: 1, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: imageRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: imageRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
+        // Slow upward drift as user scrolls
+        gsap.to(imageRef.current, {
+          y: -40,
+          scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+        });
       }
 
-      // Content reveal
+      // Content drifts slightly downward (counter-motion)
       if (contentRef.current) {
         const els = contentRef.current.querySelectorAll('.gsap-reveal');
         gsap.fromTo(els,
@@ -53,32 +64,38 @@ export function AboutSection() {
             opacity: 1, y: 0,
             duration: 0.7, ease: 'power3.out',
             stagger: 0.15,
-            scrollTrigger: {
-              trigger: contentRef.current,
-              start: 'top 75%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: contentRef.current, start: 'top 75%', toggleActions: 'play none none reverse' },
           }
         );
+        gsap.to(contentRef.current, {
+          y: 20,
+          scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
+        });
       }
 
-      // Stats counter reveal
+      // ── Scale-on-scroll: stats grow into view ──
       if (statsRef.current) {
         const cards = statsRef.current.querySelectorAll('.stat-card');
         gsap.fromTo(cards,
-          { opacity: 0, y: 30, scale: 0.9 },
+          { opacity: 0, y: 30, scale: 0.8 },
           {
             opacity: 1, y: 0, scale: 1,
             duration: 0.6, ease: 'back.out(1.7)',
             stagger: 0.12,
-            scrollTrigger: {
-              trigger: statsRef.current,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: statsRef.current, start: 'top 85%', toggleActions: 'play none none reverse' },
           }
         );
       }
+
+      // ── Decorative border elements parallax ──
+      gsap.to('.about-deco-1', {
+        y: -30, rotation: 8,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 0.8 },
+      });
+      gsap.to('.about-deco-2', {
+        y: 25, rotation: -5,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.2 },
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -88,16 +105,8 @@ export function AboutSection() {
     <section id="about" className="section-padding bg-secondary/30 relative overflow-hidden" ref={sectionRef}>
       {/* Background decorations */}
       <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], opacity: [0.03, 0.06, 0.03] }}
-          transition={{ duration: 10, repeat: Infinity }}
-          className="absolute top-20 right-20 w-96 h-96 bg-primary rounded-full blur-3xl"
-        />
-        <motion.div
-          animate={{ scale: [1, 1.1, 1], opacity: [0.03, 0.05, 0.03] }}
-          transition={{ duration: 12, repeat: Infinity, delay: 2 }}
-          className="absolute bottom-20 left-20 w-80 h-80 bg-accent rounded-full blur-3xl"
-        />
+        <div className="about-orb-1 absolute top-20 right-20 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+        <div className="about-orb-2 absolute bottom-20 left-20 w-80 h-80 bg-accent/5 rounded-full blur-3xl" />
       </div>
 
       <div className="container-custom relative">
@@ -142,8 +151,8 @@ export function AboutSection() {
             </div>
             
             {/* Decorative elements */}
-            <div className="absolute -bottom-6 -right-6 w-48 h-48 border border-primary/20 rounded-3xl -z-10" />
-            <div className="absolute -top-6 -left-6 w-32 h-32 border border-accent/20 rounded-3xl -z-10" />
+            <div className="about-deco-1 absolute -bottom-6 -right-6 w-48 h-48 border border-primary/20 rounded-3xl -z-10" />
+            <div className="about-deco-2 absolute -top-6 -left-6 w-32 h-32 border border-accent/20 rounded-3xl -z-10" />
           </div>
 
           {/* Content */}

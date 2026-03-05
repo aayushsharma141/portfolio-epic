@@ -68,17 +68,24 @@ export function TestimonialsSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      // ── Parallax: rotating borders drift at different speeds ──
+      gsap.to('.testimonial-ring-1', {
+        y: -80, rotation: 180,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.testimonial-ring-2', {
+        y: 60, rotation: -120,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
+      });
+
+      // ── Scale-on-scroll: card scales up dramatically ──
       if (cardRef.current) {
         gsap.fromTo(cardRef.current,
-          { opacity: 0, y: 50, scale: 0.95 },
+          { opacity: 0, y: 60, scale: 0.88 },
           {
             opacity: 1, y: 0, scale: 1,
-            duration: 0.9, ease: 'power3.out',
-            scrollTrigger: {
-              trigger: cardRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
+            duration: 1, ease: 'power3.out',
+            scrollTrigger: { trigger: cardRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
       }
@@ -98,16 +105,8 @@ export function TestimonialsSection() {
     <section id="testimonials" ref={sectionRef} className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 50, repeat: Infinity, ease: 'linear' }}
-          className="absolute top-20 -right-32 w-64 h-64 border border-primary/10 rounded-full"
-        />
-        <motion.div
-          animate={{ rotate: -360 }}
-          transition={{ duration: 70, repeat: Infinity, ease: 'linear' }}
-          className="absolute -bottom-20 -left-32 w-80 h-80 border border-accent/10 rounded-full"
-        />
+        <div className="testimonial-ring-1 absolute top-20 -right-32 w-64 h-64 border border-primary/10 rounded-full" />
+        <div className="testimonial-ring-2 absolute -bottom-20 -left-32 w-80 h-80 border border-accent/10 rounded-full" />
       </div>
 
       <div className="container-custom relative">

@@ -30,38 +30,40 @@ export function SkillsSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Bento grid cards stagger
+      // ── Parallax: background blurs drift at different rates ──
+      gsap.to('.skills-orb-1', {
+        y: -120, x: 40, scale: 1.4,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
+      });
+      gsap.to('.skills-orb-2', {
+        y: 90, x: -30, scale: 0.7,
+        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
+      });
+
+      // ── Scale-on-scroll: bento cards scale up from smaller ──
       if (gridRef.current) {
         const cards = gridRef.current.querySelectorAll('.skill-card');
         gsap.fromTo(cards,
-          { opacity: 0, y: 50, scale: 0.92 },
+          { opacity: 0, y: 60, scale: 0.85, rotateX: 10 },
           {
-            opacity: 1, y: 0, scale: 1,
-            duration: 0.7, ease: 'power3.out',
+            opacity: 1, y: 0, scale: 1, rotateX: 0,
+            duration: 0.8, ease: 'power3.out',
             stagger: 0.18,
-            scrollTrigger: {
-              trigger: gridRef.current,
-              start: 'top 80%',
-              toggleActions: 'play none none reverse',
-            },
+            scrollTrigger: { trigger: gridRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
       }
 
-      // Tools pills stagger
+      // ── Tools pills with wave-like stagger ──
       if (toolsRef.current) {
         const pills = toolsRef.current.querySelectorAll('.tool-pill');
         gsap.fromTo(pills,
-          { opacity: 0, scale: 0.7, y: 20 },
+          { opacity: 0, scale: 0.6, y: 30, rotation: -8 },
           {
-            opacity: 1, scale: 1, y: 0,
-            duration: 0.4, ease: 'back.out(1.7)',
-            stagger: 0.05,
-            scrollTrigger: {
-              trigger: toolsRef.current,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
+            opacity: 1, scale: 1, y: 0, rotation: 0,
+            duration: 0.5, ease: 'back.out(2)',
+            stagger: { each: 0.04, from: 'center' },
+            scrollTrigger: { trigger: toolsRef.current, start: 'top 85%', toggleActions: 'play none none reverse' },
           }
         );
       }
@@ -74,8 +76,8 @@ export function SkillsSection() {
     <section id="skills" className="section-padding relative overflow-hidden bg-brand-dark" ref={sectionRef}>
       {/* Background decoration */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 right-0 w-[500px] h-[500px] bg-brand-sky/5 rounded-full blur-[120px]" />
-        <div className="absolute bottom-1/4 left-0 w-[400px] h-[400px] bg-brand-sky/3 rounded-full blur-[100px]" />
+        <div className="skills-orb-1 absolute top-1/4 right-0 w-[500px] h-[500px] bg-brand-sky/5 rounded-full blur-[120px]" />
+        <div className="skills-orb-2 absolute bottom-1/4 left-0 w-[400px] h-[400px] bg-brand-sky/3 rounded-full blur-[100px]" />
       </div>
 
       <div className="container-custom relative">
