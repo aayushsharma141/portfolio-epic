@@ -1,4 +1,4 @@
-import { motion, useInView } from 'framer-motion';
+import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { useRef, useEffect, useCallback } from 'react';
 
 const stats = [
@@ -92,6 +92,11 @@ export function CoverHero() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
 
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const sphereY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
+  const sphereScale = useTransform(scrollYProgress, [0, 1], [1, 1.15]);
+  const textY = useTransform(scrollYProgress, [0, 1], ['0%', '-10%']);
+
   return (
     <section ref={ref} className="relative min-h-screen overflow-hidden bg-exp-void flex flex-col">
       {/* Background watermark text - Antimatter style */}
@@ -106,10 +111,10 @@ export function CoverHero() {
         </motion.div>
       </div>
 
-      {/* Particle sphere */}
-      <div className="absolute inset-0">
+      {/* Particle sphere - parallax: moves slower than text */}
+      <motion.div className="absolute inset-0" style={{ y: sphereY, scale: sphereScale }}>
         <ParticleSphere />
-      </div>
+      </motion.div>
 
       {/* Light ray effect - top-left */}
       <div
@@ -120,8 +125,8 @@ export function CoverHero() {
         }}
       />
 
-      {/* Main content - centered like Antigravity */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 text-center">
+      {/* Main content - centered like Antigravity, parallax: moves faster */}
+      <motion.div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 text-center" style={{ y: textY }}>
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
