@@ -191,7 +191,7 @@ export function CoverHero() {
             Work With Me
           </a>
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Bottom stats bar - Antimatter style */}
       <motion.div
