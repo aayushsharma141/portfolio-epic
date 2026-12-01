@@ -1,6 +1,7 @@
 import { useRef, useState, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface MagneticCardProps {
   children: ReactNode;
@@ -18,9 +19,10 @@ export function MagneticCard({ children, className, strength = 0.15, style }: Ma
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [spotPos, setSpotPos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!ref.current) return;
+    if (prefersReducedMotion || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
@@ -46,7 +48,7 @@ export function MagneticCard({ children, className, strength = 0.15, style }: Ma
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
+      animate={prefersReducedMotion ? { x: 0, y: 0 } : { x: position.x, y: position.y }}
       transition={{ type: 'spring', stiffness: 350, damping: 20, mass: 0.5 }}
       className={cn(
         'relative overflow-hidden rounded-2xl border border-border/50 bg-card p-6',

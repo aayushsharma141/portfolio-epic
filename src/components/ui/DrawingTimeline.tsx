@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,8 +18,10 @@ interface DrawingTimelineProps {
  */
 export function DrawingTimeline({ itemCount, className }: DrawingTimelineProps) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const svg = svgRef.current;
     if (!svg) return;
 
@@ -65,7 +68,7 @@ export function DrawingTimeline({ itemCount, className }: DrawingTimelineProps) 
     }, svg);
 
     return () => ctx.revert();
-  }, [itemCount]);
+  }, [itemCount, prefersReducedMotion]);
 
   // Build the SVG path and dots
   const height = 100; // viewBox percentage

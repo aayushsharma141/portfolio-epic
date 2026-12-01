@@ -10,6 +10,7 @@ import { ClipRevealImage } from '@/components/ui/ClipRevealImage';
 import { SpotlightCard } from '@/components/ui/spotlight-card';
 import { GrowthTimeline } from '@/components/ui/GrowthTimeline';
 import { FloatingIcons } from '@/components/ui/FloatingIcons';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,13 +28,16 @@ const coreValues = [
 ];
 
 export default function About() {
+  const pageRef = useRef<HTMLDivElement>(null);
   const bioRef = useRef<HTMLDivElement>(null);
   const contactBoxRef = useRef<HTMLDivElement>(null);
   const socialRef = useRef<HTMLDivElement>(null);
   const quotesRef = useRef<HTMLDivElement>(null);
   const valuesRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
       // ── Hero parallax: portrait drifts up, bio drifts down (counter-motion) ──
       gsap.to('.about-portrait-col', {
@@ -124,17 +128,11 @@ export default function About() {
             scrollTrigger: { trigger: valuesRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
           }
         );
-        cards.forEach((card, i) => {
-          gsap.to(card, {
-            y: -10 * (i + 1),
-            scrollTrigger: { trigger: valuesRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 + i * 0.3 },
-          });
-        });
       }
-    });
+    }, pageRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <>
@@ -144,7 +142,7 @@ export default function About() {
         image={personalInfo.portraitImage}
       />
       
-      <div className="min-h-screen">
+      <div ref={pageRef} className="min-h-screen">
         {/* Hero Section — Antimatter/Antigravity inspired */}
         <section className="about-hero relative py-24 md:py-32 px-6 lg:px-8 border-b border-border overflow-hidden">
           {/* Floating code icons */}
@@ -207,29 +205,25 @@ export default function About() {
                 <div ref={socialRef} className="flex items-center gap-3">
                   {personalInfo.socialLinks.instagram && (
                     <a href={personalInfo.socialLinks.instagram} target="_blank" rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Instagram"
-                      style={{ opacity: 0 }}>
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Instagram">
                       <Instagram className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.linkedin && (
                     <a href={personalInfo.socialLinks.linkedin} target="_blank" rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="LinkedIn"
-                      style={{ opacity: 0 }}>
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="LinkedIn">
                       <Linkedin className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.github && (
                     <a href={personalInfo.socialLinks.github} target="_blank" rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="GitHub"
-                      style={{ opacity: 0 }}>
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="GitHub">
                       <Github className="size-5" />
                     </a>
                   )}
                   {personalInfo.socialLinks.twitter && (
                     <a href={personalInfo.socialLinks.twitter} target="_blank" rel="noopener noreferrer"
-                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Twitter"
-                      style={{ opacity: 0 }}>
+                      className="p-3 border border-border rounded-xl hover:bg-primary/10 hover:border-primary/30 transition-all duration-300" aria-label="Twitter">
                       <Twitter className="size-5" />
                     </a>
                   )}
@@ -270,14 +264,13 @@ export default function About() {
                     <p
                       key={index}
                       className="bio-paragraph text-base md:text-lg font-light leading-relaxed text-muted-foreground"
-                      style={{ opacity: 0 }}
                     >
                       {paragraph}
                     </p>
                   ))}
                 </div>
 
-                <div ref={contactBoxRef} className="pt-4 space-y-3 bg-card/50 rounded-xl p-4 border border-border/50" style={{ opacity: 0 }}>
+                <div ref={contactBoxRef} className="pt-4 space-y-3 bg-card/50 rounded-xl p-4 border border-border/50">
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="size-4 text-primary" />
                     <a href={`mailto:${personalInfo.email}`} className="text-foreground hover:text-primary transition-colors">
@@ -305,7 +298,7 @@ export default function About() {
 
             <div ref={quotesRef} className="grid md:grid-cols-3 gap-6">
               {philosophicalQuotes.map((item, index) => (
-                <div key={index} className="quote-card" style={{ opacity: 0 }}>
+                <div key={index} className="quote-card">
                   <SpotlightCard className="h-full">
                     <p className="text-lg italic text-foreground mb-4 leading-relaxed">"{item.quote}"</p>
                     <p className="text-sm text-primary font-medium">— {item.author}</p>
@@ -342,7 +335,7 @@ export default function About() {
                 <div
                   key={index}
                   className="value-card bg-card border border-border rounded-2xl p-6 text-center group hover:border-primary/30 transition-all duration-300"
-                  style={{ opacity: 0, transformStyle: 'preserve-3d' }}
+                  style={{ transformStyle: 'preserve-3d' }}
                 >
                   <h3 className="text-lg font-semibold mb-2 group-hover:text-primary transition-colors">{value.title}</h3>
                   <p className="text-sm text-muted-foreground leading-relaxed">{value.description}</p>

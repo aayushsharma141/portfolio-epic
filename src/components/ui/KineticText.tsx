@@ -2,6 +2,7 @@ import { useEffect, useRef, useMemo } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -49,13 +50,13 @@ export function KineticText({
   ease = 'power3.out',
 }: KineticTextProps) {
   const containerRef = useRef<HTMLElement>(null);
-  const hasAnimated = useRef(false);
+  const prefersReducedMotion = useReducedMotion();
 
   // Split text into elements based on variant
   const elements = useMemo(() => {
     if (variant === 'chars') {
       return text.split('').map((char, i) => ({
-        char: char === ' ' ? '\u00A0' : char,
+        char,
         key: `${char}-${i}`,
       }));
     }
@@ -71,49 +72,54 @@ export function KineticText({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || hasAnimated.current) return;
+    if (!container) return;
 
     const spans = container.querySelectorAll<HTMLSpanElement>('.kinetic-char');
     if (!spans.length) return;
 
-    const tl = gsap.timeline({
-      delay,
-      ...(scrollTrigger
-        ? {
-            scrollTrigger: {
-              trigger: container,
-              start: 'top 85%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        : {}),
-    });
+    // Keep text readable when motion is disabled and avoid leaving newly changed
+    // text hidden behind the previous animation's one-shot state.
+    if (prefersReducedMotion) {
+      gsap.set(spans, { clearProps: 'all' });
+      return;
+    }
 
-    tl.fromTo(
-      spans,
-      {
-        y: fromY,
-        rotateX: fromRotation,
-        opacity: 0,
-        scale: 0.95,
-      },
-      {
-        y: 0,
-        rotateX: 0,
-        opacity: 1,
-        scale: 1,
-        duration,
-        ease,
-        stagger,
-      }
-    );
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        delay,
+        ...(scrollTrigger
+          ? {
+              scrollTrigger: {
+                trigger: container,
+                start: 'top 85%',
+                toggleActions: 'play none none reverse',
+              },
+            }
+          : {}),
+      });
 
-    hasAnimated.current = true;
+      tl.fromTo(
+        spans,
+        {
+          y: fromY,
+          rotateX: fromRotation,
+          opacity: 0,
+          scale: 0.95,
+        },
+        {
+          y: 0,
+          rotateX: 0,
+          opacity: 1,
+          scale: 1,
+          duration,
+          ease,
+          stagger,
+        }
+      );
+    }, container);
 
-    return () => {
-      tl.kill();
-    };
-  }, [delay, duration, ease, fromRotation, fromY, scrollTrigger, stagger]);
+    return () => ctx.revert();
+  }, [delay, duration, ease, fromRotation, fromY, prefersReducedMotion, scrollTrigger, stagger, text, variant]);
 
   return (
     <Tag
@@ -122,17 +128,19 @@ export function KineticText({
       style={{ perspective: '600px' }}
     >
       {elements.map(({ char, key }, i) => (
-        <span key={key} className="inline-block">
-          <span
-            className="kinetic-char inline-block will-change-transform"
-            style={{ opacity: 0 }}
-          >
-            {char}
+        char === ' ' ? (
+          <span key={key} aria-hidden="true"> </span>
+        ) : (
+          <span key={key} className="inline-block">
+            <span
+              className="kinetic-char inline-block will-change-transform"
+              style={prefersReducedMotion ? undefined : { opacity: 0 }}
+            >
+              {char}
+            </span>
+            {variant === 'words' && i < elements.length - 1 && ' '}
           </span>
-          {variant === 'words' && i < elements.length - 1 && (
-            <span className="inline-block">&nbsp;</span>
-          )}
-        </span>
+        )
       ))}
     </Tag>
   );

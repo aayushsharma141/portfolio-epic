@@ -1,0 +1,24 @@
+{
+  "direction": "warm editorial work journal",
+  "colors": {
+    "background": "hsl(24 12% 7%)",
+    "surface": "hsl(24 10% 10%)",
+    "text": "hsl(38 24% 93%)",
+    "mutedText": "hsl(30 9% 65%)",
+    "border": "hsl(24 8% 21%)",
+    "accent": "hsl(17 70% 59%)"
+  },
+  "typography": {
+    "display": "Newsreader",
+    "expressive": "Cormorant Garamond",
+    "body": "Work Sans",
+    "metadata": "DM Mono"
+  },
+  "principles": [
+    "Lead with real work and direct first-person context",
+    "Prefer editorial hierarchy and quiet rules to repeated cards and glow effects",
+    "Use imagery only when it truthfully represents the work",
+    "Keep motion purposeful, reduced-motion safe, and nonessential to comprehension",
+    "Keep interactive targets semantic, keyboard operable, and at least 44px where practical"
+  ]
+}

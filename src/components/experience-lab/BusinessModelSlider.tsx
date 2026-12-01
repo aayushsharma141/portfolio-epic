@@ -12,19 +12,33 @@ export function BusinessModelSlider() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
 
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !containerRef.current) return;
+  const updateSliderPosition = (clientX: number) => {
+    if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const x = Math.max(10, Math.min(90, ((e.clientX - rect.left) / rect.width) * 100));
+    if (!rect.width) return;
+    const x = Math.max(10, Math.min(90, ((clientX - rect.left) / rect.width) * 100));
     setSliderPosition(x);
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const touch = e.touches[0];
-    const x = Math.max(10, Math.min(90, ((touch.clientX - rect.left) / rect.width) * 100));
-    setSliderPosition(x);
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isDragging) updateSliderPosition(e.clientX);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 10 : 2;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      setSliderPosition((position) => Math.max(10, position - step));
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setSliderPosition((position) => Math.min(90, position + step));
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setSliderPosition(10);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setSliderPosition(90);
+    }
   };
 
   return (
@@ -38,12 +52,10 @@ export function BusinessModelSlider() {
     >
       <div
         ref={containerRef}
-        className="relative w-full h-full min-h-[300px] md:min-h-[400px] select-none touch-none"
-        onMouseMove={handleMouseMove}
-        onMouseUp={() => setIsDragging(false)}
-        onMouseLeave={() => setIsDragging(false)}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={() => setIsDragging(false)}
+        className="relative w-full h-full min-h-[300px] md:min-h-[400px] select-none touch-pan-y"
+        onPointerMove={handlePointerMove}
+        onPointerUp={() => setIsDragging(false)}
+        onPointerCancel={() => setIsDragging(false)}
       >
         {/* Old Model (Left) */}
         <div
@@ -97,8 +109,20 @@ export function BusinessModelSlider() {
         <div
           className="absolute top-0 bottom-0 w-1 cursor-ew-resize z-10"
           style={{ left: `${sliderPosition}%`, transform: 'translateX(-50%)' }}
-          onMouseDown={() => setIsDragging(true)}
-          onTouchStart={() => setIsDragging(true)}
+          role="slider"
+          tabIndex={0}
+          aria-label="Compare volume-driven and value-driven business models"
+          aria-valuemin={10}
+          aria-valuemax={90}
+          aria-valuenow={Math.round(sliderPosition)}
+          onPointerDown={(e) => {
+            e.currentTarget.focus();
+            e.preventDefault();
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setIsDragging(true);
+            updateSliderPosition(e.clientX);
+          }}
+          onKeyDown={handleKeyDown}
         >
           <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, hsl(var(--exp-accent)), hsl(var(--exp-gold)))' }} />
           <div

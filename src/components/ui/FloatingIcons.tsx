@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,11 +56,14 @@ interface FloatingIconsProps {
 
 export function FloatingIcons({ className, count = 20, scrollTriggerEl }: FloatingIconsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const iconsRef = useRef<FloatingIcon[]>(generateIcons(count));
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const ctx = gsap.context(() => {
-      const icons = containerRef.current?.querySelectorAll('.floating-icon');
+      const icons = containerRef.current?.querySelectorAll<HTMLElement>('.floating-icon-parallax');
       if (!icons) return;
 
       const triggerEl = scrollTriggerEl
@@ -70,7 +74,11 @@ export function FloatingIcons({ className, count = 20, scrollTriggerEl }: Floati
         const icon = iconsRef.current[i];
         if (!icon) return;
 
-        // Multi-speed parallax drift on scroll
+        const idleLayer = el.querySelector<HTMLElement>('.floating-icon-idle');
+        if (!idleLayer) return;
+
+        // Keep scroll parallax and ambient idle movement on separate elements
+        // so their transforms do not overwrite each other.
         gsap.to(el, {
           x: icon.drift.x,
           y: icon.drift.y,
@@ -84,7 +92,7 @@ export function FloatingIcons({ className, count = 20, scrollTriggerEl }: Floati
         });
 
         // Subtle floating idle animation
-        gsap.to(el, {
+        gsap.to(idleLayer, {
           y: `+=${8 + Math.random() * 12}`,
           x: `+=${(Math.random() - 0.5) * 10}`,
           duration: 3 + Math.random() * 4,
@@ -97,7 +105,7 @@ export function FloatingIcons({ className, count = 20, scrollTriggerEl }: Floati
     }, containerRef);
 
     return () => ctx.revert();
-  }, [scrollTriggerEl]);
+  }, [prefersReducedMotion, scrollTriggerEl]);
 
   return (
     <div
@@ -108,16 +116,19 @@ export function FloatingIcons({ className, count = 20, scrollTriggerEl }: Floati
       {iconsRef.current.map((icon, i) => (
         <span
           key={i}
-          className="floating-icon absolute font-mono text-primary/80 select-none will-change-transform"
+          className="floating-icon-parallax absolute select-none will-change-transform"
           style={{
             left: `${icon.x}%`,
             top: `${icon.y}%`,
-            fontSize: `${icon.size}rem`,
-            opacity: icon.opacity,
             transform: `rotate(${icon.rotation}deg)`,
           }}
         >
-          {icon.symbol}
+          <span
+            className="floating-icon-idle block font-mono text-primary/80 will-change-transform"
+            style={{ fontSize: `${icon.size}rem`, opacity: icon.opacity }}
+          >
+            {icon.symbol}
+          </span>
         </span>
       ))}
     </div>

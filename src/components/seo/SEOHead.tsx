@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { photographerInfo } from '@/data/photographer';
+import { personalInfo } from '@/data/portfolio';
 
 interface SEOHeadProps {
   title?: string;
@@ -9,67 +9,63 @@ interface SEOHeadProps {
   type?: 'website' | 'article';
 }
 
-/**
- * SEO component for managing page meta tags
- * Handles title, description, and Open Graph tags
- */
-export function SEOHead({ 
-  title, 
-  description, 
-  // Photo by Oyemike Princewill on Unsplash
-  image = 'https://images.unsplash.com/photo-1662333085102-f6ae3be21c91?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3MDA2OTF8MHwxfHJhbmRvbXx8fHx8fHx8fDE3NjI3Njk1NjB8&ixlib=rb-4.1.0&q=80&w=1080',
-  type = 'website'
+/** Updates document metadata for the currently active client-side route. */
+export function SEOHead({
+  title,
+  description,
+  image = personalInfo.portraitImage,
+  type = 'website',
 }: SEOHeadProps) {
   const location = useLocation();
-  
-  const fullTitle = title 
-    ? `${title} | ${photographerInfo.name}` 
-    : `${photographerInfo.name} - ${photographerInfo.tagline}`;
-  
-  const defaultDescription = photographerInfo.heroIntroduction;
-  const fullDescription = description || defaultDescription;
-  
-  const baseUrl = window.location.origin;
-  const fullUrl = `${baseUrl}${location.pathname}`;
+
+  const fullTitle = title
+    ? title.includes(personalInfo.name)
+      ? title
+      : `${title} | ${personalInfo.name}`
+    : `${personalInfo.name} | ${personalInfo.tagline}`;
+  const fullDescription = description || personalInfo.heroIntroduction;
+  const fullUrl = `${window.location.origin}${location.pathname}`;
 
   useEffect(() => {
-    // Update document title
     document.title = fullTitle;
 
-    // Update or create meta tags
     const updateMetaTag = (name: string, content: string, isProperty = false) => {
       const attribute = isProperty ? 'property' : 'name';
-      let element = document.querySelector(`meta[${attribute}="${name}"]`);
-      
+      let element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${name}"]`);
+
       if (!element) {
         element = document.createElement('meta');
         element.setAttribute(attribute, name);
         document.head.appendChild(element);
       }
-      
+
       element.setAttribute('content', content);
     };
 
-    // Standard meta tags
     updateMetaTag('description', fullDescription);
-    
-    // Open Graph tags
     updateMetaTag('og:title', fullTitle, true);
     updateMetaTag('og:description', fullDescription, true);
     updateMetaTag('og:type', type, true);
     updateMetaTag('og:url', fullUrl, true);
     updateMetaTag('og:image', image, true);
-    updateMetaTag('og:site_name', photographerInfo.name, true);
-    
-    // Twitter Card tags
+    updateMetaTag('og:site_name', personalInfo.name, true);
     updateMetaTag('twitter:card', 'summary_large_image');
     updateMetaTag('twitter:title', fullTitle);
     updateMetaTag('twitter:description', fullDescription);
     updateMetaTag('twitter:image', image);
+    updateMetaTag('author', personalInfo.name);
+    updateMetaTag(
+      'keywords',
+      `Aayush Sharma, office executive, operations, web development, ${personalInfo.tagline}`,
+    );
 
-    // Additional SEO tags
-    updateMetaTag('author', photographerInfo.name);
-    updateMetaTag('keywords', `photography, ${photographerInfo.name}, professional photographer, ${photographerInfo.tagline}`);
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = fullUrl;
   }, [fullTitle, fullDescription, fullUrl, image, type]);
 
   return null;

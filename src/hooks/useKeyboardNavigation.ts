@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 // Define homepage sections in order for keyboard navigation
 const SECTIONS = ['home', 'about', 'projects', 'skills', 'testimonials', 'contact'] as const;
@@ -19,6 +20,7 @@ export function useKeyboardNavigation(options: UseKeyboardNavigationOptions = {}
   const navigate = useNavigate();
   const [currentSection, setCurrentSection] = useState<SectionId>('home');
   const [showHint, setShowHint] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
 
   const isHomepage = location.pathname === '/';
 
@@ -31,10 +33,10 @@ export function useKeyboardNavigation(options: UseKeyboardNavigationOptions = {}
     
     const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
       setCurrentSection(sectionId);
     }
-  }, [isHomepage, navigate]);
+  }, [isHomepage, navigate, prefersReducedMotion]);
 
   // Navigate to previous section
   const navigatePrev = useCallback(() => {
@@ -70,9 +72,8 @@ export function useKeyboardNavigation(options: UseKeyboardNavigationOptions = {}
       // Don't interfere with input elements or modals
       const target = event.target as HTMLElement;
       if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
+        target.isContentEditable ||
+        target.closest('input, textarea, select, button, a, [role="button"], [role="slider"], [role="dialog"], [role="listbox"], [role="menu"]')
       ) {
         return;
       }

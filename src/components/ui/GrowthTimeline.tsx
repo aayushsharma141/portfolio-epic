@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, useEffect, useCallback } from 'react';
-import { Lightbulb, TrendingUp, Target, Sparkles, Heart, Compass, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Lightbulb, TrendingUp, Target, Sparkles, Heart, Compass, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { ContainerScroll } from './container-scroll-animation';
 import { Button } from './button';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface Milestone {
   year: string;
@@ -65,15 +66,16 @@ export function GrowthTimeline() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
 
-  // Auto-advance through milestones
+  // Auto-advance through milestones only when motion is permitted.
   useEffect(() => {
-    if (!isAutoPlaying) return;
+    if (!isAutoPlaying || prefersReducedMotion) return;
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % milestones.length);
     }, 4000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, prefersReducedMotion]);
 
   const navigate = useCallback((direction: 'prev' | 'next') => {
     setIsAutoPlaying(false);
@@ -185,6 +187,18 @@ export function GrowthTimeline() {
                 />
               ))}
             </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={prefersReducedMotion}
+              aria-label={isAutoPlaying ? 'Pause timeline autoplay' : 'Resume timeline autoplay'}
+              onClick={() => setIsAutoPlaying((playing) => !playing)}
+              className="mt-3 gap-2 text-muted-foreground"
+            >
+              {isAutoPlaying ? <Pause className="size-4" /> : <Play className="size-4" />}
+              {prefersReducedMotion ? 'Autoplay off' : isAutoPlaying ? 'Pause' : 'Play'}
+            </Button>
           </div>
 
           {/* Right side - Timeline cards preview */}

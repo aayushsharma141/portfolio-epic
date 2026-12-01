@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -27,8 +28,10 @@ export function ScrollMarquee() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const track1Ref = useRef<HTMLDivElement>(null);
   const track2Ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
       if (!track1Ref.current || !track2Ref.current || !wrapperRef.current) return;
 
@@ -58,7 +61,7 @@ export function ScrollMarquee() {
     }, wrapperRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   const renderPhrase = (items: string[], baseKey: string) => (
     <>

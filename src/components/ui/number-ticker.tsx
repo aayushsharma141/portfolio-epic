@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useInView, useSpring, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
 
 interface NumberTickerProps {
   value: number;
@@ -20,8 +21,9 @@ export function NumberTicker({
   decimalPlaces = 0,
 }: NumberTickerProps) {
   const ref = useRef<HTMLSpanElement>(null);
+  const prefersReducedMotion = useReducedMotion();
   const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [hasAnimated, setHasAnimated] = useState(false);
+  const hasStarted = useRef(false);
 
   const spring = useSpring(0, {
     stiffness: 50,
@@ -29,18 +31,30 @@ export function NumberTicker({
   });
 
   const display = useTransform(spring, (current) =>
-    Math.floor(current).toLocaleString()
+    current.toLocaleString(undefined, {
+      minimumFractionDigits: decimalPlaces,
+      maximumFractionDigits: decimalPlaces,
+    })
   );
 
   useEffect(() => {
-    if (isInView && !hasAnimated) {
-      const timeout = setTimeout(() => {
-        spring.set(value);
-        setHasAnimated(true);
-      }, delay * 1000);
-      return () => clearTimeout(timeout);
+    if (!isInView) return;
+    if (prefersReducedMotion) {
+      spring.set(value);
+      hasStarted.current = true;
+      return;
     }
-  }, [isInView, hasAnimated, spring, value, delay]);
+    if (hasStarted.current) {
+      spring.set(value);
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      spring.set(value);
+      hasStarted.current = true;
+    }, delay * 1000);
+    return () => clearTimeout(timeout);
+  }, [isInView, spring, value, delay, prefersReducedMotion]);
 
   return (
     <motion.span
@@ -51,7 +65,11 @@ export function NumberTicker({
       )}
     >
       {prefix}
-      <motion.span>{display}</motion.span>
+      {prefersReducedMotion ? (
+        <span>{value.toLocaleString(undefined, { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces })}</span>
+      ) : (
+        <motion.span>{display}</motion.span>
+      )}
       {suffix}
     </motion.span>
   );

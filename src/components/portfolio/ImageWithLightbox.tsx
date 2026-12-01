@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import type { ProjectImage } from '@/types';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface ImageWithLightboxProps {
   image: ProjectImage;
@@ -24,6 +25,7 @@ export function ImageWithLightbox({
 }: ImageWithLightboxProps) {
   const [isLoaded, setIsLoaded] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const aspectRatioClasses = {
     portrait: 'aspect-[3/4]',
@@ -33,13 +35,25 @@ export function ImageWithLightbox({
 
   return (
     <motion.div
-      className={cn('relative overflow-hidden rounded-sm cursor-pointer group', className)}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open image: ${image.alt}`}
+      aria-haspopup="dialog"
+      className={cn('relative overflow-hidden rounded-sm cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2', className)}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+      whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: prefersReducedMotion ? 0 : index * 0.1 }}
       onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      onFocus={() => setIsHovered(true)}
+      onBlur={() => setIsHovered(false)}
+      onMouseEnter={() => { if (!prefersReducedMotion) setIsHovered(true); }}
       onMouseLeave={() => setIsHovered(false)}
     >
       <div className={cn('relative bg-muted', aspectRatioClasses[image.aspectRatio])}>
@@ -58,6 +72,7 @@ export function ImageWithLightbox({
             isHovered && 'scale-105'
           )}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
           onLoad={() => setIsLoaded(true)}
         />
 

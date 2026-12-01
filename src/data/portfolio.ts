@@ -194,24 +194,21 @@ export const templates: Template[] = [
     title: 'Interior Design Portfolio',
     category: 'web',
     coverImage: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800',
-    description: 'A premium website template for interior design studios with portfolio showcase.',
-    previewUrl: '#'
+    description: 'A premium website template for interior design studios with portfolio showcase.'
   },
   {
     id: '2',
     title: 'Business Documentation Template',
     category: 'presentation',
     coverImage: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800',
-    description: 'Professional documentation template for invoices, quotations, and reports.',
-    previewUrl: '#'
+    description: 'Professional documentation template for invoices, quotations, and reports.'
   },
   {
     id: '3',
     title: 'Social Media Content Calendar',
     category: 'social',
     coverImage: 'https://images.unsplash.com/photo-1611532736597-de2d4265fba3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800',
-    description: 'A comprehensive content planning template for social media management.',
-    previewUrl: '#'
+    description: 'A comprehensive content planning template for social media management.'
   }
 ];
 

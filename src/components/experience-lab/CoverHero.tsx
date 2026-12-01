@@ -1,4 +1,5 @@
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 import { useRef, useEffect, useCallback } from 'react';
 
 const stats = [
@@ -12,6 +13,7 @@ const stats = [
 function ParticleSphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
+  const prefersReducedMotion = useReducedMotion();
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
@@ -19,9 +21,10 @@ function ParticleSphere() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const w = canvas.width = canvas.offsetWidth * window.devicePixelRatio;
-    const h = canvas.height = canvas.offsetHeight * window.devicePixelRatio;
-    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = canvas.offsetWidth * pixelRatio;
+    canvas.height = canvas.offsetHeight * pixelRatio;
+    ctx.scale(pixelRatio, pixelRatio);
     const cw = canvas.offsetWidth;
     const ch = canvas.offsetHeight;
 
@@ -29,7 +32,7 @@ function ParticleSphere() {
     const cy = ch / 2;
     const r = Math.min(cw, ch) * 0.35;
     const t = Date.now() * 0.0003;
-    const count = 600;
+    const count = window.innerWidth < 768 ? 260 : 600;
 
     ctx.clearRect(0, 0, cw, ch);
 
@@ -71,13 +74,19 @@ function ParticleSphere() {
       ctx.fill();
     }
 
-    animRef.current = requestAnimationFrame(draw);
-  }, []);
+    if (!prefersReducedMotion) {
+      animRef.current = requestAnimationFrame(draw);
+    }
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      draw();
+      return;
+    }
     animRef.current = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animRef.current);
-  }, [draw]);
+  }, [draw, prefersReducedMotion]);
 
   return (
     <canvas
@@ -91,6 +100,7 @@ function ParticleSphere() {
 export function CoverHero() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true });
+  const prefersReducedMotion = useReducedMotion();
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const sphereY = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
@@ -112,7 +122,7 @@ export function CoverHero() {
       </div>
 
       {/* Particle sphere - parallax: moves slower than text */}
-      <motion.div className="absolute inset-0" style={{ y: sphereY, scale: sphereScale }}>
+      <motion.div className="absolute inset-0" style={{ y: prefersReducedMotion ? 0 : sphereY, scale: prefersReducedMotion ? 1 : sphereScale }}>
         <ParticleSphere />
       </motion.div>
 
@@ -126,7 +136,7 @@ export function CoverHero() {
       />
 
       {/* Main content - centered like Antigravity, parallax: moves faster */}
-      <motion.div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 text-center" style={{ y: textY }}>
+      <motion.div className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 text-center" style={{ y: prefersReducedMotion ? 0 : textY }}>
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

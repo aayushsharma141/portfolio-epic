@@ -6,6 +6,9 @@ import { TextHoverEffect, FooterBackgroundGradient } from '@/components/ui/hover
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const socialIcons = {
   github: Github,
@@ -23,9 +26,8 @@ const navLinks = [
 ];
 
 const helpfulLinks = [
-  { name: 'FAQs', path: '#' },
-  { name: 'Support', path: '/contact' },
-  { name: 'Live Chat', path: '/contact', pulse: true },
+  { name: 'Start a project', path: '/contact' },
+  { name: 'View my resume', path: '/resume' },
 ];
 
 /**
@@ -34,10 +36,11 @@ const helpfulLinks = [
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const footerRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   // GSAP stagger entrance for footer columns
   useEffect(() => {
-    if (!footerRef.current) return;
+    if (prefersReducedMotion || !footerRef.current) return;
     const ctx = gsap.context(() => {
       // Stagger footer columns
       gsap.from('.footer-col', {
@@ -54,8 +57,8 @@ export function Footer() {
       });
 
       // Stagger social icons
+      // These are motion links with hover scaling; avoid writing transform from GSAP.
       gsap.from('.footer-social-icon', {
-        scale: 0,
         opacity: 0,
         duration: 0.5,
         stagger: 0.08,
@@ -82,7 +85,7 @@ export function Footer() {
     }, footerRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <footer ref={footerRef} className="relative border-t border-border/50 bg-card/30 backdrop-blur-sm overflow-hidden">
@@ -108,7 +111,7 @@ export function Footer() {
 
           {/* Navigation */}
           <div className="footer-col space-y-4">
-            <h4 className="font-semibold text-foreground">About Us</h4>
+            <h4 className="font-semibold text-foreground">Explore</h4>
             <nav className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <Link
@@ -136,12 +139,6 @@ export function Footer() {
                   className="text-muted-foreground hover:text-primary transition-colors text-sm w-fit flex items-center gap-2"
                 >
                   {link.name}
-                  {link.pulse && (
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                  )}
                 </Link>
               ))}
             </nav>
@@ -149,7 +146,7 @@ export function Footer() {
 
           {/* Contact */}
           <div className="footer-col space-y-4">
-            <h4 className="font-semibold text-foreground">Contact Us</h4>
+            <h4 className="font-semibold text-foreground">Contact</h4>
             <div className="space-y-3 text-sm">
               <a 
                 href={`mailto:${personalInfo.email}`}

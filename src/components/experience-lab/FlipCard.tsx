@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,11 +25,12 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const handleFlip = () => {
-    if (!innerRef.current) return;
     const next = !isFlipped;
     setIsFlipped(next);
+    if (prefersReducedMotion || !innerRef.current) return;
 
     gsap.to(innerRef.current, {
       rotateY: next ? 180 : 0,
@@ -45,6 +47,7 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
   };
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const el = cardRef.current;
     if (!el) return;
 
@@ -69,14 +72,14 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
     }, el);
 
     return () => ctx.revert();
-  }, [index]);
+  }, [index, prefersReducedMotion]);
 
   return (
     <div
       ref={cardRef}
       className="col-span-1 md:col-span-2 lg:col-span-3 row-span-1 md:row-span-2
                  cursor-pointer min-h-[180px] md:min-h-[200px]"
-      style={{ perspective: '1000px', opacity: 0 }}
+      style={{ perspective: '1000px' }}
       onClick={handleFlip}
       onKeyDown={handleKeyDown}
       tabIndex={0}
@@ -90,7 +93,10 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
         style={{ transformStyle: 'preserve-3d' }}
       >
         {/* Front - Pillar style */}
-        <div className="absolute inset-0 exp-pillar flex flex-col items-start justify-center backface-hidden">
+        <div
+          hidden={prefersReducedMotion && isFlipped}
+          className="absolute inset-0 exp-pillar flex flex-col items-start justify-center backface-hidden"
+        >
           {/* Number */}
           <div className="font-exp-serif text-4xl font-light text-[hsl(var(--exp-dim))] leading-none mb-3">
             {String(index + 1).padStart(2, '0')}
@@ -107,7 +113,8 @@ export function FlipCard({ term, definition, index, maturity }: FlipCardProps) {
 
         {/* Back */}
         <div
-          className="absolute inset-0 flex items-center justify-center p-4 md:p-6 text-center backface-hidden rotate-y-180"
+          hidden={prefersReducedMotion && !isFlipped}
+          className={`absolute inset-0 flex items-center justify-center p-4 md:p-6 text-center ${prefersReducedMotion ? '' : 'backface-hidden rotate-y-180'}`}
           style={{ background: 'linear-gradient(135deg, hsl(var(--exp-purple-dark)), hsl(var(--exp-accent)))' }}
         >
           <p className="font-exp-serif text-sm md:text-base text-[hsl(var(--exp-text-primary))] leading-relaxed">

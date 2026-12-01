@@ -1,57 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Work+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,300;1,6..72,400;1,6..72,500;1,6..72,600;1,6..72,700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Aayush Sharma Portfolio - Antimatter + Aura Inspired Premium Theme */
+/* Do not scan the bundled third-party UI examples as application content. */
+@source not "../tailwind-plus";
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,300;1,6..72,400;1,6..72,500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
+@property --x {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@keyframes shiny-slide {
+  to { --x: -100%; }
+}
+
+/* Aayush Sharma Portfolio - Antimatter + Aura Inspired Premium Theme */
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Brand Colors - Sky Blue Theme inspired by Aura Financial */
-  --brand-sky: 199 89% 48%;
-  --brand-accent: 199 89% 42%;
-  --brand-dark: 0 0% 1%;
-  --brand-panel: 0 0% 4%;
+  /* Brand colors: warm ink with a restrained terracotta accent */
+  --brand-sky: 17 70% 56%;
+  --brand-accent: 15 66% 48%;
+  --brand-dark: 24 12% 7%;
+  --brand-panel: 24 10% 11%;
 
-  /* Light Mode - Clean, professional */
-  --background: hsl(220 20% 97%);
-  --foreground: hsl(0 0% 5%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(0 0% 5%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(0 0% 5%);
-  --primary: hsl(199 89% 48%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(220 14% 96%);
-  --secondary-foreground: hsl(0 0% 5%);
-  --muted: hsl(220 14% 96%);
-  --muted-foreground: hsl(215 16% 47%);
-  --accent: hsl(199 89% 42%);
-  --accent-foreground: hsl(0 0% 100%);
-  --destructive: hsl(0 84% 60%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(220 13% 91%);
-  --input: hsl(220 13% 91%);
-  --ring: hsl(199 89% 48%);
-  --radius: 0.75rem;
+  /* Light theme: paper, ink, and terracotta */
+  --background: hsl(38 30% 96%);
+  --foreground: hsl(24 13% 10%);
+  --card: hsl(38 28% 98%);
+  --card-foreground: hsl(24 13% 10%);
+  --popover: hsl(38 28% 98%);
+  --popover-foreground: hsl(24 13% 10%);
+  --primary: hsl(17 70% 43%);
+  --primary-foreground: hsl(38 30% 98%);
+  --secondary: hsl(34 22% 91%);
+  --secondary-foreground: hsl(24 13% 10%);
+  --muted: hsl(34 22% 91%);
+  --muted-foreground: hsl(24 8% 38%);
+  --accent: hsl(15 66% 40%);
+  --accent-foreground: hsl(38 30% 98%);
+  --destructive: hsl(0 68% 48%);
+  --destructive-foreground: hsl(38 30% 98%);
+  --border: hsl(28 13% 83%);
+  --input: hsl(28 13% 83%);
+  --ring: hsl(17 70% 43%);
+  --radius: 0.5rem;
 
-  /* Premium accent colors - Sky Blue gradient */
-  --gradient-start: hsl(199 89% 48%);
-  --gradient-mid: hsl(199 89% 42%);
-  --gradient-end: hsl(200 80% 35%);
-  --glow-color: hsl(199 89% 48% / 0.35);
-  --glow-accent: hsl(199 89% 42% / 0.25);
+  /* Restrained warm accents; no default glow treatment */
+  --gradient-start: hsl(17 70% 52%);
+  --gradient-mid: hsl(15 66% 45%);
+  --gradient-end: hsl(24 48% 38%);
+  --glow-color: hsl(17 60% 50% / 0.18);
+  --glow-accent: hsl(24 48% 38% / 0.12);
 
   /* Sidebar */
-  --sidebar-background: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(199 89% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(220 14% 96%);
-  --sidebar-accent-foreground: hsl(0 0% 5%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(199 89% 48%);
+  --sidebar-background: hsl(38 30% 96%);
+  --sidebar-foreground: hsl(24 13% 10%);
+  --sidebar-primary: hsl(17 70% 43%);
+  --sidebar-primary-foreground: hsl(38 30% 98%);
+  --sidebar-accent: hsl(34 22% 91%);
+  --sidebar-accent-foreground: hsl(24 13% 10%);
+  --sidebar-border: hsl(28 13% 83%);
+  --sidebar-ring: hsl(17 70% 43%);
   /* Experience Lab - Spatial Identity Theme (Crimson + Gold) */
   --exp-void: 0 0% 3%;
   --exp-purple-dark: 8 66% 25%;
@@ -74,49 +86,49 @@
 }
 
 .dark {
-  /* Dark Mode - Antimatter AI inspired deep black with sky blue accents */
-  --background: hsl(0 0% 1.2%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(0 0% 4%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(0 0% 4%);
-  --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(199 89% 48%);
-  --primary-foreground: hsl(0 0% 100%);
-  --secondary: hsl(0 0% 8%);
-  --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(0 0% 8%);
-  --muted-foreground: hsl(0 0% 55%);
-  --accent: hsl(199 89% 55%);
-  --accent-foreground: hsl(0 0% 100%);
-  --destructive: hsl(0 62% 50%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(0 0% 12%);
-  --input: hsl(0 0% 12%);
-  --ring: hsl(199 89% 48%);
+  /* Warm dark theme: soft paper-white on brown-black, with terracotta as the signal color */
+  --background: hsl(24 12% 7%);
+  --foreground: hsl(38 24% 93%);
+  --card: hsl(24 10% 10%);
+  --card-foreground: hsl(38 24% 93%);
+  --popover: hsl(24 10% 10%);
+  --popover-foreground: hsl(38 24% 93%);
+  --primary: hsl(17 70% 59%);
+  --primary-foreground: hsl(24 20% 8%);
+  --secondary: hsl(24 9% 14%);
+  --secondary-foreground: hsl(38 24% 93%);
+  --muted: hsl(24 9% 14%);
+  --muted-foreground: hsl(30 9% 65%);
+  --accent: hsl(15 66% 56%);
+  --accent-foreground: hsl(24 20% 8%);
+  --destructive: hsl(0 62% 52%);
+  --destructive-foreground: hsl(38 24% 93%);
+  --border: hsl(24 8% 21%);
+  --input: hsl(24 8% 21%);
+  --ring: hsl(17 70% 59%);
 
-  /* Premium accent colors - Sky Blue gradient */
-  --gradient-start: hsl(199 89% 55%);
-  --gradient-mid: hsl(199 89% 48%);
-  --gradient-end: hsl(200 80% 40%);
-  --glow-color: hsl(199 89% 48% / 0.45);
-  --glow-accent: hsl(199 89% 55% / 0.3);
+  /* Restrained warm accents for existing component surfaces */
+  --gradient-start: hsl(17 70% 59%);
+  --gradient-mid: hsl(15 66% 52%);
+  --gradient-end: hsl(24 48% 43%);
+  --glow-color: hsl(17 62% 55% / 0.22);
+  --glow-accent: hsl(24 48% 43% / 0.14);
 
   /* Sidebar */
-  --sidebar-background: hsl(0 0% 3%);
-  --sidebar-foreground: hsl(0 0% 98%);
-  --sidebar-primary: hsl(199 89% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(0 0% 8%);
-  --sidebar-accent-foreground: hsl(0 0% 98%);
-  --sidebar-border: hsl(0 0% 12%);
-  --sidebar-ring: hsl(199 89% 48%);
+  --sidebar-background: hsl(24 12% 6%);
+  --sidebar-foreground: hsl(38 24% 93%);
+  --sidebar-primary: hsl(17 70% 59%);
+  --sidebar-primary-foreground: hsl(24 20% 8%);
+  --sidebar-accent: hsl(24 9% 14%);
+  --sidebar-accent-foreground: hsl(38 24% 93%);
+  --sidebar-border: hsl(24 8% 21%);
+  --sidebar-ring: hsl(17 70% 59%);
 }
 
 @theme {
-  --font-heading: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
-  --font-serif: 'Newsreader', Georgia, serif;
+  --font-heading: 'Newsreader', Georgia, serif;
+  --font-body: 'Work Sans', system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -706,7 +718,7 @@
     left: 0;
     height: 2px;
     background: linear-gradient(90deg, hsl(var(--exp-accent)), hsl(var(--exp-accent2)));
-    z-index: 9997;
+    z-index: 45;
     box-shadow: 0 0 12px hsl(var(--exp-accent));
     transition: width 0.1s;
   }
@@ -874,6 +886,41 @@
     }
   }}
 
+@keyframes strategy-ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.strategy-ticker-track {
+  width: max-content;
+  animation: strategy-ticker-scroll 30s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* GSAP reveal targets can carry inline opacity while they wait for scroll. */
+  [style*="opacity: 0;"],
+  [style$="opacity: 0"] {
+    opacity: 1 !important;
+  }
+
+  .strategy-ticker-track {
+    animation-play-state: paused !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -886,5 +933,71 @@
   *:focus-visible {
     @apply outline-2 outline-offset-2;
     outline-color: hsl(var(--brand-sky));
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body * {
+    color: #111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  header,
+  footer,
+  button,
+  .resume-hero-btn,
+  .resume-watermark,
+  .resume-light-ray,
+  .resume-section-icon,
+  .resume-scroll-progress,
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  #main-content {
+    padding-top: 0 !important;
+  }
+
+  #resume-container {
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  #resume-container [style*="opacity"],
+  #resume-container [style*="transform"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .resume-job-card,
+  .resume-edu-card,
+  .resume-cert-badge,
+  .resume-tool-badge {
+    break-inside: avoid;
+    border-color: #ccc !important;
+    background: #fff !important;
+  }
+
+  a {
+    text-decoration: none !important;
   }
 }

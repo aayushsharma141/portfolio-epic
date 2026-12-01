@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@/components/ui/button';
 import { websiteProjects, socialMediaProjects } from '@/data/portfolio';
 import { KineticText } from '@/components/ui/KineticText';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -54,9 +55,12 @@ export function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const pinnedRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
   const allProjects = useRef(buildProjects()).current;
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const ctx = gsap.context(() => {
       if (!pinnedRef.current || !sectionRef.current) return;
 
@@ -85,7 +89,7 @@ export function ProjectsSection() {
               Math.floor(self.progress * totalCards),
               totalCards - 1
             );
-            setActiveIndex(idx);
+            setActiveIndex((current) => current === idx ? current : idx);
           },
         },
       });
@@ -113,7 +117,7 @@ export function ProjectsSection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [allProjects.length]);
+  }, [allProjects.length, prefersReducedMotion]);
 
   return (
     <section
@@ -163,9 +167,16 @@ export function ProjectsSection() {
           </div>
 
           {/* Stacked cards container */}
-          <div className="relative min-h-[500px] md:min-h-[550px]">
+          <div className={prefersReducedMotion ? 'relative space-y-8' : 'relative min-h-[500px] md:min-h-[550px]'}>
             {allProjects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} total={allProjects.length} />
+              <ProjectCard
+                key={project.id}
+                project={project}
+                index={index}
+                total={allProjects.length}
+                isActive={index === activeIndex}
+                reducedMotion={prefersReducedMotion}
+              />
             ))}
           </div>
 
@@ -194,15 +205,31 @@ function ProjectCard({
   project,
   index,
   total,
+  isActive,
+  reducedMotion,
 }: {
   project: ProjectItem;
   index: number;
   total: number;
+  isActive: boolean;
+  reducedMotion: boolean;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const isAvailable = reducedMotion || isActive;
+
+  useEffect(() => {
+    cardRef.current?.toggleAttribute('inert', !isAvailable);
+  }, [isAvailable]);
+
   return (
     <div
-      className="story-card absolute inset-0"
-      style={{ opacity: index === 0 ? 1 : 0 }}
+      ref={cardRef}
+      className={reducedMotion ? 'story-card relative' : 'story-card absolute inset-0'}
+      aria-hidden={!isAvailable}
+      style={{
+        opacity: reducedMotion || index === 0 ? 1 : 0,
+        pointerEvents: isAvailable ? 'auto' : 'none',
+      }}
     >
       <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center h-full">
         {/* Image side */}
@@ -210,6 +237,8 @@ function ProjectCard({
           <img
             src={project.coverImage}
             alt={project.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/70 via-brand-dark/30 to-transparent" />
@@ -281,15 +310,13 @@ function ProjectCard({
               </a>
             )}
             {project.type === 'social' && (
-              <a
-                href="https://instagram.com/prammorealty"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/contact"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-brand-sky text-brand-dark font-medium text-sm hover:scale-105 transition-transform"
               >
                 <Instagram className="size-4" />
-                View on Instagram
-              </a>
+                Discuss a similar project
+              </Link>
             )}
           </div>
 

@@ -11,7 +11,9 @@ const MotionContext = createContext<MotionContextValue>({ prefersReducedMotion: 
  * Components can use `useReducedMotion()` to conditionally disable animations.
  */
 export function ReducedMotionProvider({ children }: { children: ReactNode }) {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 
   useEffect(() => {
     const mql = window.matchMedia('(prefers-reduced-motion: reduce)');

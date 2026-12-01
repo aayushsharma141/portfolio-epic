@@ -16,7 +16,7 @@ export function ScrollProgress() {
   const glowX = useTransform(scaleX, [0, 1], ['0%', '100%']);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[9999] h-[3px]">
+    <div className="fixed top-0 left-0 right-0 z-[45] h-[3px]">
       {/* Track background */}
       <div className="absolute inset-0 bg-border/20" />
 

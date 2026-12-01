@@ -1,7 +1,8 @@
 import { useState, ReactNode } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { X, Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 
 interface ExpandableCardProps {
   children: ReactNode;
@@ -14,71 +15,44 @@ export function ExpandableCard({ children, expandedContent, title, className }: 
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <>
+    <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
       <div className={cn('relative group', className)}>
         {children}
-        
-        <motion.button
-          className="absolute top-3 right-3 p-2
-                     bg-[hsl(var(--exp-surface2))] border border-[hsl(var(--exp-border))]
-                     opacity-0 group-hover:opacity-100 transition-opacity duration-300
-                     hover:bg-[hsl(var(--exp-accent)/0.1)] hover:border-[hsl(var(--exp-accent)/0.3)]
-                     text-exp-text-secondary hover:text-exp-accent z-20"
-          onClick={() => setIsExpanded(true)}
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.95 }}
-          aria-label={`Expand ${title}`}
-        >
-          <Maximize2 className="w-4 h-4" />
-        </motion.button>
+        <DialogTrigger asChild>
+          <motion.button
+            type="button"
+            className="absolute top-3 right-3 p-2 bg-[hsl(var(--exp-surface2))] border border-[hsl(var(--exp-border))] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300 hover:bg-[hsl(var(--exp-accent)/0.1)] hover:border-[hsl(var(--exp-accent)/0.3)] text-exp-text-secondary hover:text-exp-accent z-20"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label={`Expand ${title}`}
+          >
+            <Maximize2 className="w-4 h-4" />
+          </motion.button>
+        </DialogTrigger>
       </div>
 
-      <AnimatePresence>
-        {isExpanded && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="fixed inset-0 bg-black/80 backdrop-blur-md z-50"
-              onClick={() => setIsExpanded(false)}
-            />
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed inset-4 md:inset-8 lg:inset-16 z-50
-                         bg-[hsl(var(--exp-surface))] border border-[hsl(var(--exp-accent)/0.3)]
-                         overflow-hidden flex flex-col"
+      <DialogContent className="!fixed !inset-4 !z-[60] !w-auto !max-w-none !max-h-none !translate-x-0 !translate-y-0 !gap-0 !rounded-none !border-[hsl(var(--exp-accent)/0.3)] !bg-[hsl(var(--exp-surface))] !p-0 !shadow-2xl !flex !flex-col md:!inset-8 lg:!inset-16 [&>button]:hidden">
+        <div className="flex items-center justify-between p-4 md:p-6 border-b border-[hsl(var(--exp-border))]">
+          <DialogTitle className="font-exp-serif text-xl md:text-2xl text-exp-text-primary">
+            {title}
+          </DialogTitle>
+          <DialogClose asChild>
+            <motion.button
+              type="button"
+              className="p-2 bg-[hsl(var(--exp-surface2))] border border-[hsl(var(--exp-border))] hover:border-[hsl(var(--exp-accent))] text-exp-text-secondary hover:text-exp-accent transition-colors duration-300"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              aria-label="Close dialog"
             >
-              <div className="flex items-center justify-between p-4 md:p-6 border-b border-[hsl(var(--exp-border))]">
-                <h2 className="font-exp-serif text-xl md:text-2xl text-exp-text-primary">
-                  {title}
-                </h2>
-                <motion.button
-                  className="p-2 bg-[hsl(var(--exp-surface2))] border border-[hsl(var(--exp-border))]
-                             hover:border-[hsl(var(--exp-accent))] text-exp-text-secondary hover:text-exp-accent
-                             transition-colors duration-300"
-                  onClick={() => setIsExpanded(false)}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  aria-label="Close"
-                >
-                  <X className="w-5 h-5" />
-                </motion.button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
-                {expandedContent}
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
-    </>
+              <X className="w-5 h-5" />
+            </motion.button>
+          </DialogClose>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6 lg:p-8">
+          {expandedContent}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

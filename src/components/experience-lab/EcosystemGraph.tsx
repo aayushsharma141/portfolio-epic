@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,6 +45,7 @@ export function EcosystemGraph() {
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const getNodePosition = (node: Node) => {
     const radius = layerRadii[node.layer];
@@ -55,6 +57,7 @@ export function EcosystemGraph() {
   const otherNodes = nodes.filter(n => n.layer !== 'core');
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const svg = svgRef.current;
     if (!svg) return;
 
@@ -102,7 +105,7 @@ export function EcosystemGraph() {
     }, containerRef.current!);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <div
@@ -139,7 +142,6 @@ export function EcosystemGraph() {
               fill="none"
               stroke="rgba(255,255,255,0.04)"
               strokeWidth={1}
-              style={{ opacity: 0 }}
             />
           ))}
 

@@ -1,209 +1,113 @@
-import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { skillCategories, tools } from '@/data/portfolio';
-import { KineticText } from '@/components/ui/KineticText';
-import { SkillWheel } from '@/components/ui/SkillWheel';
-import { SpotlightCard } from '@/components/ui/spotlight-card';
-import { Terminal, Users, Briefcase, Code, Settings } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, BriefcaseBusiness, Code2, Wrench } from 'lucide-react';
+import { workExperience, tools } from '@/data/portfolio';
 
-gsap.registerPlugin(ScrollTrigger);
-
-const categoryIcons = {
-  'Administration & Operations': Briefcase,
-  'Technical Skills': Code,
-  'Soft Skills': Users,
+const chapterSkills: Record<string, string[]> = {
+  '1': ['Office operations', 'Vendor coordination', 'Documentation', 'Website development'],
+  '2': ['Payroll', 'Accounts payable & receivable', 'Process improvement', 'Financial reporting'],
+  '3': ['Market research', 'Data analysis', 'Email campaigns', 'Lead generation'],
 };
 
-const categoryColors = {
-  'Administration & Operations': 'from-brand-sky to-cyan-400',
-  'Technical Skills': 'from-brand-sky to-blue-400',
-  'Soft Skills': 'from-brand-sky to-teal-400',
+const chapterLabels: Record<string, string> = {
+  '1': 'Operations & digital',
+  '2': 'Payroll & process',
+  '3': 'Research & communication',
 };
 
 export function SkillsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const toolsRef = useRef<HTMLDivElement>(null);
-  const [showWheel, setShowWheel] = useState(false);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // ── Parallax: background blurs drift at different rates ──
-      gsap.to('.skills-orb-1', {
-        y: -120, x: 40, scale: 1.4,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
-      });
-      gsap.to('.skills-orb-2', {
-        y: 90, x: -30, scale: 0.7,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
-      });
-
-      // ── Scale-on-scroll: bento cards scale up from smaller ──
-      if (gridRef.current) {
-        const cards = gridRef.current.querySelectorAll('.skill-card');
-        gsap.fromTo(cards,
-          { opacity: 0, y: 60, scale: 0.85, rotateX: 10 },
-          {
-            opacity: 1, y: 0, scale: 1, rotateX: 0,
-            duration: 0.8, ease: 'power3.out',
-            stagger: 0.18,
-            scrollTrigger: { trigger: gridRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
-          }
-        );
-      }
-
-      // ── Tools pills with wave-like stagger ──
-      if (toolsRef.current) {
-        const pills = toolsRef.current.querySelectorAll('.tool-pill');
-        gsap.fromTo(pills,
-          { opacity: 0, scale: 0.6, y: 30, rotation: -8 },
-          {
-            opacity: 1, scale: 1, y: 0, rotation: 0,
-            duration: 0.5, ease: 'back.out(2)',
-            stagger: { each: 0.04, from: 'center' },
-            scrollTrigger: { trigger: toolsRef.current, start: 'top 85%', toggleActions: 'play none none reverse' },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [showWheel]);
+  const chapters = [...workExperience].reverse();
 
   return (
-    <section id="skills" className="section-padding relative overflow-hidden bg-brand-dark" ref={sectionRef}>
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="skills-orb-1 absolute top-1/4 right-0 w-[500px] h-[500px] bg-brand-sky/5 rounded-full blur-[120px]" />
-        <div className="skills-orb-2 absolute bottom-1/4 left-0 w-[400px] h-[400px] bg-brand-sky/3 rounded-full blur-[100px]" />
-      </div>
-
+    <section id="skills" className="relative overflow-hidden bg-card py-24 text-foreground md:py-32">
       <div className="container-custom relative">
-        {/* Header — Kinetic */}
-        <div className="text-center mb-16">
-          <p className="text-brand-sky font-medium mb-3 uppercase tracking-wider text-sm">What I Do</p>
-          <KineticText
-            text="Skills & Expertise"
-            as="h2"
-            className="text-3xl md:text-4xl lg:text-5xl font-bold"
-            variant="words"
-            stagger={0.12}
-            scrollTrigger
-            fromY={50}
-            duration={0.8}
-          />
+        <div className="grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
+          <header className="lg:sticky lg:top-28 lg:h-fit">
+            <p className="mb-5 flex items-center gap-3 font-exp-mono text-[11px] uppercase tracking-[0.2em] text-brand-sky">
+              <span className="h-px w-8 bg-brand-sky" aria-hidden="true" />
+              Career in chapters · 2020—2025
+            </p>
+            <h2 className="max-w-xl font-exp-serif text-5xl font-normal leading-[0.98] tracking-[-0.035em] md:text-6xl xl:text-7xl">
+              My work has never been just <em className="text-brand-sky">one thing.</em>
+            </h2>
+            <p className="mt-7 max-w-md text-base leading-7 text-muted-foreground md:text-lg md:leading-8">
+              Research taught me to notice patterns. Payroll taught me to respect the details. Building for the web lets me bring both together in something people can actually use.
+            </p>
+            <a href="#projects" className="mt-8 inline-flex min-h-11 items-center gap-2 border-b border-brand-sky/50 pb-1 text-sm font-medium text-foreground transition-colors hover:border-brand-sky hover:text-brand-sky focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-sky">
+              See what that looks like <ArrowDownRight size={16} aria-hidden="true" />
+            </a>
+          </header>
+
+          <aside className="relative" aria-labelledby="skills-thread-title">
+            <p id="skills-thread-title" className="mb-7 font-exp-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">The thread through it all</p>
+            <div className="absolute bottom-5 left-[19px] top-14 w-px bg-gradient-to-b from-brand-sky/70 via-border to-transparent" aria-hidden="true" />
+            <ol className="space-y-3">
+              {chapters.map((experience, index) => {
+                const isPayrollChapter = experience.id === '2';
+                const chapterNumber = String(index + 1).padStart(2, '0');
+
+                return (
+                  <li key={experience.id} className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-4 pb-8 last:pb-0 md:grid-cols-[48px_minmax(0,1fr)] md:gap-6">
+                    <span className="relative z-10 mt-1 grid size-10 place-items-center rounded-full border border-brand-sky/45 bg-card font-exp-mono text-[10px] text-brand-sky md:size-10">
+                      {chapterNumber}
+                    </span>
+                    <article className="border-b border-border/50 pb-8 last:border-0 last:pb-0">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="font-exp-mono text-[10px] uppercase tracking-[0.16em] text-brand-sky">{experience.startDate}</span>
+                        <span className="h-px w-5 bg-border" aria-hidden="true" />
+                        <span className="text-xs text-muted-foreground">{experience.company}</span>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
+                        <h3 className="font-exp-serif text-3xl font-normal leading-tight md:text-4xl">{chapterLabels[experience.id]}</h3>
+                        {isPayrollChapter && (
+                          <div className="flex items-baseline gap-2" aria-label="Payroll processing time reduced by 90 percent">
+                            <span className="font-exp-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">time saved</span>
+                            <span className="font-exp-serif text-3xl text-brand-sky">90%</span>
+                          </div>
+                        )}
+                      </div>
+
+                      <p className="mt-1 text-xs font-medium text-foreground/70">{experience.title}</p>
+                      <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{experience.description}</p>
+
+                      {experience.id === '1' && (
+                        <p className="mt-3 flex items-start gap-2 text-sm leading-6 text-foreground/85">
+                          <Code2 size={15} className="mt-1 shrink-0 text-brand-sky" aria-hidden="true" />
+                          One part of the role I especially enjoyed: designing and building the company website.
+                        </p>
+                      )}
+
+                      <ul className="mt-5 flex flex-wrap gap-x-2 gap-y-2" aria-label={`${chapterLabels[experience.id]} skills`}>
+                        {(chapterSkills[experience.id] ?? []).map((skill) => (
+                          <li key={skill} className="rounded-full border border-border/70 px-3 py-1.5 text-[11px] text-foreground/75">
+                            {skill}
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          </aside>
         </div>
 
-        {/* View Toggle */}
-        <div className="flex justify-center mb-12">
-          <div className="inline-flex bg-card/50 backdrop-blur-sm rounded-full p-1 border border-border/50">
-            <button
-              onClick={() => setShowWheel(true)}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                showWheel 
-                  ? 'bg-brand-sky text-brand-dark shadow-lg shadow-brand-sky/30' 
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Interactive Wheel
-            </button>
-            <button
-              onClick={() => setShowWheel(false)}
-              className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 ${
-                !showWheel 
-                  ? 'bg-brand-sky text-brand-dark shadow-lg shadow-brand-sky/30' 
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Bento Grid
-            </button>
+        <div className="mt-20 border-y border-border/50 py-6 md:mt-24 md:flex md:items-center md:gap-8">
+          <div className="mb-4 flex shrink-0 items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground md:mb-0">
+            <Wrench size={14} className="text-brand-sky" aria-hidden="true" />
+            In my toolkit
           </div>
-        </div>
-
-        {/* Interactive Skill Wheel */}
-        {showWheel ? (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.4 }}
-            className="mb-16"
-          >
-            <SkillWheel categories={skillCategories} />
-          </motion.div>
-        ) : (
-          /* Bento Grid with GSAP stagger */
-          <div ref={gridRef} className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-            {skillCategories.map((category, categoryIndex) => {
-              const Icon = categoryIcons[category.category as keyof typeof categoryIcons] || Settings;
-              const gradient = categoryColors[category.category as keyof typeof categoryColors] || 'from-brand-sky to-cyan-400';
-              
-              return (
-                <div
-                  key={category.category}
-                  className={`skill-card ${categoryIndex === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
-                  style={{ opacity: 0 }}
-                >
-                  <SpotlightCard className="h-full">
-                    {/* Category Header */}
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className={`p-2.5 rounded-xl bg-gradient-to-br ${gradient} shadow-lg`}>
-                        <Icon className="size-5 text-brand-dark" />
-                      </div>
-                      <h3 className="text-lg font-semibold">{category.category}</h3>
-                    </div>
-
-                    {/* Skills with Progress */}
-                    <div className="space-y-4">
-                      {category.skills.map((skill) => (
-                        <div key={skill.name} className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-foreground/90">{skill.name}</span>
-                            <span className="text-brand-sky font-medium">{skill.level}%</span>
-                          </div>
-                          <div className="h-1.5 bg-secondary/50 rounded-full overflow-hidden">
-                            <div
-                              className={`h-full bg-gradient-to-r ${gradient} rounded-full skill-bar`}
-                              style={{ width: '0%' }}
-                              data-width={`${skill.level}%`}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Decorative element */}
-                    {categoryIndex === 1 && (
-                      <div className="mt-6 p-3 rounded-lg bg-brand-dark/50 border border-brand-sky/20 font-mono text-xs text-brand-sky/70">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Terminal className="size-3" />
-                          <span className="text-muted-foreground">terminal</span>
-                        </div>
-                        <code>$ npm run build ✓</code>
-                      </div>
-                    )}
-                  </SpotlightCard>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Tools with GSAP stagger */}
-        <div className="text-center">
-          <h3 className="text-xl font-semibold mb-6">Tools I Use</h3>
-          <div ref={toolsRef} className="flex flex-wrap justify-center gap-3">
+          <ul className="flex flex-wrap gap-x-5 gap-y-3 md:gap-x-7" aria-label="Tools I use">
             {tools.map((tool) => (
-              <span
-                key={tool.name}
-                className="tool-pill px-4 py-2 bg-card/50 backdrop-blur-sm border border-border/50 hover:bg-brand-sky hover:text-brand-dark hover:border-brand-sky text-muted-foreground rounded-full text-sm font-medium transition-all duration-300 cursor-default shadow-lg shadow-transparent hover:shadow-brand-sky/20"
-                style={{ opacity: 0 }}
-              >
-                {tool.name}
-              </span>
+              <li key={tool.name} className="text-sm text-foreground/75 transition-colors hover:text-brand-sky">{tool.name}</li>
             ))}
-          </div>
+          </ul>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-lg text-sm leading-6 text-muted-foreground">Still learning, still building. If you have a problem that could use a thoughtful pair of hands, I’d like to hear about it.</p>
+          <a href="#contact" className="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-brand-sky px-5 text-sm font-semibold text-brand-dark transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-sky sm:self-auto">
+            Start a conversation <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>

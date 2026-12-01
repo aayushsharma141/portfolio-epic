@@ -31,14 +31,14 @@ export function BackToTop() {
       const strength = 0.35;
       setOffset({ x: dx * strength, y: dy * strength });
     }
-  }, []);
+  }, [prefersReducedMotion]);
 
   const handleMouseLeave = useCallback(() => {
     setOffset({ x: 0, y: 0 });
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (

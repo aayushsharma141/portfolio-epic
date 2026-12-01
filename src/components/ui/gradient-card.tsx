@@ -1,6 +1,7 @@
 import React, { useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface GradientCardProps {
   title: string;
@@ -30,13 +31,14 @@ export function GradientCard({
   metrics,
   technologies,
 }: GradientCardProps) {
+  const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [rotation, setRotation] = useState({ x: 0, y: 0 });
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+    if (prefersReducedMotion || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -46,7 +48,7 @@ export function GradientCard({
     const rotateY = (centerX / rect.width) * 10;
     setRotation({ x: rotateX, y: rotateY });
     setMousePos({ x: (x / rect.width) * 100, y: (y / rect.height) * 100 });
-  }, []);
+  }, [prefersReducedMotion]);
 
   const handleMouseLeave = useCallback(() => {
     setIsHovered(false);
@@ -58,16 +60,16 @@ export function GradientCard({
     <div className="relative group" style={{ perspective: "1000px" }}>
       <motion.div
         ref={cardRef}
-        animate={{
+        animate={prefersReducedMotion ? undefined : {
           rotateX: rotation.x,
           rotateY: rotation.y,
           scale: isHovered ? 1.02 : 1,
         }}
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        onMouseEnter={() => setIsHovered(true)}
+        onMouseEnter={() => { if (!prefersReducedMotion) setIsHovered(true); }}
         onMouseLeave={handleMouseLeave}
         onMouseMove={handleMouseMove}
-        className="relative w-full rounded-3xl overflow-hidden cursor-pointer"
+        className={`relative w-full rounded-3xl overflow-hidden ${link ? 'cursor-pointer' : 'cursor-default'}`}
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Diagonal light sweep effect */}
@@ -159,6 +161,7 @@ export function GradientCard({
                 alt={title}
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
             </div>
@@ -218,7 +221,7 @@ export function GradientCard({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors group/link mt-auto pt-4 border-t border-border/30"
-              whileHover={{ x: 4 }}
+              whileHover={prefersReducedMotion ? undefined : { x: 4 }}
             >
               {linkText}
               <ExternalLink className="size-4 transition-transform group-hover/link:translate-x-1" />

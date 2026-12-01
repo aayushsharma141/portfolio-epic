@@ -1,8 +1,8 @@
 import { SEOHead } from '@/components/seo/SEOHead';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Flip } from 'gsap/Flip';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 import { Instagram, Globe, Palette, FileText } from 'lucide-react';
 import { websiteProjects, socialMediaProjects, templates } from '@/data/portfolio';
 import { KineticText } from '@/components/ui/KineticText';
@@ -11,7 +11,7 @@ import { GradientCard } from '@/components/ui/gradient-card';
 import { FloatingIcons } from '@/components/ui/FloatingIcons';
 import { cn } from '@/lib/utils';
 
-gsap.registerPlugin(ScrollTrigger, Flip);
+gsap.registerPlugin(ScrollTrigger);
 
 type FilterType = 'all' | 'websites' | 'social' | 'templates';
 
@@ -26,12 +26,15 @@ export default function Portfolio() {
   const containerRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<FilterType>('all');
+  const prefersReducedMotion = useReducedMotion();
 
   const showWebsites = filter === 'all' || filter === 'websites';
   const showSocial = filter === 'all' || filter === 'social';
   const showTemplates = filter === 'all' || filter === 'templates';
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const container = containerRef.current;
     if (!container) return;
 
@@ -84,29 +87,11 @@ export default function Portfolio() {
     }, container);
 
     return () => ctx.revert();
-  }, [filter]);
+  }, [filter, prefersReducedMotion]);
 
-  // GSAP Flip for filter transitions
-  const handleFilterChange = useCallback((newFilter: FilterType) => {
-    if (newFilter === filter) return;
-    const grid = gridRef.current;
-    if (!grid) { setFilter(newFilter); return; }
-
-    const cards = grid.querySelectorAll<HTMLElement>('.flip-card');
-    const state = Flip.getState(cards);
+  const handleFilterChange = (newFilter: FilterType) => {
     setFilter(newFilter);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const newCards = grid.querySelectorAll<HTMLElement>('.flip-card');
-        Flip.from(state, {
-          targets: newCards, duration: 0.6, ease: 'power2.inOut', stagger: 0.05, scale: true, absolute: true,
-          onEnter: (elements) => gsap.fromTo(elements, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.5 }),
-          onLeave: (elements) => gsap.to(elements, { opacity: 0, scale: 0.8, duration: 0.3 }),
-        });
-      });
-    });
-  }, [filter]);
+  };
 
   return (
     <>
@@ -140,22 +125,23 @@ export default function Portfolio() {
           </div>
           
           <div className="max-w-7xl mx-auto text-center relative z-10">
-            <p className="text-primary font-medium mb-4 uppercase tracking-wider text-sm opacity-0 portfolio-subtitle">My Work</p>
+            <p className="text-primary font-medium mb-4 uppercase tracking-wider text-sm portfolio-subtitle">My Work</p>
             
             <KineticText text="Creative" as="h1" className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight" variant="chars" stagger={0.03} duration={0.7} />
             <KineticText text="Portfolio" as="h1" className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight gradient-text mt-1" variant="chars" stagger={0.03} delay={0.3} duration={0.7} />
             
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mt-6 opacity-0 portfolio-description">
+            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mt-6 portfolio-description">
               A collection of projects that represent my journey — from websites to social media management.
             </p>
 
             {/* Filter Tabs */}
-            <div className="flex flex-wrap justify-center gap-2 mt-10 opacity-0 portfolio-filters">
+            <div className="flex flex-wrap justify-center gap-2 mt-10 portfolio-filters" role="group" aria-label="Filter portfolio projects">
               {filterOptions.map((option) => {
                 const Icon = option.icon;
                 return (
                   <Button key={option.value} variant={filter === option.value ? "default" : "outline"} size="sm"
                     onClick={() => handleFilterChange(option.value)}
+                    aria-pressed={filter === option.value}
                     className={cn("rounded-full gap-2 transition-all duration-300", filter === option.value && "glow-effect-subtle scale-105")}>
                     <Icon className="size-4" />
                     {option.label}
@@ -171,13 +157,13 @@ export default function Portfolio() {
           {showWebsites && websiteProjects.length > 0 && (
             <section className="section-padding">
               <div className="container-custom">
-                <div className="portfolio-section-header mb-12 flex items-center gap-3" style={{ opacity: 0 }}>
+                <div className="portfolio-section-header mb-12 flex items-center gap-3">
                   <Globe className="size-7 text-primary" />
                   <KineticText text="Website Projects" as="h2" className="text-2xl md:text-3xl font-bold" variant="words" scrollTrigger stagger={0.08} fromY={30} />
                 </div>
                 <div className="portfolio-card-grid grid md:grid-cols-2 gap-8">
                   {websiteProjects.map((project) => (
-                    <div key={`website-${project.id}`} className="portfolio-card flip-card" data-flip-id={`website-${project.id}`} style={{ opacity: 0, perspective: '800px' }}>
+                    <div key={`website-${project.id}`} className="portfolio-card flip-card" data-flip-id={`website-${project.id}`} style={{ perspective: '800px' }}>
                       <GradientCard title={project.title} description={project.description} coverImage={project.coverImage} category={project.clientName} technologies={project.technologies} link={project.liveUrl} linkText="Visit Website" />
                     </div>
                   ))}
@@ -189,13 +175,13 @@ export default function Portfolio() {
           {showSocial && socialMediaProjects.length > 0 && (
             <section className={cn("section-padding", showWebsites && "pt-0")}>
               <div className="container-custom">
-                <div className="portfolio-section-header mb-12 flex items-center gap-3" style={{ opacity: 0 }}>
+                <div className="portfolio-section-header mb-12 flex items-center gap-3">
                   <Instagram className="size-7 text-primary" />
                   <KineticText text="Social Media Management" as="h2" className="text-2xl md:text-3xl font-bold" variant="words" scrollTrigger stagger={0.08} fromY={30} />
                 </div>
                 <div className="portfolio-card-grid grid md:grid-cols-2 gap-8">
                   {socialMediaProjects.map((project) => (
-                    <div key={`social-${project.id}`} className="portfolio-card flip-card" data-flip-id={`social-${project.id}`} style={{ opacity: 0, perspective: '800px' }}>
+                    <div key={`social-${project.id}`} className="portfolio-card flip-card" data-flip-id={`social-${project.id}`} style={{ perspective: '800px' }}>
                       <GradientCard title={project.brandName} description={project.description} coverImage={project.coverImage} category={project.industry} metrics={project.results.map(r => ({ label: r.metric, value: r.value }))} technologies={project.platforms} />
                     </div>
                   ))}
@@ -207,13 +193,13 @@ export default function Portfolio() {
           {showTemplates && templates.length > 0 && (
             <section className={cn("section-padding bg-secondary/30", (showWebsites || showSocial) && "pt-0")}>
               <div className="container-custom">
-                <div className="portfolio-section-header mb-12 flex items-center gap-3" style={{ opacity: 0 }}>
+                <div className="portfolio-section-header mb-12 flex items-center gap-3">
                   <FileText className="size-7 text-primary" />
                   <KineticText text="Templates & Tools" as="h2" className="text-2xl md:text-3xl font-bold" variant="words" scrollTrigger stagger={0.08} fromY={30} />
                 </div>
                 <div className="portfolio-card-grid grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {templates.map((template) => (
-                    <div key={`template-${template.id}`} className="portfolio-card flip-card" data-flip-id={`template-${template.id}`} style={{ opacity: 0, perspective: '800px' }}>
+                    <div key={`template-${template.id}`} className="portfolio-card flip-card" data-flip-id={`template-${template.id}`} style={{ perspective: '800px' }}>
                       <GradientCard title={template.title} description={template.description} coverImage={template.coverImage} category={template.category} link={template.previewUrl !== '#' ? template.previewUrl : undefined} linkText="Preview" />
                     </div>
                   ))}

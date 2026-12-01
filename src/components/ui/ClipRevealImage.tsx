@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,8 +21,10 @@ interface ClipRevealImageProps {
  */
 export function ClipRevealImage({ src, alt, className, gradient = true, children }: ClipRevealImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -30,7 +33,7 @@ export function ClipRevealImage({ src, alt, className, gradient = true, children
         el,
         { clipPath: 'circle(8% at 50% 50%)', scale: 1.15 },
         {
-          clipPath: 'circle(75% at 50% 50%)',
+          clipPath: 'circle(150% at 50% 50%)',
           scale: 1,
           duration: 1.4,
           ease: 'power3.inOut',
@@ -45,13 +48,13 @@ export function ClipRevealImage({ src, alt, className, gradient = true, children
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <div
       ref={containerRef}
       className={cn('relative overflow-hidden rounded-2xl', className)}
-      style={{ clipPath: 'circle(8% at 50% 50%)' }}
+      style={prefersReducedMotion ? undefined : { clipPath: 'circle(8% at 50% 50%)' }}
     >
       <img src={src} alt={alt} className="w-full h-full object-cover" />
       {gradient && (

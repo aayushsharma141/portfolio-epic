@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 import { Briefcase, GraduationCap, Award, Wrench } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,6 +25,7 @@ const sections: Section[] = [
  * Shows which section is currently in view with a filling progress line.
  */
 export function ResumeScrollProgress() {
+  const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,7 +54,12 @@ export function ResumeScrollProgress() {
         trigger: resumeContainer,
         start: 'top top',
         end: 'bottom bottom',
-        onUpdate: (self) => setProgress(self.progress),
+        onUpdate: (self) => {
+          const nextProgress = self.progress;
+          setProgress((current) =>
+            Math.round(current * 100) === Math.round(nextProgress * 100) ? current : nextProgress
+          );
+        },
       });
       triggers.push(st);
     }
@@ -71,7 +78,7 @@ export function ResumeScrollProgress() {
           <motion.button
             onClick={() => {
               const el = document.getElementById(section.id);
-              el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              el?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
             }}
             className={`relative flex items-center justify-center w-8 h-8 rounded-full border-2 transition-all duration-300 cursor-pointer ${
               i <= activeIndex

@@ -10,6 +10,7 @@ import { SEOHead } from '@/components/seo/SEOHead';
 import { KineticText } from '@/components/ui/KineticText';
 import { MagneticCard } from '@/components/ui/MagneticCard';
 import { FloatingIcons } from '@/components/ui/FloatingIcons';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,8 +23,10 @@ const socialBrandColors: Record<string, string> = {
 
 export default function Contact() {
   const pageRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
       // Availability banner pulse gradient
       gsap.to('.availability-banner', {
@@ -59,10 +62,10 @@ export default function Contact() {
         scrollTrigger: { trigger: '.contact-form-section', start: 'top bottom', end: 'bottom top', scrub: 1 },
       });
 
-      // Contact info cards stagger with scale-on-scroll
+      // MagneticCard owns its x/y transform; GSAP only staggers opacity here.
       gsap.fromTo('.contact-info-card',
-        { y: 40, opacity: 0, scale: 0.9 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.7, stagger: 0.15, ease: 'back.out(1.4)',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.7, stagger: 0.15, ease: 'power2.out',
           scrollTrigger: { trigger: '.contact-info-section', start: 'top 80%' } }
       );
       gsap.to('.contact-info-section', {
@@ -70,10 +73,10 @@ export default function Contact() {
         scrollTrigger: { trigger: '.contact-info-section', start: 'top bottom', end: 'bottom top', scrub: 1.2 },
       });
 
-      // Social icons stagger with spring
+      // Framer Motion owns hover transforms on these links; GSAP only handles opacity.
       gsap.fromTo('.social-icon',
-        { scale: 0, opacity: 0, rotation: -20 },
-        { scale: 1, opacity: 1, rotation: 0, duration: 0.5, stagger: { each: 0.08, from: 'center' }, ease: 'back.out(3)',
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5, stagger: { each: 0.08, from: 'center' }, ease: 'power2.out',
           scrollTrigger: { trigger: '.social-section', start: 'top 85%' } }
       );
 
@@ -86,7 +89,7 @@ export default function Contact() {
     }, pageRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   const socialLinks = [
     { key: 'instagram', url: personalInfo.socialLinks.instagram, Icon: Instagram },
@@ -167,7 +170,7 @@ export default function Contact() {
           <div className="max-w-5xl mx-auto">
             <div className="grid md:grid-cols-2 gap-12 lg:gap-16">
               {/* Contact Form */}
-              <div className="contact-form-section space-y-6" style={{ opacity: 0 }}>
+              <div className="contact-form-section space-y-6">
                 <div className="space-y-3">
                   <KineticText text="Send a Message" as="h2" className="text-3xl md:text-4xl font-light tracking-wide" variant="words" scrollTrigger stagger={0.08} />
                   <p className="text-muted-foreground font-light">Fill out the form below and I'll get back to you within 24-48 hours.</p>
@@ -185,7 +188,7 @@ export default function Contact() {
                 <Separator />
 
                 <div className="space-y-4">
-                  <MagneticCard className="contact-info-card" style={{ opacity: 0 }}>
+                  <MagneticCard className="contact-info-card">
                     <div className="flex items-start gap-4 group">
                       <div className="p-3 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                         <Mail className="size-5" />
@@ -197,7 +200,7 @@ export default function Contact() {
                     </div>
                   </MagneticCard>
 
-                  <MagneticCard className="contact-info-card" style={{ opacity: 0 }}>
+                  <MagneticCard className="contact-info-card">
                     <div className="flex items-start gap-4 group">
                       <div className="p-3 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                         <Phone className="size-5" />
@@ -209,7 +212,7 @@ export default function Contact() {
                     </div>
                   </MagneticCard>
 
-                  <MagneticCard className="contact-info-card" style={{ opacity: 0 }}>
+                  <MagneticCard className="contact-info-card">
                     <div className="flex items-start gap-4 group">
                       <div className="p-3 rounded-xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-300">
                         <MapPin className="size-5" />
@@ -230,7 +233,6 @@ export default function Contact() {
                     {socialLinks.map(({ key, url, Icon }) => (
                       <motion.a key={key} href={url} target="_blank" rel="noopener noreferrer"
                         className="social-icon p-3 border border-border rounded-xl transition-all duration-300"
-                        style={{ opacity: 0 }}
                         whileHover={{ scale: 1.2, boxShadow: `0 0 20px ${socialBrandColors[key]}40`, borderColor: socialBrandColors[key] }}
                         whileTap={{ scale: 0.9 }}
                         transition={{ type: 'spring', stiffness: 400, damping: 15 }}
@@ -243,7 +245,7 @@ export default function Contact() {
 
                 <div className="quick-response-card rounded-2xl p-6 relative overflow-hidden"
                   style={{
-                    opacity: 0, background: 'hsl(var(--card))',
+                    background: 'hsl(var(--card))',
                     boxShadow: 'inset 0 2px 4px hsl(var(--primary) / 0.08), inset 0 -2px 4px hsl(var(--background) / 0.5), 0 8px 24px -4px hsl(var(--foreground) / 0.08), 0 2px 8px -2px hsl(var(--foreground) / 0.04)',
                     border: '1px solid hsl(var(--border) / 0.6)',
                   }}>

@@ -16,7 +16,7 @@ const NotFound = () => {
         description="The page you're looking for doesn't exist. Return to the homepage to continue browsing."
       />
       
-      <main className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-6">
+      <section className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-6" aria-labelledby="not-found-title">
         <motion.div
           className="max-w-2xl w-full text-center space-y-8"
           initial={{ opacity: 0, y: 20 }}
@@ -29,21 +29,22 @@ const NotFound = () => {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           >
-            <h1 className="text-[120px] md:text-[180px] font-extralight tracking-wider leading-none text-foreground/10">
+            <div aria-hidden="true" className="text-[120px] md:text-[180px] font-extralight tracking-wider leading-none text-foreground/10">
               404
-            </h1>
+            </div>
           </motion.div>
 
           {/* Content */}
           <div className="space-y-4 -mt-8">
-            <motion.h2
+            <motion.h1
+              id="not-found-title"
               className="text-3xl md:text-5xl font-light tracking-wide"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5 }}
             >
               Page Not Found
-            </motion.h2>
+            </motion.h1>
             
             <motion.p
               className="text-base md:text-lg text-muted-foreground font-light leading-relaxed max-w-md mx-auto"
@@ -84,7 +85,7 @@ const NotFound = () => {
             <div className="h-px w-24 mx-auto bg-border" />
           </motion.div>
         </motion.div>
-      </main>
+      </section>
     </>
   );
 };

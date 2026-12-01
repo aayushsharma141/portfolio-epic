@@ -1,42 +1,43 @@
-import { useEffect, useRef } from 'react';
-import Lenis from 'lenis';
+import { useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Global Lenis smooth scroll hook.
- * Syncs Lenis with GSAP ScrollTrigger for unified scroll-driven animations.
- * Call once at the app root level.
- */
+/** Loads the optional smooth-scroll library after the app shell mounts. */
 export function useLenis() {
-  const lenisRef = useRef<Lenis | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
-      infinite: false,
+    if (prefersReducedMotion) return;
+
+    let cancelled = false;
+    let lenis: import('lenis').default | null = null;
+    const tickerCallback = (time: number) => lenis?.raf(time * 1000);
+
+    void import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return;
+
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        touchMultiplier: 2,
+        infinite: false,
+      });
+
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(tickerCallback);
+      gsap.ticker.lagSmoothing(0);
+    }).catch((error: unknown) => {
+      if (!cancelled) console.error('Could not initialize smooth scrolling:', error);
     });
-
-    lenisRef.current = lenis;
-
-    // Sync Lenis scroll position → GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-
-    // Use GSAP ticker as the animation loop driver
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      lenis.destroy();
-      lenisRef.current = null;
+      cancelled = true;
+      gsap.ticker.remove(tickerCallback);
+      lenis?.destroy();
+      lenis = null;
     };
-  }, []);
-
-  return lenisRef;
+  }, [prefersReducedMotion]);
 }

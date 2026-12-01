@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 
 interface Vector2D {
   x: number
@@ -151,7 +151,7 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }: Pa
   const pixelSteps = 5
   const drawAsPoints = true
 
-  const generateRandomPos = (x: number, y: number, mag: number): Vector2D => {
+  const generateRandomPos = useCallback((x: number, y: number, mag: number): Vector2D => {
     const randomX = Math.random() * 1000
     const randomY = Math.random() * 500
 
@@ -170,9 +170,9 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }: Pa
       x: x + direction.x,
       y: y + direction.y,
     }
-  }
+  }, [])
 
-  const nextWord = (word: string, canvas: HTMLCanvasElement) => {
+  const nextWord = useCallback((word: string, canvas: HTMLCanvasElement) => {
     const offscreenCanvas = document.createElement("canvas")
     offscreenCanvas.width = canvas.width
     offscreenCanvas.height = canvas.height
@@ -249,9 +249,9 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }: Pa
     for (let i = particleIndex; i < particles.length; i++) {
       particles[i].kill(canvas.width, canvas.height)
     }
-  }
+  }, [generateRandomPos])
 
-  const animate = () => {
+  const animate = useCallback(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
@@ -286,7 +286,7 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }: Pa
     }
 
     animationRef.current = requestAnimationFrame(animate)
-  }
+  }, [drawAsPoints, nextWord, words])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -303,7 +303,7 @@ export function ParticleTextEffect({ words = DEFAULT_WORDS, className = "" }: Pa
         cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [words])
+  }, [animate, nextWord, words])
 
   return (
     <div className={`relative w-full flex items-center justify-center ${className}`}>

@@ -1,10 +1,11 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 // Homepage sections for scroll navigation
 const homeSections = [
@@ -28,35 +29,35 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const isHomepage = location.pathname === '/';
 
-  const [scrollY, setScrollY] = useState(0);
-
-  // Handle scroll state with position tracking for reactive blur
+  // Keep scroll-reactive styles to a single threshold state instead of rerendering
+  // the full navigation on every scroll frame.
   useEffect(() => {
-    const handleScroll = () => {
-      const y = window.scrollY;
-      setScrollY(y);
-      setIsScrolled(y > 50);
-    };
+    const handleScroll = () => setIsScrolled(window.scrollY > 50);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Scroll-reactive blur intensity: ramps from 8px to 20px over first 300px
-  const blurAmount = useMemo(() => {
-    if (scrollY <= 50) return 0;
-    const t = Math.min((scrollY - 50) / 250, 1);
-    return 8 + t * 12;
-  }, [scrollY]);
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
-  // Scroll-reactive background opacity
-  const bgOpacity = useMemo(() => {
-    if (scrollY <= 50) return 0;
-    const t = Math.min((scrollY - 50) / 200, 1);
-    return 0.4 + t * 0.4;
-  }, [scrollY]);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
 
   // Track active section on homepage
   useEffect(() => {
@@ -90,6 +91,10 @@ export function Header() {
 
   // Scroll to section handler
   const scrollToSection = useCallback((sectionId: string) => {
+    if (mobileMenuOpen) {
+      window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+    }
+    setMobileMenuOpen(false);
     if (!isHomepage) {
       navigate(`/#${sectionId}`);
       return;
@@ -97,11 +102,11 @@ export function Header() {
     
     const element = document.getElementById(sectionId);
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
       setActiveSection(sectionId);
     }
     setMobileMenuOpen(false);
-  }, [isHomepage, navigate]);
+  }, [isHomepage, mobileMenuOpen, navigate, prefersReducedMotion]);
 
   const isTransparent = isHomepage && !isScrolled && !mobileMenuOpen;
 
@@ -119,9 +124,9 @@ export function Header() {
       style={
         !isTransparent
           ? {
-              backgroundColor: `hsl(var(--background) / ${bgOpacity})`,
-              backdropFilter: `blur(${blurAmount}px) saturate(1.4)`,
-              WebkitBackdropFilter: `blur(${blurAmount}px) saturate(1.4)`,
+              backgroundColor: 'hsl(var(--background) / 0.88)',
+              backdropFilter: 'blur(16px) saturate(1.4)',
+              WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
             }
           : undefined
       }
@@ -150,7 +155,7 @@ export function Header() {
           </Link>
 
           {/* Capsule Navigation - Desktop */}
-          <nav className="hidden lg:flex items-center justify-center flex-1">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center justify-center flex-1">
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -190,6 +195,7 @@ export function Header() {
                 <motion.button
                   key={section.id}
                   onClick={() => scrollToSection(section.id)}
+                  aria-current={isHomepage && activeSection === section.id ? 'location' : undefined}
                   className={cn(
                     'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-all duration-300',
                     isTransparent
@@ -221,6 +227,7 @@ export function Header() {
                 <Link
                   key={link.path}
                   to={link.path}
+                  aria-current={location.pathname === link.path ? 'page' : undefined}
                   className={cn(
                     'relative z-10 px-4 py-2 text-sm font-medium rounded-full transition-colors duration-300',
                     isTransparent
@@ -241,14 +248,17 @@ export function Header() {
           {/* Mobile Menu Button */}
           <div className="lg:hidden">
             <Button
+              ref={menuToggleRef}
               variant="ghost"
               size="icon"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               className={cn(
                 'size-10 relative',
                 isTransparent && 'text-white hover:bg-white/10'
               )}
-              aria-label="Toggle menu"
             >
               <AnimatePresence mode="wait">
                 {mobileMenuOpen ? (
@@ -286,9 +296,10 @@ export function Header() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            id="mobile-navigation"
             className="lg:hidden bg-background/95 backdrop-blur-xl border-b border-border overflow-hidden"
           >
-            <nav className="container-custom py-4 flex flex-col gap-2">
+            <nav aria-label="Mobile navigation" className="container-custom py-4 flex flex-col gap-2">
               {/* Section links for homepage */}
               <div className="flex flex-col gap-1">
                 <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-4 py-2">
@@ -302,6 +313,7 @@ export function Header() {
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.3, delay: index * 0.05 }}
                     onClick={() => scrollToSection(section.id)}
+                    aria-current={isHomepage && activeSection === section.id ? 'location' : undefined}
                     className={cn(
                       'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 text-left',
                       isHomepage && activeSection === section.id
@@ -332,7 +344,11 @@ export function Header() {
                   >
                     <Link
                       to={link.path}
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        window.requestAnimationFrame(() => menuToggleRef.current?.focus());
+                      }}
+                      aria-current={location.pathname === link.path ? 'page' : undefined}
                       className={cn(
                         'px-4 py-3 text-base font-medium rounded-lg transition-all duration-300 block',
                         location.pathname === link.path

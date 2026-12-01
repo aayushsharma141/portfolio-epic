@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface FloatingShape {
   /** Shape type */
@@ -52,11 +53,12 @@ export function ParallaxField({
   scrollRange = 600,
 }: ParallaxFieldProps) {
   const { scrollY } = useScroll();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <div className={cn('absolute inset-0 pointer-events-none overflow-hidden', className)}>
       {shapes.map((shape, i) => (
-        <ParallaxShape key={i} shape={shape} scrollY={scrollY} scrollRange={scrollRange} />
+        <ParallaxShape key={i} shape={shape} scrollY={scrollY} scrollRange={scrollRange} reducedMotion={prefersReducedMotion} />
       ))}
     </div>
   );
@@ -66,15 +68,19 @@ function ParallaxShape({
   shape,
   scrollY,
   scrollRange,
+  reducedMotion,
 }: {
   shape: FloatingShape;
   scrollY: ReturnType<typeof useScroll>['scrollY'];
   scrollRange: number;
+  reducedMotion: boolean;
 }) {
   const y = useTransform(scrollY, [0, scrollRange], [0, shape.speed * 120]);
-  const rotate = shape.rotation
-    ? useTransform(scrollY, [0, scrollRange], shape.rotation)
-    : undefined;
+  const rotate = useTransform(
+    scrollY,
+    [0, scrollRange],
+    shape.rotation ?? [0, 0],
+  );
 
   const shapeStyle: React.CSSProperties = {
     position: 'absolute',
@@ -137,7 +143,7 @@ function ParallaxShape({
   };
 
   return (
-    <motion.div style={{ y, rotate, ...shapeStyle }}>
+    <motion.div style={{ y: reducedMotion ? 0 : y, rotate: reducedMotion ? 0 : rotate, ...shapeStyle }}>
       {renderShape()}
     </motion.div>
   );

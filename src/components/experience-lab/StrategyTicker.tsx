@@ -32,19 +32,7 @@ export function StrategyTicker() {
       <div className="absolute inset-y-0 right-0 w-12 md:w-20 bg-gradient-to-l from-[hsl(var(--exp-surface))] to-transparent z-10" />
 
       <div className="flex overflow-hidden group">
-        <motion.div
-          className="flex gap-6 md:gap-10 px-4"
-          animate={{ x: ['0%', '-50%'] }}
-          transition={{
-            x: {
-              duration: 30,
-              repeat: Infinity,
-              ease: 'linear',
-            },
-          }}
-          style={{ willChange: 'transform' }}
-          whileHover={{ animationPlayState: 'paused' }}
-        >
+        <div className="strategy-ticker-track flex gap-6 md:gap-10 px-4 group-hover:[animation-play-state:paused]">
           {items.map((strategy, index) => (
             <div
               key={`${strategy}-${index}`}
@@ -54,7 +42,7 @@ export function StrategyTicker() {
               {strategy}
             </div>
           ))}
-        </motion.div>
+        </div>
       </div>
     </motion.div>
   );

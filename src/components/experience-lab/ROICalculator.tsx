@@ -2,12 +2,14 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function ROICalculator() {
   const [adSpend, setAdSpend] = useState(50000);
   const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const costPerLead = 150;
   const conversionRate = 0.15;
@@ -25,6 +27,7 @@ export function ROICalculator() {
   };
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const el = ref.current;
     if (!el) return;
 
@@ -36,14 +39,13 @@ export function ROICalculator() {
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <div
       ref={ref}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
                  border border-[hsl(var(--exp-border))] bg-[hsl(var(--exp-surface))] p-4 md:p-6 lg:p-8"
-      style={{ opacity: 0 }}
     >
       <div className="flex items-center justify-between mb-4 md:mb-6">
         <h3 className="font-exp-serif text-lg md:text-xl lg:text-2xl font-light text-exp-text-primary">
@@ -69,14 +71,15 @@ export function ROICalculator() {
           step={5000}
           value={adSpend}
           onChange={(e) => setAdSpend(Number(e.target.value))}
-          className="w-full h-[3px] rounded-full appearance-none cursor-pointer
-                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4 
-                     [&::-webkit-slider-thumb]:rounded-full
-                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-lg"
           style={{
             background: 'hsl(var(--exp-dim))',
           }}
-          aria-label="Monthly ad spend slider"
+          aria-label="Monthly ad spend"
+          aria-valuetext={formatCurrency(adSpend)}
+          className="w-full h-[3px] rounded-full appearance-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--exp-accent))] focus-visible:ring-offset-4
+                     [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4
+                     [&::-webkit-slider-thumb]:rounded-full
+                     [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-lg"
         />
         <style>{`
           input[type="range"]::-webkit-slider-thumb {
@@ -94,9 +97,12 @@ export function ROICalculator() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
         <ResultCard label="Leads Generated" value={leads} />
         <ResultCard label="Projected Conversions" value={conversions} />
-        <ResultCard label="Total Revenue" value={revenue} format="currency" />
-        <ResultCard label="ROI" value={roi} format="percent" highlight />
+        <ResultCard label="Projected revenue" value={revenue} format="currency" />
+        <ResultCard label="ROI estimate" value={roi} format="percent" highlight />
       </div>
+      <p className="mt-4 text-[11px] leading-relaxed text-exp-text-secondary">
+        Illustrative estimate based on ₹150 cost per lead, 15% lead-to-customer conversion, and ₹1.68L customer lifetime value. Actual results vary; this is not a guarantee.
+      </p>
     </div>
   );
 }
@@ -113,19 +119,27 @@ function ResultCard({
   format?: 'currency' | 'percent';
 }) {
   const numRef = useRef<HTMLSpanElement>(null);
-  const prevValue = useRef(value);
+  const animatedValue = useRef(value);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const el = numRef.current;
     if (!el) return;
+    if (prefersReducedMotion) {
+      animatedValue.current = value;
+      return;
+    }
+    if (animatedValue.current === value) return;
 
-    const obj = { val: prevValue.current };
-    gsap.to(obj, {
+    const obj = { val: animatedValue.current };
+    const tween = gsap.to(obj, {
       val: value,
       duration: 0.6,
       ease: 'power2.out',
       snap: { val: 1 },
+      overwrite: 'auto',
       onUpdate: () => {
+        animatedValue.current = obj.val;
         if (!el) return;
         if (format === 'currency') {
           const v = obj.val;
@@ -139,8 +153,11 @@ function ResultCard({
         }
       },
     });
-    prevValue.current = value;
-  }, [value, format]);
+
+    return () => {
+      tween.kill();
+    };
+  }, [value, format, prefersReducedMotion]);
 
   const displayValue = () => {
     if (format === 'currency') {

@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '@/lib/utils';
 import { Crown, Briefcase, Gem } from 'lucide-react';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -46,8 +47,10 @@ const profiles: ClientProfile[] = [
 export function ClientProfiles() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const el = containerRef.current;
     if (!el) return;
 
@@ -66,14 +69,13 @@ export function ClientProfiles() {
     }, el);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <div
       ref={containerRef}
       className="col-span-2 md:col-span-6 lg:col-span-6 row-span-1 lg:row-span-2
                  border border-[hsl(var(--exp-border))] bg-[hsl(var(--exp-surface))] p-4 md:p-6"
-      style={{ opacity: 0 }}
     >
       <div className="exp-section-eyebrow mb-4">
         Psychographic Client Profiles
@@ -83,20 +85,36 @@ export function ClientProfiles() {
         {profiles.map((profile) => {
           const Icon = profile.icon;
           const isHovered = hoveredId === profile.id;
+          const isExpanded = prefersReducedMotion || isHovered;
 
           return (
             <div
               key={profile.id}
               className={cn(
-                'client-card relative p-4 cursor-pointer overflow-hidden',
+                'client-card relative p-4 cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--exp-accent))]',
                 'border border-[hsl(var(--exp-border))]',
                 'bg-[hsl(var(--exp-surface2))]',
                 'transition-all duration-300',
                 isHovered && 'border-[hsl(var(--exp-accent)/0.3)] shadow-lg'
               )}
-              style={{ opacity: 0 }}
+              role="button"
+              tabIndex={0}
+              aria-label={`${profile.name}: ${profile.driver}`}
+              aria-expanded={isExpanded}
+              aria-controls={`profile-traits-${profile.id}`}
               onMouseEnter={() => setHoveredId(profile.id)}
               onMouseLeave={() => setHoveredId(null)}
+              onFocus={() => setHoveredId(profile.id)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHoveredId(null);
+              }}
+              onClick={() => setHoveredId(profile.id)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  setHoveredId((current) => current === profile.id ? null : profile.id);
+                }
+              }}
             >
               {/* Accent glow */}
               <div className="absolute inset-0 pointer-events-none opacity-0 transition-opacity duration-300"
@@ -120,9 +138,11 @@ export function ClientProfiles() {
               </div>
 
               <motion.div
-                initial={false}
-                animate={{ height: isHovered ? 'auto' : 0, opacity: isHovered ? 1 : 0 }}
-                transition={{ duration: 0.3 }}
+                id={`profile-traits-${profile.id}`}
+                initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                animate={prefersReducedMotion ? { height: 'auto', opacity: 1 } : { height: isExpanded ? 'auto' : 0, opacity: isExpanded ? 1 : 0 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+                aria-hidden={!isExpanded}
                 className="overflow-hidden relative z-10"
               >
                 <ul className="space-y-1 font-exp-serif text-[11px] md:text-xs text-exp-text-secondary">
@@ -141,12 +161,11 @@ export function ClientProfiles() {
                 </ul>
               </motion.div>
 
-              <motion.p
-                className="font-exp-mono text-[9px] text-exp-text-secondary/50 mt-2 italic relative z-10"
-                animate={{ opacity: isHovered ? 0 : 1 }}
-              >
-                Hover to reveal
-              </motion.p>
+              {!prefersReducedMotion && !isHovered && (
+                <p className="font-exp-mono text-[9px] text-exp-text-secondary/50 mt-2 italic relative z-10">
+                  Focus or hover to reveal
+                </p>
+              )}
             </div>
           );
         })}

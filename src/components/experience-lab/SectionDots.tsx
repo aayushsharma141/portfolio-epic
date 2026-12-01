@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 const sections = [
   { id: 'section-cover', label: 'Cover' },
@@ -12,6 +13,7 @@ const sections = [
 
 export function SectionDots() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -34,7 +36,7 @@ export function SectionDots() {
   }, []);
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
   return (
@@ -50,6 +52,7 @@ export function SectionDots() {
           onClick={() => scrollTo(section.id)}
           className="group flex items-center gap-2.5 cursor-pointer"
           aria-label={`Go to ${section.label}`}
+          aria-current={i === activeIndex ? 'location' : undefined}
         >
           {/* Label - appears on hover */}
           <span className="font-exp-mono text-[9px] tracking-[0.15em] uppercase text-exp-text-secondary

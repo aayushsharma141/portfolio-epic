@@ -106,27 +106,23 @@ function CinematicCTA() {
 export default function ExperienceLab() {
   const [showContent, setShowContent] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const gpuTier = useGPUTier();
 
   const enableParticles = gpuTier !== 'low' && !prefersReducedMotion;
 
   useEffect(() => {
-    setIsDesktop(window.innerWidth >= 1024);
-
     if (prefersReducedMotion) {
       setIntroComplete(true);
       setShowContent(true);
       return;
     }
 
-    const introTimer = setTimeout(() => setIntroComplete(true), 5000);
-    const contentTimer = setTimeout(() => setShowContent(true), 6000);
-    return () => {
-      clearTimeout(introTimer);
-      clearTimeout(contentTimer);
-    };
+    const introTimer = setTimeout(() => {
+      setIntroComplete(true);
+      setShowContent(true);
+    }, 4500);
+    return () => clearTimeout(introTimer);
   }, [prefersReducedMotion]);
 
   return (
@@ -141,12 +137,19 @@ export default function ExperienceLab() {
       
 
       <main id="main-content" className="relative min-h-screen">
-        {/* Scroll progress bar */}
+        {/* Experience Lab keeps its own page-specific progress indicator. */}
         <ScrollProgress />
+        {gpuTier !== 'low' && !prefersReducedMotion && <FluidCursor />}
+
 
         {/* Intro overlay */}
         <AnimatePresence>
-          {!introComplete && <ExperienceLabIntro />}
+          {!introComplete && (
+            <ExperienceLabIntro onSkip={() => {
+              setIntroComplete(true);
+              setShowContent(true);
+            }} />
+          )}
         </AnimatePresence>
 
         {/* Reserve viewport height during intro */}

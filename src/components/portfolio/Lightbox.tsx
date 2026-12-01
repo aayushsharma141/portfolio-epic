@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import type { ProjectImage } from '@/types';
 import { cn } from '@/lib/utils';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 interface LightboxProps {
   images: ProjectImage[];
@@ -25,66 +26,55 @@ export function Lightbox({
   onClose, 
   onNavigate 
 }: LightboxProps) {
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const currentImage = images[currentIndex];
   const totalImages = images.length;
+
+  const handlePrevious = useCallback(() => {
+    if (currentIndex > 0) onNavigate(currentIndex - 1);
+  }, [currentIndex, onNavigate]);
+
+  const handleNext = useCallback(() => {
+    if (currentIndex < totalImages - 1) onNavigate(currentIndex + 1);
+  }, [currentIndex, onNavigate, totalImages]);
 
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') {
-        handlePrevious();
-      } else if (e.key === 'ArrowRight') {
-        handleNext();
-      } else if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'ArrowLeft') handlePrevious();
+      else if (e.key === 'ArrowRight') handleNext();
+      else if (e.key === 'Escape') onClose();
     };
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [isOpen, currentIndex]);
+  }, [isOpen, handleNext, handlePrevious, onClose]);
 
-  // Touch gesture handlers
+  // Keep swipe coordinates in refs so touchmove does not rerender the lightbox.
   const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientX);
+    touchStartX.current = e.targetTouches[0]?.clientX ?? null;
+    touchEndX.current = null;
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+    touchEndX.current = e.targetTouches[0]?.clientX ?? null;
   };
 
   const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
+    const startX = touchStartX.current;
+    const endX = touchEndX.current;
+    touchStartX.current = null;
+    touchEndX.current = null;
+    if (startX === null || endX === null) return;
 
-    if (isLeftSwipe) {
-      handleNext();
-    } else if (isRightSwipe) {
-      handlePrevious();
-    }
-
-    setTouchStart(0);
-    setTouchEnd(0);
-  };
-
-  const handlePrevious = () => {
-    if (currentIndex > 0) {
-      onNavigate(currentIndex - 1);
-    }
-  };
-
-  const handleNext = () => {
-    if (currentIndex < totalImages - 1) {
-      onNavigate(currentIndex + 1);
-    }
+    const distance = startX - endX;
+    if (distance > 50) handleNext();
+    else if (distance < -50) handlePrevious();
   };
 
   return (
@@ -93,6 +83,10 @@ export function Lightbox({
         className="max-w-screen max-h-screen w-screen h-screen p-0 bg-black/95 border-none [&>button]:hidden"
         onInteractOutside={(e) => e.preventDefault()}
       >
+        <DialogTitle className="sr-only">Image viewer: {currentImage.alt}</DialogTitle>
+        <DialogDescription className="sr-only">
+          Use the left and right arrow keys to browse images. Press Escape to close.
+        </DialogDescription>
         <div className="relative w-full h-full flex items-center justify-center">
           {/* Close Button */}
           <Button
@@ -106,7 +100,7 @@ export function Lightbox({
           </Button>
 
           {/* Image Counter */}
-          <div className="absolute top-4 left-4 z-50 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm">
+          <div aria-live="polite" aria-atomic="true" className="absolute top-4 left-4 z-50 px-4 py-2 rounded-full bg-black/50 backdrop-blur-sm">
             <span className="text-white text-sm font-light tracking-wide">
               {currentIndex + 1} / {totalImages}
             </span>
@@ -151,10 +145,10 @@ export function Lightbox({
                 src={currentImage.src}
                 alt={currentImage.alt}
                 className="max-w-full max-h-full object-contain"
-                initial={{ opacity: 0, scale: 0.9 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.3 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
                 loading="eager"
               />
             </AnimatePresence>

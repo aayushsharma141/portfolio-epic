@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Button } from '@/components/ui/button';
 import { personalInfo } from '@/data/portfolio';
 import { KineticText } from '@/components/ui/KineticText';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,14 +20,16 @@ export function AboutSection() {
   const imageRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const statsRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const highlights = [
-    { label: 'Years Experience', value: '3+' },
-    { label: 'Projects Delivered', value: '15+' },
-    { label: 'Happy Clients', value: '10+' },
+    { label: 'Payroll time reduction', value: '90%' },
+    { label: 'Organizations worked with', value: '3' },
+    { label: 'Company website delivered', value: '1' },
   ];
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
       // ── Parallax: background orbs drift at different speeds ──
       gsap.to('.about-orb-1', {
@@ -99,7 +102,7 @@ export function AboutSection() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <section id="about" className="section-padding bg-secondary/30 relative overflow-hidden" ref={sectionRef}>
@@ -127,11 +130,13 @@ export function AboutSection() {
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
           {/* Image */}
-          <div ref={imageRef} className="relative" style={{ opacity: 0 }}>
+          <div ref={imageRef} className="relative">
             <div className="relative aspect-[4/5] rounded-3xl overflow-hidden">
               <img
                 src={personalInfo.portraitImage}
                 alt={personalInfo.name}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
@@ -157,7 +162,7 @@ export function AboutSection() {
 
           {/* Content */}
           <div ref={contentRef} className="space-y-8">
-            <div className="gsap-reveal" style={{ opacity: 0 }}>
+            <div className="gsap-reveal">
               <h3 className="text-2xl md:text-3xl font-bold mb-6">
                 A Multidisciplinary Professional
               </h3>
@@ -174,7 +179,6 @@ export function AboutSection() {
                 <div
                   key={stat.label}
                   className="stat-card text-center p-4 rounded-2xl bg-card border border-border/50"
-                  style={{ opacity: 0 }}
                 >
                   <p className="text-3xl font-bold gradient-text-static">{stat.value}</p>
                   <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
@@ -182,7 +186,7 @@ export function AboutSection() {
               ))}
             </div>
 
-            <div className="gsap-reveal" style={{ opacity: 0 }}>
+            <div className="gsap-reveal">
               <Button asChild size="lg" className="rounded-full">
                 <Link to="/about">
                   Read My Full Story

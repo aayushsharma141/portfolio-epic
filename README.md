@@ -1,77 +1,74 @@
-# Welcome to your Lovable project
+# Aayush Sharma Portfolio
 
-## Project info
+A personal brand platform with a public React/TypeScript portfolio and a separately built private admin application. The public site includes home, portfolio, project details, resume, about, contact, and the interactive Experience Lab. The admin workspace is being introduced in phases so existing portfolio content remains intact while CMS capabilities are added.
 
-**URL**: https://lovable.dev/projects/6fd12b81-631e-49d3-83b3-86e8b3fab3ae
+## Requirements
 
-## How can I edit this code?
+- Node.js 20 or newer
+- npm
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/6fd12b81-631e-49d3-83b3-86e8b3fab3ae) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Local development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+git clone <repository-url>
+cd portfolio-epic
+npm ci
+cp .env.example .env.local
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+`npm run dev` starts both applications: the portfolio at `http://localhost:8080` and the admin workspace at `http://localhost:8081`. The contact form works without a provider configuration by preparing an email in the visitor's mail app. To submit through Formspree instead, set `VITE_FORMSPREE_ENDPOINT` in `.env` to the HTTPS endpoint for the form, for example:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```dotenv
+VITE_FORMSPREE_ENDPOINT=https://formspree.io/f/your_form_id
+```
 
-**Use GitHub Codespaces**
+Do not put private API keys in `VITE_*` variables; Vite exposes them in the browser bundle. Supabase variables are only needed if the Supabase integration is used.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Useful commands
 
-## What technologies are used for this project?
+```sh
+npm run dev                # Start the portfolio (:8080) and admin (:8081)
+npm run dev:portfolio      # Start only the public app
+npm run dev:admin          # Start only the admin app
+npm run build              # Build both applications
+npm run build:portfolio    # Build public app into dist/
+npm run build:admin        # Build admin app into apps/admin/dist/
+npm run preview            # Preview the public production build
+npm run lint               # Lint the public app
+npm run typecheck          # Type-check both applications
+npm test                   # Run the automated public-app tests
+```
 
-This project is built with:
+The `tailwind-plus/` directory contains third-party UI examples kept for reference; it is intentionally excluded from application linting and Tailwind class scanning.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Routes
 
-## How can I deploy this project?
+- `/` — Home
+- `/portfolio` — Websites, social work, and templates
+- `/about`, `/resume`, `/contact` — Profile, printable resume, and contact form
+- `/experience-lab` — Interactive strategy experience
 
-Simply open [Lovable](https://lovable.dev/projects/6fd12b81-631e-49d3-83b3-86e8b3fab3ae) and click on Share -> Publish.
+The admin Vite app lives in `apps/admin/`; shared CMS contracts live in `packages/contracts/`. This is an incremental monorepo: the existing public app remains at the repository root to avoid a risky move of the active site.
 
-## Can I connect a custom domain to my Lovable project?
+## Supabase CMS foundation
 
-Yes, you can!
+The migration at `supabase/migrations/20261130000000_cms_foundation.sql` creates content tables, an admin allowlist, published-only public reads, anonymous enquiry inserts, private admin message reads, and the `portfolio-media` bucket. The admin dashboard verifies both the Supabase session and `public.is_site_admin()`; RLS remains the security boundary for every data query.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+Before signing in to the admin app:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+1. Apply the checked-in migration to the configured Supabase project (for example, with the Supabase CLI `db push` or the SQL editor).
+2. Create the owner account in Supabase Auth.
+3. Add that exact Auth user to the admin allowlist from a trusted SQL session, replacing the email below:
 
-# ./tailwind-plus folder:
+   ```sql
+   insert into public.site_admins (user_id)
+   select id from auth.users where email = 'owner@example.com'
+   on conflict (user_id) do nothing;
+   ```
 
-The tailwind-plus folder contains tailwind components and themes to be used as inspiration for the project. DO NOT REMOVE THE FOLDER UNLESS SPECIFICALLY TOLD TO DO SO
+4. Ensure `.env` contains the public Supabase URL and publishable key. Never put a service-role key in a `VITE_*` variable or browser environment.
+
+The admin shell and overview are Phase 1 foundation work. Content CRUD and public-site database reads are not connected yet; the public site intentionally continues to use its current data until those modules are implemented and tested. Do not use the dashboard counts as published analytics metrics. The public message insert policy is not rate limiting or spam filtering; before switching the contact form to direct database writes, add a server-side/edge-function abuse-control layer and validate it end to end.
+
+When deploying as static SPAs, configure each app's host to serve its own `index.html` fallback for direct client-side routes. The public domain versus admin subdomain/path is a deployment decision to settle before release.

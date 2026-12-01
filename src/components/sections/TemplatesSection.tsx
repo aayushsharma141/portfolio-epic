@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Download, Eye, Palette, Layout, Share2, Presentation } from 'lucide-react';
+import { Download, ExternalLink, Palette, Layout, Share2, Presentation } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { templates } from '@/data/portfolio';
 
@@ -18,6 +18,8 @@ const categoryLabels = {
   social: 'Social Media',
   presentation: 'Presentation',
 };
+
+const isAvailableLink = (url?: string) => Boolean(url && url !== '#');
 
 export function TemplatesSection() {
   const ref = useRef(null);
@@ -71,17 +73,6 @@ export function TemplatesSection() {
                     </span>
                   </div>
 
-                  {/* Actions overlay */}
-                  <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-3">
-                    <Button size="sm" variant="secondary">
-                      <Eye className="size-4 mr-2" />
-                      Preview
-                    </Button>
-                    <Button size="sm" variant="secondary">
-                      <Download className="size-4 mr-2" />
-                      Download
-                    </Button>
-                  </div>
                 </div>
 
                 {/* Content */}
@@ -90,6 +81,25 @@ export function TemplatesSection() {
                   <p className="text-muted-foreground text-sm mt-2 line-clamp-2">
                     {template.description}
                   </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    {isAvailableLink(template.previewUrl) && (
+                      <Button asChild size="sm" variant="outline">
+                        <a href={template.previewUrl} target="_blank" rel="noopener noreferrer">
+                          Preview <ExternalLink className="ml-2 size-4" />
+                        </a>
+                      </Button>
+                    )}
+                    {isAvailableLink(template.downloadUrl) && (
+                      <Button asChild size="sm">
+                        <a href={template.downloadUrl} download>
+                          Download <Download className="ml-2 size-4" />
+                        </a>
+                      </Button>
+                    )}
+                    {!isAvailableLink(template.previewUrl) && !isAvailableLink(template.downloadUrl) && (
+                      <p className="text-xs text-muted-foreground">Preview and download links coming soon.</p>
+                    )}
+                  </div>
                 </div>
               </motion.div>
             );

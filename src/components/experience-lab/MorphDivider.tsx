@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function MorphDivider() {
   const svgRef = useRef<SVGSVGElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   const wave1Start = 'M0,20 C200,5 400,35 600,20 C800,5 1000,30 1200,20 L1200,40 L0,40 Z';
   const wave1End   = 'M0,25 C200,35 400,10 600,25 C800,40 1000,15 1200,25 L1200,40 L0,40 Z';
@@ -13,6 +15,7 @@ export function MorphDivider() {
   const wave2End   = 'M0,20 C150,10 350,30 600,20 C850,10 1050,35 1200,20 L1200,40 L0,40 Z';
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const svg = svgRef.current;
     if (!svg) return;
 
@@ -44,7 +47,7 @@ export function MorphDivider() {
     }, svg);
 
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <svg

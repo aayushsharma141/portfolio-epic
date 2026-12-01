@@ -22,7 +22,7 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <ScrollProgress />
+      {!isExperienceLab && <ScrollProgress />}
       {!isExperienceLab && <GlobalBackground />}
       <Header />
       <main 

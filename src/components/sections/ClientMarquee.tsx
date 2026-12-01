@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Marquee } from '@/components/ui/marquee';
 import { KineticText } from '@/components/ui/KineticText';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -37,8 +38,10 @@ export function ClientMarquee() {
   const sectionRef = useRef<HTMLElement>(null);
   const row1Ref = useRef<HTMLDivElement>(null);
   const row2Ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
     const ctx = gsap.context(() => {
       // ── Counter-motion: rows slide in from opposite sides ──
       [row1Ref.current, row2Ref.current].forEach((el, i) => {
@@ -59,7 +62,7 @@ export function ClientMarquee() {
       });
     }, sectionRef);
     return () => ctx.revert();
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <section className="py-16 relative overflow-hidden" ref={sectionRef}>
@@ -81,7 +84,7 @@ export function ClientMarquee() {
         </div>
       </div>
 
-      <div ref={row1Ref} style={{ opacity: 0 }}>
+      <div ref={row1Ref}>
         <Marquee pauseOnHover className="[--duration:35s] mb-4">
           {toolsRow1.map((tool) => (
             <ToolCard key={tool.name} {...tool} />
@@ -89,7 +92,7 @@ export function ClientMarquee() {
         </Marquee>
       </div>
 
-      <div ref={row2Ref} style={{ opacity: 0 }}>
+      <div ref={row2Ref}>
         <Marquee reverse pauseOnHover className="[--duration:40s]">
           {toolsRow2.map((tool) => (
             <ToolCard key={tool.name} {...tool} />

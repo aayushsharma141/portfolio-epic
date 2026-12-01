@@ -13,7 +13,7 @@ const charVariants = {
   }),
 };
 
-export function ExperienceLabIntro() {
+export function ExperienceLabIntro({ onSkip }: { onSkip: () => void }) {
   const totalChars = titleLine1.length + titleLine2.length;
 
   return (
@@ -23,6 +23,14 @@ export function ExperienceLabIntro() {
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
     >
+      <button
+        type="button"
+        onClick={onSkip}
+        className="absolute right-5 top-5 z-20 rounded-full border border-[hsl(var(--exp-border))] px-4 py-2 font-exp-mono text-[10px] uppercase tracking-[0.15em] text-exp-text-secondary transition-colors hover:border-[hsl(var(--exp-accent))] hover:text-exp-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        Skip intro
+      </button>
+
       {/* Pulsing Atmospheric Orb */}
       <motion.div
         className="absolute rounded-full blur-[120px] pointer-events-none"

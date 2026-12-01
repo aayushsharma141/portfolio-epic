@@ -1,21 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from '@/components/providers/ReducedMotionProvider';
 
 export function FluidCursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const checkDesktop = () => setIsDesktop(window.innerWidth >= 1024);
-    const checkReducedMotion = () => {
-      setPrefersReducedMotion(
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      );
-    };
-
     checkDesktop();
-    checkReducedMotion();
-
     window.addEventListener('resize', checkDesktop);
     return () => window.removeEventListener('resize', checkDesktop);
   }, []);
@@ -30,6 +23,7 @@ export function FluidCursor() {
     if (!ctx) return;
 
     let animationId: number;
+    let isAnimating = false;
     let particles: Array<{
       x: number;
       y: number;
@@ -88,6 +82,10 @@ export function FluidCursor() {
             color: colors[Math.floor(Math.random() * colors.length)],
           });
         }
+        if (!isAnimating) {
+          isAnimating = true;
+          animationId = requestAnimationFrame(animate);
+        }
       }
     };
 
@@ -127,10 +125,13 @@ export function FluidCursor() {
         particles = particles.slice(-150);
       }
 
-      animationId = requestAnimationFrame(animate);
+      if (particles.length) {
+        animationId = requestAnimationFrame(animate);
+      } else {
+        isAnimating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     };
-
-    animate();
 
     return () => {
       window.removeEventListener('resize', resize);

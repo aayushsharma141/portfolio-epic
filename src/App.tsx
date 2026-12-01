@@ -1,152 +1,106 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
 import { Layout } from "@/components/layout/Layout";
 import { SkipToContent } from "@/components/ui/SkipToContent";
 import { LoadingFallback } from "@/components/ui/LoadingFallback";
-import { PageTransition } from "@/components/ui/PageTransition";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { MotionConfig } from "framer-motion";
+import { useReducedMotion } from "@/components/providers/ReducedMotionProvider";
+import { lazy, Suspense, useEffect } from "react";
 
-import { LoadingScreen } from "@/components/ui/LoadingScreen";
-import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense, useState, useEffect } from "react";
-
-// Code-split route components for better performance
 const Index = lazy(() => import("./pages/Index"));
 const Portfolio = lazy(() => import("./pages/Portfolio"));
-const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
 const About = lazy(() => import("./pages/About"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Resume = lazy(() => import("./pages/Resume"));
 const ExperienceLab = lazy(() => import("./pages/ExperienceLab"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+function ScrollToTopOnNavigation() {
+  const { pathname, hash } = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      return;
+    }
+
+    // Client-side route changes can resolve a lazy page after the URL hash is set.
+    // Observe DOM changes so section links still work when the destination was unloaded.
+    let scrollFrame = 0;
+    const targetId = decodeURIComponent(hash.slice(1));
+    const findTarget = () => {
+      const target = document.getElementById(targetId);
+      if (!target) return false;
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      scrollFrame = window.requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      });
+      return true;
+    };
+    const observer = new MutationObserver(findTarget);
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timeout = window.setTimeout(() => observer.disconnect(), 5000);
+    findTarget();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      window.cancelAnimationFrame(scrollFrame);
+    };
+  }, [pathname, hash, prefersReducedMotion]);
+
+  return null;
+}
 
 function AnimatedRoutes() {
   const location = useLocation();
 
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route
-          path="/"
-          element={
-            <PageTransition>
-              <Index />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/portfolio"
-          element={
-            <PageTransition>
-              <Portfolio />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/project/:slug"
-          element={
-            <PageTransition>
-              <ProjectDetail />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/about"
-          element={
-            <PageTransition>
-              <About />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/contact"
-          element={
-            <PageTransition>
-              <Contact />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/resume"
-          element={
-            <PageTransition>
-              <Resume />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="/experience-lab"
-          element={
-            <PageTransition>
-              <ExperienceLab />
-            </PageTransition>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <PageTransition>
-              <NotFound />
-            </PageTransition>
-          }
-        />
-      </Routes>
-    </AnimatePresence>
+    <Routes location={location}>
+      <Route path="/" element={<Index />} />
+      <Route path="/portfolio" element={<Portfolio />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
+      <Route path="/resume" element={<Resume />} />
+      <Route path="/experience-lab" element={<ExperienceLab />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 
 function AppContent() {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Display loading screen for a minimum time for the full animation
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2800);
-
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
-    <>
-      <AnimatePresence mode="wait">
-        {isLoading && <LoadingScreen />}
-      </AnimatePresence>
-      
-      {!isLoading && (
-        <BrowserRouter>
-          <SkipToContent />
-          <Layout>
-            <Suspense fallback={<LoadingFallback />}>
-              <AnimatedRoutes />
-            </Suspense>
-          </Layout>
-        </BrowserRouter>
-      )}
-    </>
+    <BrowserRouter>
+      <ScrollToTopOnNavigation />
+      <SkipToContent />
+      <Layout>
+        <Suspense fallback={<LoadingFallback />}>
+          <AnimatedRoutes />
+        </Suspense>
+      </Layout>
+    </BrowserRouter>
   );
 }
 
 const App = () => (
   <ErrorBoundary>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <ReducedMotionProvider>
+    <ThemeProvider>
+      <ReducedMotionProvider>
+        <MotionConfig reducedMotion="user">
           <TooltipProvider>
             <Toaster />
             <Sonner />
             <AppContent />
           </TooltipProvider>
-        </ReducedMotionProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+        </MotionConfig>
+      </ReducedMotionProvider>
+    </ThemeProvider>
   </ErrorBoundary>
 );
 

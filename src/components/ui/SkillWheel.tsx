@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import type { SkillCategory } from '@/types';
 
 interface SkillWheelProps {
@@ -17,16 +17,16 @@ export function SkillWheel({ categories }: SkillWheelProps) {
   const segmentAngle = 360 / categories.length;
 
   // Handle wheel rotation
-  const handleRotation = (newIndex: number) => {
+  const handleRotation = useCallback((newIndex: number) => {
     const normalizedIndex = ((newIndex % categories.length) + categories.length) % categories.length;
     const targetRotation = -normalizedIndex * segmentAngle;
-    
+
     // Find shortest path to target
     const currentRot = rotation.get();
     const diff = targetRotation - currentRot;
     const normalizedDiff = ((diff + 180) % 360) - 180;
     const finalRotation = currentRot + normalizedDiff;
-    
+
     animate(rotation, finalRotation, {
       type: 'spring',
       stiffness: 120,
@@ -34,7 +34,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
     });
     setActiveIndex(normalizedIndex);
     lastRotation.current = finalRotation;
-  };
+  }, [categories.length, rotation, segmentAngle]);
 
   // Mouse/Touch drag handling
   const getAngle = (clientX: number, clientY: number) => {
@@ -92,7 +92,7 @@ export function SkillWheel({ categories }: SkillWheelProps) {
 
     container.addEventListener('keydown', handleKeyDown);
     return () => container.removeEventListener('keydown', handleKeyDown);
-  }, [activeIndex, categories.length]);
+  }, [activeIndex, categories.length, handleRotation]);
 
   const activeCategory = categories[activeIndex];
 

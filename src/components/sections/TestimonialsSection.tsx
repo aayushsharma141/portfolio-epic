@@ -1,197 +1,70 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Quote, ChevronLeft, ChevronRight, Star } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { KineticText } from '@/components/ui/KineticText';
+import { BriefcaseBusiness, Gauge, PanelsTopLeft } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger);
-
-interface Testimonial {
-  id: string;
-  quote: string;
-  author: string;
-  role: string;
-  company: string;
-  rating: number;
-}
-
-const testimonials: Testimonial[] = [
+const highlights = [
   {
-    id: '1',
-    quote: "Aayush brings a rare combination of operational precision and creative vision. His work on our website transformed our digital presence completely.",
-    author: 'Cross Angle Interior',
-    role: 'Management',
-    company: 'Cross Angle Interior',
-    rating: 5,
+    icon: Gauge,
+    eyebrow: 'Process improvement',
+    figure: '90%',
+    title: 'Less payroll processing time',
+    description: 'A process improvement reported during payroll operations at SY Pharma.',
   },
   {
-    id: '2',
-    quote: "Working with Aayush on our Instagram presence has been transformative. He understands our brand voice and delivers content that truly resonates with our audience.",
-    author: 'Pramm Realty',
-    role: 'Client',
-    company: 'Pramm Realty',
-    rating: 5,
+    icon: PanelsTopLeft,
+    eyebrow: 'Digital delivery',
+    figure: '01',
+    title: 'Company website developed',
+    description: 'Designed and built the Cross Angle Interior website alongside day-to-day operations work.',
   },
   {
-    id: '3',
-    quote: "His attention to detail in payroll management saved us countless hours. The systems he implemented reduced our processing time by 90%.",
-    author: 'SY Pharma',
-    role: 'Finance Team',
-    company: 'SY Pharma Machinery',
-    rating: 5,
-  },
-  {
-    id: '4',
-    quote: "Aayush demonstrates exceptional dedication and a growth mindset. He approaches every task with professionalism and a commitment to excellence.",
-    author: 'Previous Colleague',
-    role: 'Team Lead',
-    company: 'Professional Network',
-    rating: 5,
+    icon: BriefcaseBusiness,
+    eyebrow: 'Range of experience',
+    figure: '3',
+    title: 'Different work environments',
+    description: 'Experience spanning market research, payroll and accounts, and office operations.',
   },
 ];
 
+/** Replaces unverified attributed testimonials with concrete work highlights. */
 export function TestimonialsSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-
-  useEffect(() => {
-    if (!isAutoPlaying) return;
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      // ── Parallax: rotating borders drift at different speeds ──
-      gsap.to('.testimonial-ring-1', {
-        y: -80, rotation: 180,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1 },
-      });
-      gsap.to('.testimonial-ring-2', {
-        y: 60, rotation: -120,
-        scrollTrigger: { trigger: sectionRef.current, start: 'top bottom', end: 'bottom top', scrub: 1.5 },
-      });
-
-      // ── Scale-on-scroll: card scales up dramatically ──
-      if (cardRef.current) {
-        gsap.fromTo(cardRef.current,
-          { opacity: 0, y: 60, scale: 0.88 },
-          {
-            opacity: 1, y: 0, scale: 1,
-            duration: 1, ease: 'power3.out',
-            scrollTrigger: { trigger: cardRef.current, start: 'top 80%', toggleActions: 'play none none reverse' },
-          }
-        );
-      }
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
-
-  const navigate = (direction: 'prev' | 'next') => {
-    setIsAutoPlaying(false);
-    setCurrentIndex((prev) => {
-      if (direction === 'prev') return prev === 0 ? testimonials.length - 1 : prev - 1;
-      return (prev + 1) % testimonials.length;
-    });
-  };
-
   return (
-    <section id="testimonials" ref={sectionRef} className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="testimonial-ring-1 absolute top-20 -right-32 w-64 h-64 border border-primary/10 rounded-full" />
-        <div className="testimonial-ring-2 absolute -bottom-20 -left-32 w-80 h-80 border border-accent/10 rounded-full" />
+    <section
+      id="testimonials"
+      aria-labelledby="experience-highlights-title"
+      className="section-padding bg-gradient-to-b from-background to-secondary/30 relative overflow-hidden"
+    >
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className="absolute top-20 -right-32 w-64 h-64 border border-primary/10 rounded-full" />
+        <div className="absolute -bottom-20 -left-32 w-80 h-80 border border-accent/10 rounded-full" />
       </div>
 
       <div className="container-custom relative">
-        {/* Header — Kinetic */}
-        <div className="text-center mb-16">
-          <p className="text-primary font-medium mb-2">Testimonials</p>
-          <KineticText
-            text="What People Say"
-            as="h2"
-            className="text-3xl md:text-4xl lg:text-5xl font-bold"
-            variant="words"
-            stagger={0.12}
-            scrollTrigger
-            fromY={50}
-            duration={0.8}
-          />
+        <div className="text-center mb-12 md:mb-16">
+          <p className="text-primary font-medium mb-2">Selected outcomes</p>
+          <h2 id="experience-highlights-title" className="text-3xl md:text-4xl lg:text-5xl font-bold">
+            Work in Practice
+          </h2>
           <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
-            Words from clients and colleagues who've experienced working with me.
+            A few concrete examples from my operations and digital work.
           </p>
         </div>
 
-        {/* Testimonial Carousel */}
-        <div className="max-w-4xl mx-auto">
-          <div className="relative" ref={cardRef} style={{ opacity: 0 }}>
-            <div className="bg-card border border-border rounded-3xl p-8 md:p-12 relative overflow-hidden">
-              <div className="absolute top-6 left-6 opacity-10">
-                <Quote className="size-20 text-primary" />
+        <div className="grid gap-5 md:grid-cols-3 max-w-6xl mx-auto">
+          {highlights.map(({ icon: Icon, eyebrow, figure, title, description }) => (
+            <article
+              key={title}
+              className="rounded-2xl border border-border/70 bg-card/70 p-6 md:p-8 transition-colors hover:border-primary/40"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  {eyebrow}
+                </span>
+                <Icon className="size-5 text-primary" aria-hidden="true" />
               </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentIndex}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.4 }}
-                  className="relative z-10"
-                >
-                  <div className="flex gap-1 mb-6 justify-center">
-                    {[...Array(testimonials[currentIndex].rating)].map((_, i) => (
-                      <Star key={i} className="size-5 text-yellow-500 fill-yellow-500" />
-                    ))}
-                  </div>
-
-                  <blockquote className="text-xl md:text-2xl text-center leading-relaxed mb-8">
-                    "{testimonials[currentIndex].quote}"
-                  </blockquote>
-
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-bold text-lg">
-                      {testimonials[currentIndex].author.charAt(0)}
-                    </div>
-                    <div className="text-center">
-                      <p className="font-semibold">{testimonials[currentIndex].author}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {testimonials[currentIndex].role} • {testimonials[currentIndex].company}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 flex justify-between px-4 pointer-events-none">
-                <Button variant="ghost" size="icon" onClick={() => navigate('prev')} className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all">
-                  <ChevronLeft className="size-5" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => navigate('next')} className="pointer-events-auto rounded-full bg-background/80 backdrop-blur-sm hover:bg-primary hover:text-primary-foreground transition-all">
-                  <ChevronRight className="size-5" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="flex justify-center gap-2 mt-6">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => { setIsAutoPlaying(false); setCurrentIndex(index); }}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    index === currentIndex ? 'bg-primary w-8' : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
-                  }`}
-                  aria-label={`Go to testimonial ${index + 1}`}
-                />
-              ))}
-            </div>
-          </div>
+              <p className="mt-8 text-4xl md:text-5xl font-bold tracking-tight text-primary">{figure}</p>
+              <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
